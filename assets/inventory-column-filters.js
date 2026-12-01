@@ -6,9 +6,9 @@
   if (root) root.LibraryInventoryColumnFilters = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const FIELDS = ['isbn', 'title', 'authors', 'shelf', 'availableMin', 'availableMax',
+  const FIELDS = ['isbn', 'title', 'authors', 'type', 'subject', 'edition', 'condition', 'acquisition', 'shelf', 'availableMin', 'availableMax',
     'totalMin', 'totalMax', 'loanMin', 'loanMax', 'status', 'details'];
-  const KEYS = ['isbn', 'title', 'authors', 'available', 'total', 'loan', 'status', 'details', 'shelf'];
+  const KEYS = ['isbn', 'title', 'authors', 'type', 'subject', 'edition', 'condition', 'acquisition', 'available', 'total', 'loan', 'status', 'details', 'shelf'];
   function empty() { return Object.fromEntries(FIELDS.map(field => [field, ''])); }
   function normalize(x) { return String(x ?? '').trim().toLocaleLowerCase(); }
   function active(filters = {}, selections = {}) {
@@ -29,6 +29,11 @@
       case 'isbn': values = copies.map(book => book.barcode); break;
       case 'title': values = copies.map(book => book.title); break;
       case 'authors': values = copies.map(book => book.authors); break;
+      case 'type': values = copies.map(book => book.book_type); break;
+      case 'subject': values = copies.map(book => book.subject); break;
+      case 'edition': values = copies.map(book => book.edition); break;
+      case 'condition': values = copies.map(book => book.condition_status); break;
+      case 'acquisition': values = copies.map(book => [book.acquisition_date,book.acquisition_source].filter(Boolean).join(' · ')); break;
       case 'shelf': values = copies.map(book => book.shelf_location); break;
       case 'available': values = [group.availableCopies]; break;
       case 'total': values = [group.totalCopies]; break;
@@ -82,6 +87,11 @@
     if (!matchesText(copies, 'barcode', filters.isbn)) return false;
     if (!matchesText(copies, 'title', filters.title)) return false;
     if (!matchesText(copies, 'authors', filters.authors)) return false;
+    if (!matchesText(copies, 'book_type', filters.type)) return false;
+    if (!matchesText(copies, 'subject', filters.subject)) return false;
+    if (!matchesText(copies, 'edition', filters.edition)) return false;
+    if (!matchesText(copies, 'condition_status', filters.condition)) return false;
+    if (normalize(filters.acquisition) && !copies.some(book => normalize([book.acquisition_date,book.acquisition_source].filter(Boolean).join(' · ')).includes(normalize(filters.acquisition)))) return false;
     if (normalize(filters.shelf) && !(group.shelves || []).some(shelf => normalize(shelf).includes(normalize(filters.shelf)))) return false;
     if (!matchesNumber(group.availableCopies, filters.availableMin, filters.availableMax)) return false;
     if (!matchesNumber(group.totalCopies, filters.totalMin, filters.totalMax)) return false;

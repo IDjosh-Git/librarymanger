@@ -26,7 +26,7 @@
    scan_date:stamp.toLocaleDateString(),scan_time:stamp.toLocaleTimeString(),barcode:(ids?.valid(row.barcode)?ids.normalize(row.barcode):val(row.barcode).replace(/[^\dA-Za-z]/g,'')),
    title:nullable(row.title),authors:nullable(row.authors),publisher:nullable(row.publisher),
    publication_year:nullable(row.publication_year),language:nullable(row.language),pages:nullable(row.pages),
-   subject:nullable(row.subject),shelf_location:nullable(row.shelf),lookup_status:val(row.lookup_status)||'Automatically verified',book_status:'Available'};
+   subject:nullable(row.subject),book_type:nullable(row.book_type),edition:nullable(row.edition),condition_status:val(row.condition_status)||'Unknown',acquisition_date:nullable(row.acquisition_date),acquisition_source:nullable(row.acquisition_source),shelf_location:nullable(row.shelf),lookup_status:val(row.lookup_status)||'Automatically verified',book_status:'Available'};
  }
  function summarize(rows,skipped=0){
   return {saved:rows.filter(r=>r.saved&&r.autoHandled).length,
