@@ -3,7 +3,7 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc93',SHELL='lm-app-shell-rc93',LIBRARIES='lm-libraries-rc93';
+const VERSION='lm-app-shell-rc94',SHELL='lm-app-shell-rc94',LIBRARIES='lm-libraries-rc94';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
 const LOCAL=['/assets/account-settings-rc89.js?v=rc89','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
@@ -16,7 +16,7 @@ const LOCAL=['/assets/account-settings-rc89.js?v=rc89','/assets/account-settings
  '/assets/library-theme-rc62.css?v=rc66','/assets/library-theme-rc65-contrast.css?v=rc66','/assets/library-color-tokens.css?v=rc79','/assets/library-manager-v542.css?v=rc66','/assets/reading-v542.css?v=rc66','/assets/book-of-week-v542.css?v=rc66','/assets/ux-refinement.js?v=rc66',
  '/assets/scan-resume.js?v=5.51.0','/assets/scan-upload-dedup.js?v=5.51.0','/assets/scan-stream.js?v=5.32.0',
  '/assets/scan-progress.js?v=5.32.0','/assets/scan-extraction.js?v=5.36.0',
- '/assets/scan-auto-route.js?v=5.37.0','/assets/book-identifiers.js?v=5.36.0',
+ '/assets/scan-auto-route.js?v=5.38.0','/assets/book-identifiers.js?v=5.36.0',
  '/assets/premium-progress-upload.js?v=5.54.0','/assets/library-shelves-fallback.jpg',
  '/assets/library-reading-fallback.jpg','/assets/book-logo.svg','/assets/icons.svg'
 ];
