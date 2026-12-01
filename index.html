@@ -588,6 +588,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button type="button" data-show-column-values="isbn">ISBN / Barcode</button>
     <button type="button" data-show-column-values="title">Title</button>
     <button type="button" data-show-column-values="authors">Authors</button>
+    <button type="button" data-show-column-values="type">Book type</button>
+    <button type="button" data-show-column-values="subject">Subject / genre</button>
+    <button type="button" data-show-column-values="edition">Edition</button>
+    <button type="button" data-show-column-values="condition">Condition</button>
+    <button type="button" data-show-column-values="acquisition">Acquisition</button>
     <button type="button" data-show-column-values="available">Available Copies</button>
     
     <button type="button" data-show-column-values="loan">On Loan</button>
@@ -4065,7 +4070,7 @@ async function saveBatch(allowIncomplete=false,options={}){
    if(session?.user?.id!==uploader)break;
    const stored=books.find(b=>b.record_id===item.updateTargetId);
    if(!stored){item.saveError='Original book is missing. Reload Inventory before retrying.';fail++;continue}
-   const changes={barcode:clean(item.barcode),title:nullable(item.title),authors:nullable(item.authors),publisher:nullable(item.publisher),publication_year:nullable(item.publication_year),language:nullable(item.language),pages:nullable(item.pages),subject:nullable(item.subject),book_type:nullable(prepareCatalogDetails(item).book_type),edition:nullable(prepareCatalogDetails(item).edition),shelf_location:nullable(item.shelf),lookup_status:'Excel corrected',updated_at:new Date().toISOString()};
+   const changes={barcode:clean(item.barcode),title:nullable(item.title),authors:nullable(item.authors),publisher:nullable(item.publisher),publication_year:nullable(item.publication_year),language:nullable(item.language),pages:nullable(item.pages),subject:nullable(item.subject),book_type:nullable(prepareCatalogDetails(item).book_type),edition:nullable(prepareCatalogDetails(item).edition),condition_status:nullable(item.condition_status)||'Unknown',acquisition_date:nullable(item.acquisition_date),acquisition_source:nullable(item.acquisition_source),shelf_location:nullable(item.shelf),lookup_status:'Excel corrected',updated_at:new Date().toISOString()};
    try{
     const {data,error}=await sb.from(BOOKS).update(changes).eq('record_id',stored.record_id).select('*').single();
     if(error||!data)throw error||Error('Database returned no updated record');
@@ -4087,7 +4092,7 @@ async function saveBatch(allowIncomplete=false,options={}){
     barcode:clean(x.barcode),title:nullable(x.title),authors:nullable(x.authors),
     publisher:nullable(x.publisher),publication_year:nullable(x.publication_year),
     language:nullable(x.language),pages:nullable(x.pages),subject:nullable(x.subject),
-    book_type:nullable(prepareCatalogDetails(x).book_type),edition:nullable(prepareCatalogDetails(x).edition),
+    book_type:nullable(prepareCatalogDetails(x).book_type),edition:nullable(prepareCatalogDetails(x).edition),condition_status:nullable(x.condition_status)||'Unknown',acquisition_date:nullable(x.acquisition_date),acquisition_source:nullable(x.acquisition_source),
     shelf_location:nullable(x.shelf),lookup_status:val(x.lookup_status)||'Batch upload',
     book_status:'Available'
    }));
