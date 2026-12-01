@@ -1960,7 +1960,7 @@ async function previewISBN(){
  }
  const status=document.createElement('p');status.textContent=validIsbn(code)?'Checking ISBN editions…':'Searching for an exact barcode match…';panel.append(status);
  $('previewMetadata').disabled=true;
- try{const data=await lookupISBN(code);status.textContent=data?.title?[data.title,data.authors,data.publisher,data.publication_year].filter(Boolean).join(' · ')+' | Matched: '+(data._sources||[]).join(', ')+'. Nothing saved yet.':validIsbn(code)?'No edition match found. Enter a title or use title-page scanning, then save the copy.':'No exact barcode match in the available catalogs. This can still be a valid inventory barcode: enter the title and shelf, or scan the title page.'}
+ try{let data=await lookupISBN(code);if(data)data=await lookupAISupplement(code,data);status.textContent=data?.title?[data.title,data.authors,data.publisher,data.publication_year,data.book_type,data.edition].filter(Boolean).join(' · ')+(data._unverified?' | AI suggestions — review before saving.':' | Matched: '+(data._sources||[]).join(', ')+'. Nothing saved yet.'):validIsbn(code)?'No edition match found. Enter a title or use title-page scanning, then save the copy.':'No exact barcode match in the available catalogs. This can still be a valid inventory barcode: enter the title and shelf, or scan the title page.'}
  catch{status.textContent='Catalogs temporarily unavailable. You can enter title and shelf details or use title-page scanning.'}
  finally{$('previewMetadata').disabled=false}
 }
@@ -2148,7 +2148,7 @@ async function addBook(code){
   if(code){
    try{
     let info=validIsbn(code)?await lookupISBN(code):null;
-    if(info){const sources=(info._sources||[]).join(' + ');if(manualTitle&&info.title&&scanHelper.similarity(manualTitle,info.title)<.48){row.lookup_status='Barcode and entered title differ — verify in Inventory';}else{for(const k of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if(info[k]&&!row[k])row[k]=info[k];row.lookup_status=sources?'Found: '+sources:'Found'}}
+    if(info){const suggested=await lookupAISupplement(code,info);if(suggested._unverified&&confirm('AI has suggested book type, subject, or edition details. Save these unverified suggestions after checking the book?'))info=suggested;const sources=(info._sources||[]).join(' + ');if(manualTitle&&info.title&&scanHelper.similarity(manualTitle,info.title)<.48){row.lookup_status='Barcode and entered title differ — verify in Inventory';}else{for(const k of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if(info[k]&&!row[k])row[k]=info[k];row.lookup_status=sources?'Found: '+sources:'Found'}}
     else row.lookup_status=validIsbn(code)?'Not found':'Custom barcode; review manually';
    }catch(e){row.lookup_status=e?.lookupRateLimited?'Lookup rate limited':'Lookup error';}
   }
@@ -3058,7 +3058,7 @@ async function lookupAISupplement(code,base){
   }catch{return base}
  })();
  aiDetailCache.set(key,task);
- try{return await task}finally{if(aiDetailCache.get(key)===task)aiDetailCache.delete(key)}
+ try{const result=await task;aiDetailCache.set(key,result);return result}catch(error){if(aiDetailCache.get(key)===task)aiDetailCache.delete(key);return base}
 }
 async function findProposedISBNDetails(isbn){
  const catalog=await lookupISBN(isbn);
