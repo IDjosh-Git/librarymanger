@@ -5,8 +5,8 @@
   if (root) root.LibraryReviewExcel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const columns = ['Review_Key', 'Photo_File', 'Folder', 'ISBN_Barcode', 'Title', 'Authors', 'Publisher', 'Publication_Year', 'Language', 'Pages', 'Subject', 'Shelf_Number', 'Lookup_Status', 'Import_Action'];
-  const fields = {ISBN_Barcode:'barcode', Title:'title', Authors:'authors', Publisher:'publisher', Publication_Year:'publication_year', Language:'language', Pages:'pages', Subject:'subject', Shelf_Number:'shelf'};
+  const columns = ['Review_Key', 'Photo_File', 'Folder', 'ISBN_Barcode', 'Title', 'Authors', 'Publisher', 'Publication_Year', 'Language', 'Pages', 'Subject', 'Book_Type', 'Edition', 'Condition', 'Acquisition_Date', 'Acquisition_Source', 'Shelf_Number', 'Lookup_Status', 'Import_Action'];
+  const fields = {ISBN_Barcode:'barcode', Title:'title', Authors:'authors', Publisher:'publisher', Publication_Year:'publication_year', Language:'language', Pages:'pages', Subject:'subject', Book_Type:'book_type', Edition:'edition', Condition:'condition_status', Acquisition_Date:'acquisition_date', Acquisition_Source:'acquisition_source', Shelf_Number:'shelf'};
   function str(v){return v===null||v===undefined?'':String(v).trim()}
   function exportRow(item, newId){
     const key = str(item.saveRecordId) || newId();
