@@ -2038,7 +2038,7 @@ async function smartFillAttention({automatic=false}={}){
    if(automatic)markMetadataAttempt(checks,book.record_id);
    try{
     let info;
-    if(validIsbn(book.barcode))info=await lookupISBN(book.barcode);
+    if(validIsbn(book.barcode)){info=await lookupISBN(book.barcode);if(info)info=await lookupAISupplement(book.barcode,info)}
     else info=exactCatalogTitleAuthor(book,await findTitleCandidates(book.title,book.authors));
     if(!info?.title){skipped++;continue}
     if(automatic&&(!autoFillBox.checked||!$('inventory').classList.contains('active')))break;
@@ -2085,7 +2085,7 @@ $('editorFindISBN').onclick=async()=>{
  const isbn=normalizeIsbn(editorFormField('barcode').value);const target=$('editorResults');
  if(!isbn){target.textContent='Enter an ISBN or barcode, or search by title.';return}
  target.textContent='Searching for an exact ISBN / barcode match…';
- try{const data=await lookupISBN(isbn);if(!data){target.textContent='No exact identifier match. Use Search by title & author below or complete the missing fields manually.';return}
+ try{let data=await lookupISBN(isbn);if(data)data=await lookupAISupplement(isbn,data);if(!data){target.textContent='No exact identifier match. Use Search by title & author below or complete the missing fields manually.';return}
   const found=String(data.title||'').toLowerCase().trim(),existing=editorFormField('title').value.toLowerCase().trim();
   if(existing&&found&&scanHelper.similarity(existing,found)<.55){target.textContent='This ISBN belongs to a different title: '+data.title+'. Check the photo before changing anything.';return}
   editorFill(data,true);target.textContent='Matching identifier metadata filled into empty fields. Verify and click Save changes.';
@@ -2147,7 +2147,7 @@ async function addBook(code){
   const n=new Date(),row={user_id:session.user.id,record_id:uuid(),scan_date:n.toLocaleDateString(),scan_time:n.toLocaleTimeString(),barcode:code,shelf_location:manualShelf||null,title:manualTitle||null,book_type:'Unknown',condition_status:'Unknown',lookup_status:'Manual',book_status:'Available'};
   if(code){
    try{
-    const info=validIsbn(code)?await lookupISBN(code):null;
+    let info=validIsbn(code)?await lookupISBN(code):null;if(info)info=await lookupAISupplement(code,info);
     if(info){const sources=(info._sources||[]).join(' + ');if(manualTitle&&info.title&&scanHelper.similarity(manualTitle,info.title)<.48){row.lookup_status='Barcode and entered title differ — verify in Inventory';}else{for(const k of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if(info[k]&&!row[k])row[k]=info[k];row.lookup_status=sources?'Found: '+sources:'Found'}}
     else row.lookup_status=validIsbn(code)?'Not found':'Custom barcode; review manually';
    }catch(e){row.lookup_status=e?.lookupRateLimited?'Lookup rate limited':'Lookup error';}
@@ -3035,9 +3035,34 @@ async function lookupAIIsbnSuggestion(code){
  if(!answer?.metadata?.title)return null;
  return {...answer.metadata,_sources:['AI suggestion — verify edition'],_unverified:true,_sourcesLinks:answer.sources||[]};
 }
+
+const aiDetailCache=new Map();let aiDetailRequests=[];
+async function lookupAISupplement(code,base){
+ if(!base||!validIsbn(code)||!session?.access_token||!base.title)return base;
+ if(base.book_type&&base.book_type!=='Unknown'&&base.edition)return base;
+ const key=(session.user?.id||'')+':'+normalizeIsbn(code);
+ if(aiDetailCache.has(key))return aiDetailCache.get(key);
+ const recent=Date.now()-60000;aiDetailRequests=aiDetailRequests.filter(t=>t>recent);
+ if(aiDetailRequests.length>=5)return base;
+ const task=(async()=>{
+  aiDetailRequests.push(Date.now());
+  try{
+   const response=await fetch('/api/isbn-ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({isbn:normalizeIsbn(code)}),signal:AbortSignal.timeout(24000)});
+   if(!response.ok)return base;
+   const answer=await response.json(),suggested=answer?.metadata;
+   if(!suggested?.title||scanHelper.similarity(base.title,suggested.title)<.68)return base;
+   const merged={...base};
+   for(const field of ['subject','edition'])if(!String(merged[field]||'').trim()&&String(suggested[field]||'').trim())merged[field]=suggested[field];
+   if((!merged.book_type||merged.book_type==='Unknown')&&suggested.book_type&&suggested.book_type!=='Unknown')merged.book_type=suggested.book_type;
+   return prepareCatalogDetails(merged);
+  }catch{return base}
+ })();
+ aiDetailCache.set(key,task);
+ try{return await task}finally{if(aiDetailCache.get(key)===task)aiDetailCache.delete(key)}
+}
 async function findProposedISBNDetails(isbn){
  const catalog=await lookupISBN(isbn);
- if(catalog?.title)return catalog;
+ if(catalog?.title)return lookupAISupplement(isbn,catalog);
  try{return await lookupAIIsbnSuggestion(isbn)}catch{return null}
 }
 async function autoEnrichISBNReviews({force=false}={}){
@@ -3626,6 +3651,7 @@ async function batchLookUpDetails(row){
   let info;
   try{info=await Promise.race([batchMetadataCache.get(isbn),deadline])}
   finally{clearTimeout(timeoutId)}
+  if(info&&$('batchUseAI')?.checked)info=await lookupAISupplement(isbn,info);
   if(normalizeIsbn(row.barcode)!==isbn)return; // ISBN changed during request; never overwrite current edits.
   if(info){
    if(info._conflicted){row.catalogConflict=true;row.lookup_status='Book catalogues disagree about this ISBN; check the cover and edition in Review.';row.error='Conflicting ISBN catalogue records.'}
