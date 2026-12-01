@@ -1999,7 +1999,7 @@ function smartFillPatch(current,info){
  const norm=x=>String(x||'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const a=norm(current.title),b=norm(info.title);
  if(a&&b&&a!==b&&!a.includes(b)&&!b.includes(a))return {};
- const patch={};for(const k of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if((!String(current[k]||'').trim()||k==='book_type'&&/^unknown$/i.test(String(current[k]||'')))&&String(info[k]||'').trim())patch[k]=String(info[k]).trim();
+ const patch={};for(const k of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if((!String(current[k]||'').trim()||k==='book_type'&&/^unknown$/i.test(String(current[k]||'')))&&String(info[k]||'').trim()&&!(k==='book_type'&&/^unknown$/i.test(String(info[k]||''))))patch[k]=String(info[k]).trim();
  return patch;
 }
 function exactCatalogTitleAuthor(book,options){
@@ -3020,7 +3020,7 @@ async function applySavedISBNDetails(recordId){
  if(info._unverified&&!confirm('These details were suggested by AI and are not verified against the exact ISBN. Have you checked the cover and edition?'))return;
  if(hasBookTitle(latest.title)){savedISBNSuggestions.delete(recordId);await reloadAll({background:true,force:true});return batchOutput('This book has already been completed on another device.');}
  const patch={title:String(info.title).trim(),updated_at:new Date().toISOString()};
- for(const field of ['authors','publisher','publication_year','language','pages','subject'])if(!latest[field]&&info[field])patch[field]=String(info[field]);
+ for(const field of ['authors','publisher','publication_year','language','pages','subject','book_type','edition'])if((!latest[field]||field==='book_type'&&/^unknown$/i.test(String(latest[field]||'')))&&info[field]&&!(field==='book_type'&&/^unknown$/i.test(String(info[field]))))patch[field]=String(info[field]);
  const {data,error}=await sb.from(BOOKS).update(patch).eq('record_id',recordId).select('*').single();
  if(error||!data)return batchOutput('This record has changed or could not be saved. Refresh the inventory, inspect the latest details and retry: '+(error?.message||'Update not confirmed'));
  savedISBNSuggestions.delete(recordId);batchOutput('Saved recognized ISBN details to the shared inventory.');await reloadAll({background:true,force:true});
