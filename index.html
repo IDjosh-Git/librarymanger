@@ -1743,7 +1743,7 @@ function inventoryGroupValues(g,key){
 }
 function inventoryGroupSummary(g,key){
  const values=inventoryGroupValues(g,key);
- return values.length===0?'Not recorded':values.length===1?values[0]:values.length+' values';
+ return values.length===0?'Not recorded':values.slice(0,2).join(' · ')+(values.length>2?' +'+(values.length-2):'');
 }
 function inventoryGroupCondition(g){
  const counts=new Map();
