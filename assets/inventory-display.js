@@ -108,8 +108,9 @@
           p_column: name, p_visible: checked
         });
         if (current !== generation) return;
-        if (error || !data) throw error || new Error('Missing saved layout');
-        accept(data);
+        const row = Array.isArray(data) ? data[0] : data;
+        if (error || !row) throw error || new Error('Missing saved layout');
+        accept(row);
         status = 'Shared layout saved.';
       } catch {
         if (current !== generation) return;

@@ -55,3 +55,16 @@ test('shared inventory changes reach another browser and older updates are ignor
   assert.deepEqual(first.layouts.at(-1), ['Title','Authors','Actions','Book type']);
   assert.deepEqual(second.layouts.at(-1), first.layouts.at(-1));
 });
+
+test('a save response updates the initiating device before a realtime event arrives', async () => {
+  const initial = {visible_columns:['Title','Authors','Actions'],revision:0};
+  const device = browser({
+    from() {return {select() {return this},eq() {return this},async single() {return {data:initial}}};},
+    channel() {return {on() {return this},subscribe() {return this}};},
+    async rpc() {return {data:[{visible_columns:['Title','Authors','Actions','Book type'],revision:1}]};}
+  });
+  await settle();
+  device.listeners.get('change')({target:{matches:()=>true,value:'Book type',checked:true}});
+  await settle();
+  assert.deepEqual(device.layouts.at(-1), ['Title','Authors','Actions','Book type']);
+});
