@@ -14,7 +14,7 @@
 <title>Library Manager | Modern Library Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="assets/book-identifiers.js?v=5.36.0"></script>
-<script src="assets/scan-extraction.js?v=6.0.0-rc100"></script>
+<script src="assets/scan-extraction.js?v=6.0.0-rc101"></script>
 <script src="assets/scan-recognition-policy.js?v=5.35.0"></script>
 <script src="assets/ocr-quality.js?v=6.0.0-rc100"></script>
 <script src="assets/scan-upload-dedup.js?v=5.51.0"></script>
@@ -3417,6 +3417,14 @@ async function ocrText(file,{fast=false}={}){
    return {text,score:text.length/200,readable:text.length,hasISBN:evidence.hasISBN};
   };
   best=await read(source);
+  if(worker?.setParameters&&quality?.needsEnhancement(best)&&best.confidence<50){
+   try{
+    await worker.setParameters({tessedit_pageseg_mode:'3'});
+    const layoutImage=bitmap?await preparedOCRImage(bitmap,0,{enhanced:true}):source;
+    best=quality.prefer(best,await read(layoutImage));
+   }catch{/* Keep the original read if page layout recognition fails. */}
+   finally{await worker.setParameters({tessedit_pageseg_mode:'6'});}
+  }
   if(bitmap&&$('recognitionEnhance')?.checked!==false&&quality?.needsEnhancement(best)&&(!fast||best.readable<20)){
    const improved=await read(await preparedOCRImage(bitmap,0,{enhanced:true}));
    best=quality.prefer(best,improved);

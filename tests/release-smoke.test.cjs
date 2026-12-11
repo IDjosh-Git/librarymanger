@@ -31,8 +31,8 @@ test('referenced local script, stylesheet and image paths exist',()=>{
 });
 test('service worker uses current caches and precaches shared theme',()=>{
  const sw=read('sw.js');
- assert.match(sw,/lm-app-shell-rc100-automated-ocr/);
- assert.match(sw,/lm-libraries-rc100/);
+ assert.match(sw,/lm-app-shell-rc101-cover-layout/);
+ assert.match(sw,/lm-libraries-rc101/);
  assert.match(sw,/\/assets\/library-theme-rc62\.css\?v=rc66/);
  assert.doesNotMatch(sw,/\?v=rc59|lm-app-shell-v59/);
  for(const m of sw.matchAll(/['"](\/assets\/[^'"?#]+)(?:\?[^'"]+)?['"]/g)){

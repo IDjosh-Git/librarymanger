@@ -30,3 +30,9 @@ test('only a verified and unambiguous edition can enter Inventory automatically'
   assert.equal(autoRoute.decide({...book,verifiedSource:'isbn'}),'inventory');
   assert.equal(autoRoute.decide({...book,verifiedSource:'inventory',inventoryEditionMatched:true}),'inventory');
 });
+
+test('a connector on its own line joins a stacked title without absorbing the subtitle', () => {
+  const text='PRIDE\n\nAND\nPREJUDICE:\n\nA NOVEL.';
+  assert.equal(scan.titleCandidates(text)[0],'PRIDE AND PREJUDICE');
+  assert.equal(scan.isbnEvidence(text).isbn,'');
+});
