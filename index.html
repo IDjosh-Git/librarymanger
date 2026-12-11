@@ -61,7 +61,7 @@
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
 <script defer src="assets/book-guide.js?v=6.0.0-rc76"></script>
-<script defer src="assets/public-contact.js"></script>
+<script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=rc65">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
 <style id="automationCentreStyle">.automation-backdrop:not([hidden]){position:fixed;inset:0;background:var(--component-color-013);z-index:9998;display:grid;place-items:center;padding:16px}.automation-dialog{width:min(850px,100%);max-height:92vh;overflow:auto;background:var(--surface,var(--component-color-001));color:var(--text,var(--component-color-014));border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 90px var(--component-color-015)}.automation-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.automation-head h2{margin:5px 0}.automation-head p{margin:0 0 14px}.automation-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.automation-stat{border:1px solid var(--component-color-016);border-radius:14px;padding:15px}.automation-stat strong{font-size:26px;display:block}.automation-stat small{display:block;opacity:.78}.automation-actions{display:flex;flex-wrap:wrap;gap:10px}.automation-disclaimer{font-size:12px;opacity:.75;margin-top:16px}@media(max-width:550px){.automation-head{flex-direction:column}.automation-actions button{width:100%}} .inventory-inline-input{width:100%;min-width:115px;max-width:290px;box-sizing:border-box;border:1px solid transparent;border-radius:6px;padding:7px 8px;background:transparent;color:inherit;font:inherit} .inventory-inline-input:hover,.inventory-inline-input:focus{border-color:#9aaec1;background:var(--surface,#fff);color:#1b2c3a;outline-offset:1px} .inventory-inline-input:disabled{opacity:.65;cursor:not-allowed}
@@ -278,7 +278,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-appearance-rc84.css?v=rc84">
 <link rel="stylesheet" href="assets/library-appearance-rc85.css?v=rc92">
   <link rel="stylesheet" href="assets/library-mobile-premium.css?v=rc88">
-<link rel="stylesheet" href="assets/account-settings-rc89.css?v=rc92"></head>
+<link rel="stylesheet" href="assets/account-settings-rc89.css?v=rc92"><link rel="stylesheet" href="assets/library-workflow.css?v=1">
+</head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
@@ -289,19 +290,13 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <section class="card auth" id="accountCard" aria-label="Library account and navigation">
   <div class="auth-showcase">
     <div class="auth-showcase-inner">
-      <div class="auth-showcase-brand"><span class="auth-brand-symbol" aria-hidden="true"><img src="assets/book-logo.svg" alt="" class="brand-logo-image auth-logo-image" data-library-brand-logo></span><span>YOUR LIBRARY, BEAUTIFULLY ORGANIZED</span></div>
+      <div class="auth-showcase-brand"><span class="auth-brand-symbol" aria-hidden="true"><img src="assets/book-logo.svg" alt="" class="brand-logo-image auth-logo-image" data-library-brand-logo></span><span data-library-brand-name>Library Manager</span></div>
       <div class="auth-showcase-copy">
-        <span class="auth-eyebrow"><span class="auth-live-dot"></span> A calmer way to manage your books</span>
-        <h2>Every book in place.<br><em>Every story in reach.</em></h2>
-        <p>Your shared collection, lending records and everyday library tasks, together in one thoughtful workspace.</p>
+        <h2>Your library<br><em>in one place.</em></h2>
+        <p>Discover this week’s featured book or sign in to your library account.</p>
       </div>
-      <a class="showcase-spotlight-link" href="book-of-the-week.html"><span aria-hidden="true">✦</span> Discover the Book of the Week <span aria-hidden="true">→</span></a>
+      <div class="ux-public-paths"><a class="ux-explore" href="book-of-the-week.html">Book of the Week <span aria-hidden="true">→</span></a><button type="button" class="ux-staff" id="uxStaffSignIn">Sign in <span aria-hidden="true">→</span></button></div>
       <a class="showcase-contact-link" hidden href="#publicContactArea">Contact the library <span aria-hidden="true">↗</span></a>
-      <div class="ux-public-paths" aria-label="Choose how to use the library"><a class="ux-explore" href="book-of-the-week.html">Explore the library <span aria-hidden="true">→</span></a><button type="button" class="ux-staff" id="uxStaffSignIn">Staff sign-in <span aria-hidden="true">→</span></button></div><div class="auth-showcase-features" aria-label="Library features">
-        <span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg> Collection</span>
-        <span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg> Insights</span>
-        <span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg> Circulation</span>
-      </div>
     </div>
   </div>
   <div class="pad auth-content">
@@ -357,23 +352,23 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button class="tab active" type="button" data-tab="dashboard" aria-pressed="true" aria-current="page"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span>Overview</span><span class="nav-current-mark" aria-hidden="true"></span></button>
   </div>
   <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">LIBRARY MANAGEMENT</p>
-    <button class="tab" type="button" data-tab="inventory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>Inventory</span></button>
-    <button class="tab" type="button" data-tab="shelfScan" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scan books</span><span class="nav-new-pill">STUDIO</span></button>
+    <p class="workspace-nav-label">CATALOGUE</p>
+    <button class="tab" type="button" data-tab="shelfScan" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scan books</span></button>
     <button class="tab" type="button" data-tab="review" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span>Review books</span><span class="nav-new-pill" id="reviewNavCount">0</span></button>
+    <button class="tab" type="button" data-tab="inventory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>Inventory</span></button>
     <button class="tab" type="button" data-tab="scanned" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scanned books</span></button>
   </div>
   <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">MONITOR &amp; REPORTS</p>
+    <p class="workspace-nav-label">CIRCULATION</p>
     <button class="tab notification-tab" type="button" data-tab="notifications" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg><span>Notifications</span><span id="notificationNavCount" class="notification-nav-count" hidden>0</span></button>
     <button class="tab" type="button" data-tab="attendance" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Daily usage log</span></button>
     <button class="tab" type="button" data-tab="history" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Loan history</span></button>
   </div>
   <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">PUBLIC PRESENCE</p>
+    <p class="workspace-nav-label">SETTINGS</p>
     <button class="tab" type="button" data-tab="featuredAdmin" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg><span>Book of the Week</span></button>
     <button class="tab" type="button" data-tab="adminDirectory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Administrators</span></button>
-    <button class="tab" type="button" data-tab="contactSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Contact &amp; social links</span></button><div class="workspace-nav-section nav-admin-only account-settings-nav"><p class="workspace-nav-label">PREFERENCES</p><button class="tab" type="button" data-tab="accountSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Account settings</span></button></div>
+    <button class="tab" type="button" data-tab="contactSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Contact &amp; social links</span></button><div class="workspace-nav-section nav-admin-only account-settings-nav"><button class="tab" type="button" data-tab="accountSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Account settings</span></button></div>
   </div>
   <div class="workspace-nav-section nav-user-only">
     <p class="workspace-nav-label">YOUR LIBRARY VISITS</p>
@@ -490,6 +485,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   <div class="dashboard-metric"><span class="dashboard-metric-icon"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></span><span>On loan</span><strong id="dashBorrowedCopies">0</strong><small>Currently on loan</small></div>
  </section>
  <div class="dashboard-insight-strip" aria-label="Library performance indicators">
+  <div class="dashboard-insight"><span>Book type classification</span><strong id="dashClassification">0 classified</strong><small id="dashClassificationQueue"></small></div>
   <div class="dashboard-insight"><span>Catalog completeness</span><strong id="dashCatalogPct">0%</strong><small>Details completed</small></div>
   <div class="dashboard-insight"><span>Availability rate</span><strong id="dashAvailabilityPct">0%</strong><small>Ready to lend</small></div>
   <div class="dashboard-insight"><span>New copies · 30 days</span><strong id="dashAdded30">0</strong><small>Recently added</small></div>
@@ -544,12 +540,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <div id="inventory" class="panel">
 <div class="hero hero-library">
   <div class="hero-copy">
-    <span class="eyebrow">Inventory · your collection</span>
     <h2>Inventory</h2>
     <p>Search titles and manage physical copies. Use Add or Scan when adding to the collection.</p>
     <div class="hero-actions"><button type="button" class="light" id="jumpCatalog"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg> Browse catalog</button><button type="button" id="jumpBatch" class="light">
 <svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#folder"></use></svg> Open Scan</button></div>
-    <div class="hero-highlights" aria-label="Inventory highlights"><span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Grouped copy counts</span><span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg> Powerful catalogue filters</span><span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg> Export inventory</span></div>
+
   </div>
   <div class="hero-visual">
     <img src="assets/library-shelves-fallback.jpg" onerror="this.onerror=null;this.src='assets/library-shelves-fallback.jpg'" alt="Organised library bookshelves" loading="lazy" decoding="async" class="hero-photo hero-illustration">
@@ -560,7 +555,6 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <div class="grid3 inventory-stats-grid"><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><b id="totalBooks">0</b><span>Distinct titles</span></div><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><b id="availableBooks">0</b><span>Available</span></div><div class="stat warning"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><b id="borrowedBooks">0</b><span>On loan</span></div></div>
 <div id="overdueAlert" class="alert-banner" hidden><div style="display:flex;gap:9px;align-items:center"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg><div><strong id="overdueAlertTitle">Overdue loans</strong><p>Review loans that have passed their due date.</p></div></div><button id="overdueAlertAction" type="button">View loans →</button></div>
 
-<div class="inventory-studio-link"><span><strong>Adding or scanning books?</strong><small>Upload shelves and review new scans.</small></span><button type="button" data-tab-go="shelfScan">Open Scan <span aria-hidden="true">↗</span></button></div>
 <section class="inventory-workspace-card" id="inventoryCatalog" aria-labelledby="inventoryCatalogTitle">
   <div class="inventory-panel-heading inventory-panel-heading-inline"><div><span class="eyebrow">Explore inventory</span><h3 id="inventoryCatalogTitle">Your collection</h3></div><p>Search and manage books in seconds.</p></div>
   <div class="toolbar inventory-toolbar"><div class="search-wrap"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><input id="bookSearch" type="search" placeholder="Search books, authors, ISBN or shelf…" aria-label="Search inventory"></div><button id="toggleColumnFilters" type="button" class="inventory-filter-launch" aria-haspopup="dialog" aria-expanded="false" aria-controls="columnFiltersPanel"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#filter"></use></svg> Filter <span id="columnFilterBadge" class="column-filter-badge" hidden>0</span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button><span id="columnFilterSummary" class="column-filter-summary" role="status" aria-live="polite">All books</span></div>
@@ -623,7 +617,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </div>
 </dialog>
 <div class="inventory-scanned-link"><div><strong>Scanned books</strong><span>Open completed scans</span></div><button id="viewScannedBooks" type="button">Open scanned →</button></div>
-<div class="table-actions"><span id="bookTableMeta" class="table-meta" aria-live="polite">Newest books first</span><div class="row"><button id="clearFilters" type="button" class="light smallbtn">Clear all filters</button><button id="bulkShelfEdit" type="button" class="light smallbtn">Find &amp; replace shelf</button><button id="exportBooks" type="button" class="light smallbtn"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg> Export all · Excel</button></div></div><p class="table-scroll-hint" id="inventoryTableScrollHelp">Scroll horizontally to see all inventory columns. Book titles may wrap; other values stay on one line.</p><div id="bookTable" class="tablewrap" tabindex="0" role="region" aria-label="Inventory table" aria-describedby="inventoryTableScrollHelp"></div><div id="bookPager" class="pager" aria-label="Inventory pages"></div>
+<div class="table-actions"><span id="bookTableMeta" class="table-meta" aria-live="polite">Newest books first</span><div class="row"><details class="inventory-columns" id="inventoryColumns"><summary>Columns</summary><fieldset id="inventoryColumnChoices"><legend>Inventory columns</legend></fieldset></details><button id="clearFilters" type="button" class="light smallbtn">Clear all filters</button><button id="bulkShelfEdit" type="button" class="light smallbtn">Find &amp; replace shelf</button><button id="exportBooks" type="button" class="light smallbtn"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg> Export all · Excel</button></div></div><p class="table-scroll-hint" id="inventoryTableScrollHelp">Use Columns to show additional details. Scroll horizontally when more columns are visible.</p><div id="bookTable" class="tablewrap" tabindex="0" role="region" aria-label="Inventory table" aria-describedby="inventoryTableScrollHelp"></div><div id="bookPager" class="pager" aria-label="Inventory pages"></div>
 </section>
 </div>
 <div id="shelfScan" class="panel shelf-scan-page" aria-labelledby="shelfScanTitle">
@@ -912,7 +906,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   <button class="active nav-admin-only" type="button" data-gotab="dashboard"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span>Overview</span></button>
   <button class="nav-admin-only" type="button" data-gotab="inventory"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>Inventory</span></button>
   <button class="nav-admin-only" type="button" data-gotab="shelfScan"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scan</span></button>
-  <button class="nav-admin-only" type="button" data-gotab="review"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span>Review</span></button>
+  <button class="nav-admin-only" type="button" data-gotab="history"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Circulation</span></button>
   <button class="nav-user-only" type="button" data-gotab="lend"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><span>Lend</span></button>
   <button class="nav-user-only" type="button" data-gotab="return"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down-left"></use></svg><span>Return</span></button>
   <button class="nav-user-only" type="button" data-gotab="dailyLog"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Visit log</span></button>
@@ -944,7 +938,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </section>
 <div class="scroll-controls" aria-label="Page navigation"><button id="pageUp" type="button" title="Go to the top" aria-label="Go to the top"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#chevrons-up"></use></svg></button><button id="pageDown" type="button" title="Go to the bottom" aria-label="Go to the bottom"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#chevrons-down"></use></svg></button></div><div id="commandBackdrop" class="command-backdrop" hidden><section class="command-dialog" role="dialog" aria-modal="true" aria-labelledby="commandTitle"><div class="command-head"><div><span class="eyebrow">Workspace shortcuts</span><h2 id="commandTitle">Quick actions</h2></div><button type="button" class="command-close icon-btn" id="commandClose" aria-label="Close quick actions"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></button></div><label class="sr-only" for="commandSearch">Find an action</label><div class="search-wrap command-search"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><input id="commandSearch" type="search" placeholder="Search actions…" autocomplete="off"></div><div class="command-items" id="commandList"><button type="button" data-command="dashboard" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span><strong>Overview</strong><small>View library statistics</small></span></button><button type="button" data-command="find" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span><strong>Find a book</strong><small>Search the shared collection</small></span><kbd>/</kbd></button><button type="button" data-command="add" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg><span><strong>Add by ISBN</strong><small>Enter a barcode manually</small></span></button><button type="button" data-command="lend" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><span><strong>Lend a book</strong><small>Record a borrower and due date</small></span></button><button type="button" data-command="return" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down-left"></use></svg><span><strong>Process a return</strong><small>Close an active loan</small></span></button><button type="button" data-command="overdue" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg><span><strong>Overdue loans</strong><small>See books past their due date</small></span></button><button type="button" data-command="import" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#folder"></use></svg><span><strong>Import a shelf</strong><small>Upload photos, a folder or a ZIP</small></span></button><button type="button" data-command="export" data-auth-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg><span><strong>Export inventory</strong><small>Download the Excel workbook</small></span></button><button type="button" data-command="signin" data-guest-only><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span><strong>Sign in</strong><small>Access the library workspace</small></span></button><button type="button" data-command="theme"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg><span><strong>Switch theme</strong><small>Light and dark appearance</small></span></button></div><p id="commandEmpty" class="empty" hidden>No matching actions.</p><div class="command-footer">Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open · <kbd>Esc</kbd> to close</div></section></div><div id="adminRemoveBackdrop" class="admin-remove-backdrop" hidden><section class="admin-remove-dialog" role="dialog" aria-modal="true" aria-labelledby="adminRemoveTitle" aria-describedby="adminRemoveHelp"><div class="admin-remove-dialog-icon" aria-hidden="true">!</div><h2 id="adminRemoveTitle">Remove administrator access?</h2><p id="adminRemoveHelp">This account will become a Library Member. Its books and activity will remain untouched.</p><strong id="adminRemoveTarget"></strong><label for="adminRemoveConfirm">Type <b>REMOVE</b> to confirm<input type="text" id="adminRemoveConfirm" autocomplete="off" placeholder="REMOVE" maxlength="6"></label><p id="adminRemoveError" class="admin-remove-error" role="alert" hidden></p><div class="admin-remove-actions"><button type="button" id="adminRemoveCancel" class="light">Keep administrator</button><button type="button" id="adminRemoveSubmit" class="admin-remove-danger" disabled>Remove admin access</button></div></section></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div><div id="inventoryCopiesBackdrop" class="inventory-copies-backdrop" hidden><section class="inventory-copies-dialog" role="dialog" aria-modal="true" aria-labelledby="inventoryCopiesTitle" aria-describedby="inventoryCopiesSubtitle" tabindex="-1"><div class="inventory-copies-heading"><div><span class="eyebrow">Inventory · physical copies</span><h2 id="inventoryCopiesTitle">Book copies</h2><p id="inventoryCopiesSubtitle">Review and manage individual physical copies.</p></div><button type="button" class="light" id="closeInventoryCopies" aria-label="Close copies panel">Close</button></div><div id="inventoryCopiesList" class="inventory-copies-content"></div></section></div><div id="bookEditorBackdrop" class="book-editor-backdrop" hidden><section class="book-editor" role="dialog" aria-modal="true" aria-labelledby="bookEditorTitle"><div class="book-editor-head"><h2 id="bookEditorTitle">Edit book details</h2><button type="button" id="closeBookEditor" class="light">Close</button></div><form id="bookEditorForm"><div class="book-editor-grid"><label>ISBN / barcode <input name="barcode" maxlength="80" autocomplete="off"></label><label>Title <input name="title" maxlength="350" autocomplete="off"></label><label>Author(s) <input name="authors" maxlength="350"></label><label>Publisher <input name="publisher" maxlength="250"></label><label>Publication year <input name="publication_year" maxlength="20"></label><label>Shelf / location <input name="shelf_location" maxlength="120"></label><label>Language <input name="language" maxlength="100"></label><label>Pages <input name="pages" maxlength="20"></label><label class="wide">Subjects / genre <input name="subject" maxlength="500" placeholder="History, mystery, science…"></label><label>Book type <select name="book_type"><option>Unknown</option><option>Fiction</option><option>Non-fiction</option><option>Reference</option><option>Children's</option><option>Other</option></select></label><label>Edition <input name="edition" maxlength="100" placeholder="2nd edition, revised edition…"></label><label>Copy condition <select name="condition_status"><option>Unknown</option><option>New</option><option>Good</option><option>Fair</option><option>Poor</option></select></label><label>Acquisition date <input name="acquisition_date" type="date"></label><label>Acquisition source <input name="acquisition_source" maxlength="200" placeholder="Purchased, donated, transferred…"></label></div><div class="book-editor-actions"><button type="button" id="editorFindISBN" class="light">Find using ISBN</button><button type="button" id="editorFindTitle" class="light">Search title & author</button><button type="submit" class="green">Save book changes</button></div><div id="editorResults" role="status" aria-live="polite"></div></form></section></div><div id="automationBackdrop" class="automation-backdrop" hidden><section class="automation-dialog" role="dialog" aria-modal="true" aria-labelledby="automationTitle" tabindex="-1"><div class="automation-head"><div><span class="eyebrow">ADMINISTRATION · OPERATIONAL INTELLIGENCE</span><h2 id="automationTitle">Library automation centre</h2><p>Live review metrics, inventory quality checks and lending follow-up exports.</p></div><button type="button" id="automationClose" class="light">Close</button></div><p id="automationStatus" role="status" aria-live="polite"></p><div id="automationStats" class="automation-stats"></div><div class="automation-actions" style="flex-wrap:wrap"><button type="button" id="autoReviewVerify" class="light">Verify metadata (server)</button><button type="button" id="autoReviewPreview" class="light">Preview strict Auto-Review</button><button type="button" id="autoReviewRun" class="green">Run approved batch</button><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="autoReviewEnabled"> Enable automatic approval</label><label>Batch size <input type="number" id="autoReviewBatch" min="1" max="100" value="25" style="width:75px"></label></div><section class="automation-preview" aria-label="Auto-Review preview"><div class="automation-preview-heading"><strong>Verification &amp; preview</strong><button id="autoReviewExpand" type="button" class="light smallbtn" aria-expanded="false" aria-controls="autoReviewResults">Show full details</button></div><p id="autoReviewResults" role="status" aria-live="polite">Strict Auto-Review requires independently verified ISBN/title/author evidence. Existing unverified books stay in manual review.</p></section><h3>Live operational overview</h3><div id="operationsSnapshot" class="automation-stats" aria-live="polite"></div><div class="automation-actions"><button type="button" id="operationsRefresh" class="light">Refresh operations</button><button type="button" id="operationsQueue" class="light">Queue due-date notices</button><button type="button" id="operationsReservationsButton" class="light">View reservation queue</button></div><div id="operationsReservations" style="max-height:180px;overflow:auto" aria-live="polite"></div><div class="automation-actions"><button type="button" id="automationRefresh" class="green">Refresh cloud metrics</button><button type="button" id="automationReconcile" class="light">Export inventory quality CSV</button><button type="button" id="automationReminderExport" class="light">Export lending follow-up CSV</button><button type="button" id="automationReport" class="light">Download management report</button><button type="button" id="automationRecommendations" class="light">Export recommendation candidates</button><button type="button" id="automationHealth" class="light">Check cloud connection</button></div><p class="automation-disclaimer">Exports are administrator-initiated. Email delivery requires a configured server-side worker; SMS is not supported. Inventory checks use the records currently loaded in this session; review statistics come from the server.</p></section></div><div id="decoder" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:360px;height:360px;opacity:0;pointer-events:none"></div>
 
-<section class="site-contact-strip" id="publicContactArea" aria-labelledby="publicContactTitle"><div class="site-contact-intro"><span class="eyebrow">STAY CONNECTED</span><h2 id="publicContactTitle">Talk to your library.</h2><p data-contact-detail="summary">Contact information and community links will appear here when the library administrator publishes them.</p></div><div class="site-contact-actions"><div class="public-contact-facts"><span data-contact-detail="email"></span><span data-contact-detail="phone"></span><span data-contact-detail="location"></span><span data-contact-detail="hours"></span></div><div class="public-social-links" data-public-socials aria-label="Library social and contact links"></div></div></section>
+<section class="site-contact-strip" id="publicContactArea" hidden aria-labelledby="publicContactTitle"><div class="site-contact-intro"><span class="eyebrow">STAY CONNECTED</span><h2 id="publicContactTitle">Talk to your library.</h2><p data-contact-detail="summary">Contact information and community links will appear here when the library administrator publishes them.</p></div><div class="site-contact-actions"><div class="public-contact-facts"><span data-contact-detail="email"></span><span data-contact-detail="phone"></span><span data-contact-detail="location"></span><span data-contact-detail="hours"></span></div><div class="public-social-links" data-public-socials aria-label="Library social and contact links"></div></div></section>
 <footer class="footer"><span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#library"></use></svg> &nbsp; <span data-library-brand-name>Library Manager</span> · A calm home for every collection.</span><span>Shared Supabase inventory · Secure role-based access</span></footer>
 <script src="assets/automation-centre.js?v=6.0.0-rc8"></script>
 <script src="assets/operations-integration.js?v=6.0.0-rc5"></script>
@@ -1772,6 +1766,52 @@ function prepareCatalogDetails(info){
  const edition=String(info.edition||'').trim()||((title.match(/\b(?:(?:\d{1,2}(?:st|nd|rd|th)?)\s+ed(?:ition)?|revised\s+edition|second\s+edition|third\s+edition)\b/i)||[])[0]||'');
  return {...info,book_type:type,edition};
 }
+const inventoryColumns = [
+ ['No.', false], ['ISBN / Barcode', false], ['Title', true], ['Authors', true],
+ ['Book type', false], ['Subject / genre', false], ['Edition', false], ['Condition', false],
+ ['Acquisition', false], ['Available Copies', true], ['On Loan', true], ['Status', false],
+ ['Shelf', true], ['Actions', true]
+];
+const requiredInventoryColumns = new Set(['Title', 'Actions']);
+const inventoryColumnOrder = ['Title', 'Authors', 'Shelf', 'Available Copies', 'On Loan', ...inventoryColumns.filter(([, shown])=>!shown).map(([label])=>label), 'Actions'];
+const inventoryColumnsKey = 'library-inventory-visible-columns';
+let inventoryVisibleColumns = new Set(inventoryColumns.filter(([,shown])=>shown).map(([label])=>label));
+try {
+ const saved = JSON.parse(localStorage.getItem(inventoryColumnsKey));
+ if(Array.isArray(saved)) inventoryVisibleColumns = new Set([...saved,...requiredInventoryColumns]);
+} catch {}
+$('inventoryColumnChoices').insertAdjacentHTML('beforeend', inventoryColumns.filter(([label])=>!requiredInventoryColumns.has(label))
+ .map(([label])=>'<label><input type="checkbox" value="'+esc(label)+'" '+(inventoryVisibleColumns.has(label)?'checked':'')+'> '+esc(label)+'</label>').join(''));
+$('inventoryColumnChoices').addEventListener('change',event=>{
+ if(!event.target.matches('input[type="checkbox"]'))return;
+ if(event.target.checked)inventoryVisibleColumns.add(event.target.value);
+ else inventoryVisibleColumns.delete(event.target.value);
+ try{localStorage.setItem(inventoryColumnsKey,JSON.stringify([...inventoryVisibleColumns]))}catch{}
+ renderBooks();
+});
+function bookTypeState(book){
+ if(!missingBookType(book.book_type))return 'classified';
+ return ['retrying','unresolved'].includes(book.book_type_state)?book.book_type_state:'pending';
+}
+function inventoryBookType(group){
+ const types=group.copies.filter(book=>bookTypeState(book)==='classified');
+ if(types.length===group.copies.length)return inventoryGroupSummary(group,'book_type');
+ const status={pending:'Pending',retrying:'Retrying',unresolved:'Unresolved'};
+ const labels=[...new Set(group.copies.map(bookTypeState))].map(state=>status[state]).filter(Boolean);
+ return [...new Set(types.map(book=>book.book_type)),...labels].join(' · ');
+}
+function applyInventoryColumns(table){
+ for(const row of table.rows){
+  const cells = Array.from(row.cells);
+  const byLabel=new Map(inventoryColumns.map(([label],index)=>[label,cells[index]]));
+  for(const label of inventoryColumnOrder){
+   const cell=byLabel.get(label);
+   cell.dataset.label=label;
+   if(inventoryVisibleColumns.has(label))row.append(cell);
+   else cell.remove();
+  }
+ }
+}
 function renderBooks(){
  clearTimeout(bookRenderTimer);bookRenderTimer=null;
  const groups=inventoryGroups(),available=groups.reduce((a,g)=>a+g.availableCopies,0),borrowed=groups.reduce((a,g)=>a+g.borrowedCopies,0);
@@ -1793,6 +1833,7 @@ function renderBooks(){
  syncColumnFilterUI();renderColumnPickerOptions();
  const pages=Math.max(1,Math.ceil(visible.length/bookPageSize));bookPage=Math.max(1,Math.min(bookPage,pages));const start=(bookPage-1)*bookPageSize;
  $('bookTableMeta').textContent=`${visible.length} of ${groups.length} book titles · ${books.length} total physical copies · ${$('bookSort').selectedOptions[0].textContent.toLowerCase()} · Manage copies to see individual Book IDs`;
+ $('inventoryColumns').hidden=bookView==='grid';
  if(!visible.length){$('bookTable').innerHTML=`<div class="empty">${uiIcon('search')}<strong>${books.length?'No matching books':'Your shelves are waiting'}</strong><p>${books.length?'Try a different search or clear the filters.':'Scan a barcode or add a book to get started.'}</p></div>`;renderPager('bookPager',1,1,()=>{});return}
  const pageGroups=visible.slice(start,start+bookPageSize);
  if(bookView==='grid'){
@@ -1810,9 +1851,10 @@ function renderBooks(){
   pageGroups.forEach((g,i)=>{
    const b=g.representative,lend=g.availableCopy,ret=g.borrowedCopy;
    const shelf=g.shelves.length>1?'Multiple shelves':g.shelves[0]||'';
-   h+=`<tr><td data-label="No.">${start+i+1}</td><td data-label="ISBN / Barcode">${esc(inventoryGroupBarcode(g))}</td><td data-label="Title"><div class="inventory-title-with-cover">${editionCoverMarkup(b)}${isAdmin()?`<input class="inventory-inline-input" aria-label="Edit title" data-inventory-edit="title" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(b.title||'')}">`:`<span>${esc(b.title||'Untitled book')}</span>`}</div></td><td data-label="Authors">${isAdmin()?`<input class="inventory-inline-input" aria-label="Edit authors" data-inventory-edit="authors" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(b.authors||'')}">`:esc(b.authors||'')}</td><td data-label="Book type">${esc(inventoryGroupSummary(g,"book_type"))}</td><td data-label="Subject / genre">${esc(inventoryGroupSummary(g,"subject"))}</td><td data-label="Edition">${esc(inventoryGroupSummary(g,"edition"))}</td><td data-label="Condition">${esc(inventoryGroupCondition(g))}</td><td data-label="Acquisition">${esc(inventoryGroupAcquisition(g))}</td><td data-label="Available Copies" class="inventory-count-cell">${g.availableCopies}</td><td data-label="On Loan">${g.borrowedCopies}</td><td data-label="Status">${inventoryGroupStatus(g)}</td><td data-label="Shelf">${isAdmin()?`<input class="inventory-inline-input" data-inventory-edit="shelf_location" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(shelf==='Multiple shelves'?'':shelf)}" placeholder="${shelf==='Multiple shelves'?'Multiple shelves — manage copies':'Unassigned'}" title="Edit shelf for all copies in this title" ${g.shelves.length>1?'disabled':''}>`:esc(shelf)}</td><td data-label="Actions"><div class="action-cell">${lend&&isCirculationUser()?`<button type="button" class="icon-btn" title="Lend one available copy" data-lend-book="${esc(lend.record_id)}">${uiIcon('arrow-up-right')}</button>`:''}${ret&&isCirculationUser()?`<button type="button" class="icon-btn" title="Return a borrowed copy" data-return-book="${esc(ret.record_id)}">${uiIcon('arrow-down-left')}</button>`:''}${g.totalCopies===1?`<button type="button" class="icon-btn" title="Edit this copy" data-edit-book="${esc(b.record_id)}">${uiIcon('pencil')}</button>`:''}<button type="button" class="icon-btn book-guide-action" data-book-chat="${esc(b.record_id)}" aria-label="Ask about this book" title="Ask about this book">${uiIcon('sparkles')}</button><button type="button" class="icon-btn" title="Find missing details" data-enrich-book="${esc(b.record_id)}">${uiIcon('refresh')}</button></div>${manageCopiesButton(g)}</td></tr>`;
+   h+=`<tr><td data-label="No.">${start+i+1}</td><td data-label="ISBN / Barcode">${esc(inventoryGroupBarcode(g))}</td><td data-label="Title"><div class="inventory-title-with-cover">${editionCoverMarkup(b)}${isAdmin()?`<input class="inventory-inline-input" aria-label="Edit title" data-inventory-edit="title" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(b.title||'')}">`:`<span>${esc(b.title||'Untitled book')}</span>`}</div></td><td data-label="Authors">${isAdmin()?`<input class="inventory-inline-input" aria-label="Edit authors" data-inventory-edit="authors" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(b.authors||'')}">`:esc(b.authors||'')}</td><td data-label="Book type">${esc(inventoryBookType(g))}</td><td data-label="Subject / genre">${esc(inventoryGroupSummary(g,"subject"))}</td><td data-label="Edition">${esc(inventoryGroupSummary(g,"edition"))}</td><td data-label="Condition">${esc(inventoryGroupCondition(g))}</td><td data-label="Acquisition">${esc(inventoryGroupAcquisition(g))}</td><td data-label="Available Copies" class="inventory-count-cell">${g.availableCopies}</td><td data-label="On Loan">${g.borrowedCopies}</td><td data-label="Status">${inventoryGroupStatus(g)}</td><td data-label="Shelf">${isAdmin()?`<input class="inventory-inline-input" data-inventory-edit="shelf_location" data-record-ids="${esc(g.copies.map(c=>c.record_id).join(','))}" value="${esc(shelf==='Multiple shelves'?'':shelf)}" placeholder="${shelf==='Multiple shelves'?'Multiple shelves — manage copies':'Unassigned'}" title="Edit shelf for all copies in this title" ${g.shelves.length>1?'disabled':''}>`:esc(shelf)}</td><td data-label="Actions"><div class="action-cell">${lend&&isCirculationUser()?`<button type="button" class="icon-btn" title="Lend one available copy" data-lend-book="${esc(lend.record_id)}">${uiIcon('arrow-up-right')}</button>`:''}${ret&&isCirculationUser()?`<button type="button" class="icon-btn" title="Return a borrowed copy" data-return-book="${esc(ret.record_id)}">${uiIcon('arrow-down-left')}</button>`:''}${g.totalCopies===1?`<button type="button" class="icon-btn" title="Edit this copy" data-edit-book="${esc(b.record_id)}">${uiIcon('pencil')}</button>`:''}<button type="button" class="icon-btn book-guide-action" data-book-chat="${esc(b.record_id)}" aria-label="Ask about this book" title="Ask about this book">${uiIcon('sparkles')}</button><button type="button" class="icon-btn" title="Find missing details" data-enrich-book="${esc(b.record_id)}">${uiIcon('refresh')}</button></div>${manageCopiesButton(g)}</td></tr>`;
   });
   h+='</tbody></table>';$('bookTable').innerHTML=h;
+  applyInventoryColumns($('bookTable').querySelector('table'));
  }
  renderPager('bookPager',bookPage,pages,p=>{bookPage=p;renderBooks();$('bookTable').scrollIntoView({block:'start',behavior:'smooth'})});
 }
@@ -1836,6 +1878,10 @@ function renderDashboard(){
  const labels={borrowed:'Loan recorded',returned:'Book returned',added:'Book added'};
  const icons={borrowed:'arrow-up-right',returned:'arrow-down-left',added:'plus'};
  $('dashboardActivity').innerHTML=m.activity.length?m.activity.map(a=>`<article class="dashboard-activity-item"><span class="dashboard-activity-icon ${esc(a.type)}">${uiIcon(icons[a.type]||'book')}</span><div><strong>${esc(a.title)}</strong><p>${esc(labels[a.type]||'Activity')} · ${esc(a.description)}</p></div><time datetime="${esc(a.date)}">${esc(new Date(a.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}))}</time></article>`).join(''):'<p class="dashboard-empty">No activity yet. Add books or start lending to see changes here.</p>';
+ const queue={pending:0,classified:0,retrying:0,unresolved:0};
+ books.forEach(book=>queue[bookTypeState(book)]++);
+ $('dashClassification').textContent=queue.classified+' classified';
+ $('dashClassificationQueue').textContent=queue.pending+' pending · '+queue.retrying+' retrying · '+queue.unresolved+' unresolved';
  $('dashCatalogPct').textContent=m.catalogCompletePct+'%';
  $('dashAvailabilityPct').textContent=m.availabilityPct+'%';
  $('dashAdded30').textContent=String(m.added30Days);
@@ -2029,7 +2075,7 @@ function scheduleAutomaticMetadataCheck(){
 }
 autoFillBox.addEventListener('change',()=>{
  try{localStorage.setItem(AUTO_FILL_PREF,autoFillBox.checked?'on':'off')}catch{}
- if(!autoFillBox.checked){clearTimeout(autoFillTimer);$('smartFillNote').textContent='Automatic checking paused. You can still fill missing details manually or use Excel Export / Import.';return}
+ if(!autoFillBox.checked){clearTimeout(autoFillTimer);$('smartFillNote').textContent='Automatic catalogue checks on this device are paused. Scheduled book type classification continues.';return}
  $('smartFillNote').textContent='Automatic checking is on. Missing fields use catalogue matches. AI classifies missing book types when needed. Excel Export / Import remain available.';
  scheduleAutomaticMetadataCheck();
 });
@@ -2039,7 +2085,7 @@ async function smartFillAttention({automatic=false}={}){
  const checks=autoMetadataChecks(),minimumInterval=12*60*60*1000;
  const eligible=books.filter(b=>(bookQuality(b).attention||!b.edition||!b.book_type||/^unknown$/i.test(String(b.book_type||'')))&&(validIsbn(b.barcode)||(String(b.title||'').trim().length>3&&String(b.authors||'').trim().length>3)))
   .filter(b=>!automatic||Date.now()-Number(checks.items[b.record_id]||0)>minimumInterval).slice(0,automatic?6:12);
- if(!eligible.length){if(!automatic)msg('No eligible saved books remain for a verified catalog lookup. Use Edit for the rest.','warn');return}
+ if(!eligible.length){if(!automatic)msg('No saved books are eligible for an immediate catalogue check.','warn');return}
  if(!automatic&&!confirm(`Search free catalogs and fill empty fields for up to ${eligible.length} book copies?\n\nExisting values, shelf and loan records will stay unchanged. Excel Export/Import will remain available.`))return;
  smartFillRunning=true;
  const button=$('smartFillBooks'),progress=$('smartFillProgress');button.disabled=true;progress.hidden=false;
@@ -2056,7 +2102,7 @@ async function smartFillAttention({automatic=false}={}){
     else info=exactCatalogTitleAuthor(book,await findTitleCandidates(book.title,book.authors));
     info=prepareCatalogDetails(info);
     let inferred='';
-    if(missingBookType(book.book_type)&&missingBookType(info?.book_type)){
+    if(!automatic&&missingBookType(book.book_type)&&missingBookType(info?.book_type)){
      const local=prepareCatalogDetails(book)?.book_type;
      inferred=inferredBookTypes.has(local)?local:await classifyInventoryBook(book,info);
     }

@@ -34,6 +34,7 @@
       document.querySelectorAll(`[data-contact-detail="${key}"]`).forEach(el=>{
         el.replaceChildren();const value=String(data?.[key]||'').trim();el.hidden=!value;
         if(!value)return;
+        if(key==='location'||key==='hours')actionable=true;
         const t=document.createElement('strong');t.textContent=label;el.append(t);
         if(key==='email'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){addAnchor(el,'mailto:'+value,value);actionable=true;}
         else if(key==='phone'&&/^[+0-9()\s.\-]{6,40}$/.test(value)){addAnchor(el,'tel:'+value.replace(/[^+0-9]/g,''),value);actionable=true;}
@@ -54,6 +55,7 @@
       container.hidden=!container.children.length;
       if(container.children.length)actionable=true;
     });
+    document.querySelectorAll('#publicContactArea').forEach(el=>{el.hidden=!actionable;});
     document.querySelectorAll('.showcase-contact-link,.mobile-contact-link,.spotlight-contact-link,.spotlight-contact-cta').forEach(el=>{el.hidden=!actionable;});
     document.querySelectorAll('[data-contact-detail="summary"]').forEach(el=>{
       if(!actionable)el.textContent='Public contact details have not been published yet. Please check back later.';

@@ -107,13 +107,12 @@
   put('guideShelf',book.shelf||'Ask the library');put('guideIsbn',book.isbn||'Not recorded');
   put('guideSource',book.selection_source==='ai'?'AI-assisted, checked against catalogue':book.selection_source==='manual'?'Library editor':'Catalogue selection');
   $('guideCover').src=book.cover_url||'assets/book-stack-fallback.jpg';
-  $('guideCover').alt='Cover for '+title;
+  $('guideCover').alt=book.cover_url?'Cover for '+title:'Books from the library collection';
   $('guideCover').onerror=()=>{$('guideCover').onerror=null;$('guideCover').src='assets/book-stack-fallback.jpg';$('guideCover').alt='Books on a shelf'};
   const week=book.week_start?new Date(book.week_start+'T00:00:00Z'):null;
   put('guideEdition',week&&!Number.isNaN(week.getTime())?'Week of '+week.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'Current library spotlight');
   const fallbackLink='https://openlibrary.org/search?'+new URLSearchParams({q:title+' '+authors});
-  linkButton($('guideSourceLink'),fallbackLink,'Find verified book details ↗');
-  linkButton($('guideSearchLink'),fallbackLink,'Browse editions and descriptions ↗');
+  linkButton($('guideSourceLink'),fallbackLink,'Search Open Library for this book ↗');
   const share=$('guideShare');if(share)share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Reading guide: '+title,url:location.href});else await navigator.clipboard.writeText(location.href);share.textContent='Link copied ✓'}catch(_){}};
   return {title,authors};
  }
@@ -121,6 +120,8 @@
  function displayGuide(book){
   const version=++guideVersion;
   const info=render(book);if(!info)return;
+  document.querySelectorAll('.guide-hero,.guide-content,.guide-outro').forEach(element=>{element.hidden=false});
+  $('guideStatus').hidden=true;
   put('guideSummary','Looking for an independently verified catalogue description…');
   put('guideEvidence','Only matched book descriptions are used.');
   $('guideSubjects').textContent='Finding relevant book subjects…';
@@ -130,10 +131,10 @@
    if(version!==guideVersion)return;
    const summary=$('guideSummary'),subjects=$('guideSubjects');
    if(meta.summary){summary.textContent=meta.summary;put('guideEvidence','Book description from '+(meta.summarySource||'a public catalogue')+'. Check the linked source for edition details.');}
-   else {summary.textContent='The library catalogue does not contain a full synopsis for this edition. The editorial note below explains its recommendation without inventing plot details.';put('guideEvidence','Read the original catalogue record for a verified description.');}
+   else {summary.textContent='The library catalogue does not contain a full synopsis for this edition. The editorial note below explains its recommendation without inventing plot details.';put('guideEvidence','The source link can help you find edition details.');}
    if(meta.subjects.length){subjects.replaceChildren();meta.subjects.slice(0,7).forEach(s=>{const chip=document.createElement('span');chip.className='guide-subject-chip';chip.textContent=s;subjects.append(chip)})}
    else{subjects.textContent='Explore the themes and reading prompts below.'}
-   if(meta.link)linkButton($('guideSourceLink'),meta.link,'Read the verified catalogue record ↗');
+   if(meta.link)linkButton($('guideSourceLink'),meta.link,'Read the matched catalogue record ↗');
    put('guideStatus','Guide ready');
   }).catch(()=>{if(version===guideVersion)put('guideStatus','Guide ready · external sources unavailable')});
  }

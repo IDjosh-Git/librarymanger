@@ -31,6 +31,9 @@
  function setText(id,text){const node=$(id);if(node)node.textContent=String(text||'')}
  function updateSpotlight(data){
   const title=String(data?.title||'').trim();if(!title)return;
+  $('spotlightStatus').hidden=true;
+  document.querySelector('.spotlight-feature').hidden=false;
+  $('weeklyEditorial').hidden=false;
   const authors=String(data.authors||'Unknown author').trim()||'Unknown author';
   const ai=data.selection_source==='ai',manual=data.selection_source==='manual';
   const why=String(data.why_selected||data.description||'A title from our library collection worth discovering.').trim();
@@ -63,7 +66,6 @@
   try{window.LibraryBookGuide?.addBook({title,authors,isbn:data.isbn,shelf:data.shelf,description:why})}catch(_){}
  }
  async function loadFeaturedBook(){
-  if(!window.supabase?.createClient)return;
   try{
    const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
    void window.LibraryBookGuide?.loadPublicCatalog();
@@ -87,13 +89,13 @@
     // allows AI-first on older installs until the RPC priority migration runs.
     if(data.pick?.selection_source==='ai'&&data.pick.title){
      updateSpotlight(data.pick);
-    }else if(data.pick?.title&&window.supabase?.createClient){
-     const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-     const fresh=await db.rpc('library_public_weekly_spotlight_v2');
-     if(!fresh.error&&fresh.data?.[0])updateSpotlight(fresh.data[0]);
+    }else if(data.pick?.title&&!$('spotlightStatus').hidden){
+     updateSpotlight(data.pick);
+
     }
    }
   }catch(_){/* Previously loaded public fallback remains visible. */}
+  if(!$('spotlightStatus').hidden)setText('spotlightStatus','The Book of the Week is unavailable right now. Try refreshing this page.');
  }
  $('askFeaturedBook')?.addEventListener('click',()=>{
   const title=$('spotlightTitle')?.textContent;

@@ -22,8 +22,8 @@
   <script defer src="assets/book-guide-format.js"></script>
   <script defer src="assets/book-guide.js?v=6.0.0-rc76"></script>
 <script defer src="assets/library-branding.js?v=rc80"></script>
-<script defer src="assets/book-of-the-week.js?v=rc78"></script>
-  <script defer src="assets/public-contact.js"></script>
+<script defer src="assets/book-of-the-week.js?v=rc95"></script>
+  <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/book-of-week-v542.css?v=rc65">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
 
@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="assets/library-appearance-rc84.css?v=rc84">
 <link rel="stylesheet" href="assets/library-appearance-rc85.css?v=rc85">
   <link rel="stylesheet" href="assets/library-mobile-premium.css?v=rc87">
+<link rel="stylesheet" href="assets/library-workflow.css?v=1">
 </head>
 <body data-public-spotlight="true">
   <a href="#main" class="skip-link">Skip to Book of the Week</a>
@@ -55,12 +56,12 @@
   </header>
   <main id="main">
     <div class="spotlight-container">
-      <div class="spotlight-intro"><span class="spotlight-kicker"><span aria-hidden="true">✦</span> LIBRARY EDITORIAL</span><h2>This week’s story starts here.</h2><p>One real title from our shelves, a thoughtful reason to read it, and a new discovery each week.</p></div>
-      <section class="spotlight-feature" aria-labelledby="spotlightTitle">
+      <p id="spotlightStatus" class="public-book-status" role="status">Loading the Book of the Week…</p>
+      <section class="spotlight-feature" hidden aria-labelledby="spotlightTitle">
         <div class="spotlight-cover-column"><div class="spotlight-cover-frame"><div class="spotlight-cover-glow" aria-hidden="true"></div><img id="spotlightCover" src="assets/book-stack-fallback.jpg" alt="A photograph of a stack of books, until a book is featured" loading="eager" decoding="async"><div class="spotlight-cover-placeholder" id="spotlightCoverPlaceholder" hidden><span>✦</span><strong>Discover your next great read</strong></div></div><div class="spotlight-cover-caption">OUR COLLECTION <span aria-hidden="true">✦</span> YOUR NEXT READ</div></div>
         <div class="spotlight-feature-content"><div class="spotlight-ribbon"><span class="ribbon-star" aria-hidden="true">✦</span> <span id="spotlightRibbonLabel">THE BOOK OF THE WEEK</span></div><div class="spotlight-edition" id="spotlightEdition">Library reading recommendation</div><p class="spotlight-overline" id="spotlightOverline">Curated by your library</p><h1 id="spotlightTitle">Your next great read awaits.</h1><p class="spotlight-author" id="spotlightAuthor">Discover a book worth sharing.</p><p class="spotlight-description" id="spotlightDescription">Discover a library title and the story behind its selection.</p><div class="spotlight-info" aria-label="Featured book details"><div><span>COLLECTION</span><strong>Our library shelves</strong></div><div><span>ISBN</span><strong id="spotlightIsbn">To be announced</strong></div><div><span>LOCATION</span><strong id="spotlightShelf">Ask the library</strong></div><div><span>SELECTED BY</span><strong id="spotlightSource">Library editorial</strong></div></div><div class="spotlight-cta"><a href="reading-guide.html" class="spotlight-primary-cta">Explore the reading guide <span aria-hidden="true">↗</span></a><button type="button" id="askFeaturedBook" class="spotlight-chat-cta">✦ Ask about this book</button><a href="#publicContactArea" class="spotlight-contact-cta" hidden>Contact the library</a><button id="shareSpotlight" type="button" class="spotlight-chat-cta">Share this pick ↗</button><span id="spotlightPublished" aria-live="polite">A new reading pick is on its way.</span></div></div>
       </section>
-      <section class="weekly-editorial" id="weeklyEditorial" aria-labelledby="weeklyEditorialTitle">
+      <section class="weekly-editorial" id="weeklyEditorial" hidden aria-labelledby="weeklyEditorialTitle">
         <div class="weekly-editorial-heading">
           <div><span class="weekly-eyebrow"><span class="weekly-dot" aria-hidden="true"></span> THE EDITOR'S NOTE</span>
           <h2 id="weeklyEditorialTitle">Why this book, this week?</h2>
@@ -76,7 +77,7 @@
           </div>
         </div>
       </section>
-      <section class="spotlight-contact" id="publicContactArea" aria-labelledby="publicContactTitle"><div><span class="spotlight-kicker">STAY CONNECTED</span><h2 id="publicContactTitle">Keep the conversation going.</h2><p data-contact-detail="summary">Contact details and social accounts appear here when published by the library.</p><div class="public-contact-facts"><span data-contact-detail="email"></span><span data-contact-detail="phone"></span><span data-contact-detail="location"></span><span data-contact-detail="hours"></span></div></div><div class="public-social-links" data-public-socials aria-label="Connect with the library"></div></section>
+      <section class="spotlight-contact" id="publicContactArea" hidden aria-labelledby="publicContactTitle"><div><span class="spotlight-kicker">STAY CONNECTED</span><h2 id="publicContactTitle">Keep the conversation going.</h2><p data-contact-detail="summary">Contact details and social accounts appear here when published by the library.</p><div class="public-contact-facts"><span data-contact-detail="email"></span><span data-contact-detail="phone"></span><span data-contact-detail="location"></span><span data-contact-detail="hours"></span></div></div><div class="public-social-links" data-public-socials aria-label="Connect with the library"></div></section>
     </div>
   </main>
   <footer><div class="spotlight-container spotlight-footer-inner"><strong data-library-brand-name>Library Manager</strong><p>Discover a selected title from your library. Picks come from the real library collection. Editorial and AI suggestions are reviewed against inventory records.</p><a href="index.html">Back to the library ↗</a></div></footer>
