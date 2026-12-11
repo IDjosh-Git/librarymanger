@@ -19,7 +19,7 @@
 }
 .inventory-columns { position: relative; }
 .inventory-columns summary { cursor: pointer; padding: .55rem .75rem; font-weight: 650; }
-#inventoryColumnChoices {
+.inventory-columns-menu {
   position: absolute;
   z-index: 8;
   inset-inline-end: 0;
@@ -34,10 +34,16 @@
   color: var(--text, CanvasText);
   box-shadow: 0 8px 20px #0002;
 }
-#inventoryColumnChoices label { display: flex; gap: .5rem; align-items: center; }
-#inventoryColumnChoices input { width: auto; margin: 0; }
+[data-inventory-display-choices] label { display: flex; gap: .5rem; align-items: center; }
+[data-inventory-display-choices] input { width: auto; margin: 0; }
 #inventoryColumns[hidden], #publicContactArea[hidden], .spotlight-feature[hidden],
 #weeklyEditorial[hidden], .guide-hero[hidden], .guide-content[hidden],
 .guide-outro[hidden], #spotlightStatus[hidden], #guideStatus[hidden] { display: none !important; }
 .public-book-status { margin-block: 1.5rem; }
 #guideEdition, #spotlightWeek { color: #674600; background: #fff0bf; }
+
+[data-inventory-display-choices] { display: grid; gap: .45rem; border: 0; padding: 0; }
+.inventory-settings-options { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+[data-inventory-display-choices] > legend { font-weight: 650; margin-bottom: .5rem; }
+[data-inventory-display-status]:empty { display: none; }
+.inventory-columns-menu [data-inventory-display-status] { margin: 0; font-size: .8rem; }
