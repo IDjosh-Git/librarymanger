@@ -13,7 +13,7 @@
 #inventory #bookTable .inventory-title-with-cover { min-width: 0; }
 #inventory #bookTable :is(th, td)[data-label="Subject / genre"] { max-width: 12rem; }
 @media (min-width: 801px) {
-  #inventory #bookTable :is(th, td)[data-label="Title"] { position: sticky; left: 0; z-index: 2; background: var(--surface, Canvas); }
+  #inventory #bookTable :is(th, td)[data-label="Title"] { position: sticky; left: 0; z-index: 2; background: var(--theme-surface, var(--surface, Canvas)); }
   #inventory #bookTable th[data-label="Title"] { z-index: 3; }
   #inventory #bookTable :is(th, td)[data-label="Actions"] { min-width: 8rem !important; }
 }
@@ -30,8 +30,8 @@
   padding: .75rem;
   border: 1px solid var(--line, GrayText);
   border-radius: .75rem;
-  background: var(--surface, Canvas);
-  color: var(--text, CanvasText);
+  background: var(--theme-surface, var(--surface, Canvas));
+  color: var(--theme-ink, var(--ink, CanvasText));
   box-shadow: 0 8px 20px #0002;
 }
 [data-inventory-display-choices] label { display: flex; gap: .5rem; align-items: center; }
@@ -40,7 +40,11 @@
 #weeklyEditorial[hidden], .guide-hero[hidden], .guide-content[hidden],
 .guide-outro[hidden], #spotlightStatus[hidden], #guideStatus[hidden] { display: none !important; }
 .public-book-status { margin-block: 1.5rem; }
-#guideEdition, #spotlightWeek { color: #674600; background: #fff0bf; }
+#guideEdition, #spotlightWeek {
+  color: var(--app-on-soft, CanvasText) !important;
+  background: var(--app-brand-soft, Canvas) !important;
+  border-color: var(--app-brand-border, GrayText) !important;
+}
 
 [data-inventory-display-choices] { display: grid; gap: .45rem; border: 0; padding: 0; }
 .inventory-settings-options { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
