@@ -106,7 +106,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=rc80')<html.indexOf(page+'.js?v=rc78'));
+  assert(html.indexOf('library-branding.js?v=rc80')<html.indexOf(page+'.js?v=rc95'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -171,7 +171,7 @@ test('inventory table uses content-based columns and the shared theme tokens',()
  assert.match(css,/#inventory #bookTable tbody tr:hover > td\s*\{[^}]*background:var\(--app-brand-soft\)!important/);
  assert.match(css,/background:var\(--app-brand-soft,var\(--theme-surface-soft\)\)!important/);
  assert(read('index.html').includes('library-appearance-rc84.css?v=rc84'));
- assert(read('index.html').includes('library-appearance-rc85.css?v=rc85'));
+ assert(read('index.html').includes('library-appearance-rc85.css?v=rc92'));
  assert(read('sw.js').includes('/assets/library-appearance-rc84.css?v=rc84'));
  assert(read('sw.js').includes('/assets/library-appearance-rc85.css?v=rc85'));
  assert.match(css,/--workspace-ink:var\(--app-on-dark-layer/);

@@ -1,0 +1,43 @@
+#inventory #bookTable.tablewrap:not(.grid-wrap) table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: auto;
+}
+#inventory #bookTable.tablewrap:not(.grid-wrap) :is(th, td)[data-label] {
+  min-width: 0 !important;
+  width: auto !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#inventory #bookTable .inventory-inline-input { min-width: 0; width: 100%; }
+#inventory #bookTable .inventory-title-with-cover { min-width: 0; }
+#inventory #bookTable :is(th, td)[data-label="Subject / genre"] { max-width: 12rem; }
+@media (min-width: 801px) {
+  #inventory #bookTable :is(th, td)[data-label="Title"] { position: sticky; left: 0; z-index: 2; background: var(--surface, Canvas); }
+  #inventory #bookTable th[data-label="Title"] { z-index: 3; }
+  #inventory #bookTable :is(th, td)[data-label="Actions"] { min-width: 8rem !important; }
+}
+.inventory-columns { position: relative; }
+.inventory-columns summary { cursor: pointer; padding: .55rem .75rem; font-weight: 650; }
+#inventoryColumnChoices {
+  position: absolute;
+  z-index: 8;
+  inset-inline-end: 0;
+  display: grid;
+  gap: .35rem;
+  min-width: 13rem;
+  margin: 0;
+  padding: .75rem;
+  border: 1px solid var(--line, GrayText);
+  border-radius: .75rem;
+  background: var(--surface, Canvas);
+  color: var(--text, CanvasText);
+  box-shadow: 0 8px 20px #0002;
+}
+#inventoryColumnChoices label { display: flex; gap: .5rem; align-items: center; }
+#inventoryColumnChoices input { width: auto; margin: 0; }
+#inventoryColumns[hidden], #publicContactArea[hidden], .spotlight-feature[hidden],
+#weeklyEditorial[hidden], .guide-hero[hidden], .guide-content[hidden],
+.guide-outro[hidden], #spotlightStatus[hidden], #guideStatus[hidden] { display: none !important; }
+.public-book-status { margin-block: 1.5rem; }
+#guideEdition, #spotlightWeek { color: #674600; background: #fff0bf; }
