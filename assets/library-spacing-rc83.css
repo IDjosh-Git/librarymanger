@@ -114,3 +114,14 @@
     margin-top: 10px;
   }
 }
+
+/* Keep long subjects from widening the desktop inventory table. */
+@media (min-width: 900px) {
+  #inventory #bookTable th:has([data-column-focus="subject"]),
+  #inventory #bookTable td[data-label="Subject / genre"] {
+    width: 14ch;
+    max-width: 16ch;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+}
