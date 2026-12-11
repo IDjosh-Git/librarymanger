@@ -9,18 +9,24 @@
   function normalizedWords(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').split(/\s+/).filter(w=>w.length>1&&!stop.has(w))}
   const ids=(typeof module==='object'&&module.exports)?require('./book-identifiers.js'):globalThis.LibraryBookIdentifiers;
   function isbnValid(input){return ids.valid(input)}
-  function isbnFromText(value){const text=String(value||'').toUpperCase();const codes=[];
-    // Prefer labeled ISBN lines, then other contiguous 10/13 character strings.
-    for(const line of text.split(/\r?\n/)){
-      const isLabeled=/\bISBN(?:[-\s]?1[03])?\s*[:#]?/i.test(line);
-      const source=isLabeled?line.replace(/^.*?\bISBN(?:[-\s]?1[03])?\s*[:#]?\s*/i,''):line;
-      const segments=(source.match(/(?:[0-9OILX][\s\-–‐.]*){9,16}/g)||[]);
-      for(const segment of segments){const test=segment.toUpperCase().replace(/[O]/g,'0').replace(/[IL]/g,'1').replace(/[^0-9X]/g,'');
-        for(const n of [13,10]){for(let i=0;i+n<=test.length;i++){const part=test.slice(i,i+n);if(isbnValid(part)&&!codes.includes(part))codes.push(part)}}
+  function isbnEvidence(value){
+    const labeled=new Map(),plain=new Map();
+    for(const line of String(value||'').toUpperCase().split(/\r?\n/)){
+      const label=/\bISBN(?:[-\s]?1[03])?\s*[:#]?\s*/.exec(line);
+      const source=label?line.slice(label.index+label[0].length):line;
+      const pattern=label?/\b[0-9OILX](?:[0-9OILX]|[ \t\-–‐.](?=[0-9OILX])){8,}\b/g:/\b[0-9](?:[0-9X]|[ \t\-–‐.](?=[0-9X])){8,}\b/g;
+      const found=label?labeled:plain;
+      for(const segment of source.match(pattern)||[]){
+        const digits=segment.replace(/[O]/g,'0').replace(/[IL]/g,'1').replace(/[^0-9X]/g,'');
+        if(!ids.checksum(digits))continue;
+        const key=ids.to13(digits);
+        if(!found.has(key)||digits.length===13)found.set(key,digits);
       }
     }
-    return codes;
+    const candidates=labeled.size?labeled:plain;
+    return {isbn:candidates.size===1?[...candidates.values()][0]:'',ambiguous:candidates.size>1,candidates:[...candidates.values()]};
   }
+  function isbnFromText(value){const {isbn}=isbnEvidence(value);return isbn?[isbn]:[];}
   function titleLines(text){return String(text||'').split(/[\r\n]+/).map(v=>v.replace(/[|•_*]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
   function titleCandidates(text){const lines=titleLines(text),out=[];
     for(let i=0;i<lines.length&&i<40;i++){
@@ -54,5 +60,5 @@
     const filled=parts.filter(k=>String(book?.[k]||'').trim()).length;
     return {noTitle:!hasTitle,full:filled===parts.length,needsAttention:filled!==parts.length,missing:parts.filter(k=>!String(book?.[k]||'').trim())};
   }
-  return {isbnValid,isbnFromText,titleCandidates,authorFromText,normalizedWords,similarity,scoreCandidates,detailQuality};
+  return {isbnValid,isbnFromText,isbnEvidence,titleCandidates,authorFromText,normalizedWords,similarity,scoreCandidates,detailQuality};
 });

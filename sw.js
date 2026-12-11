@@ -3,7 +3,7 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc99-library-copy',SHELL='lm-app-shell-rc99-library-copy',LIBRARIES='lm-libraries-rc99';
+const VERSION='lm-app-shell-rc100-automated-ocr',SHELL='lm-app-shell-rc100-automated-ocr',LIBRARIES='lm-libraries-rc100';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
 const LOCAL=['/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
@@ -15,8 +15,9 @@ const LOCAL=['/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=
  '/assets/library-theme-rc76-ai-chat-options.css?v=rc76', '/assets/library-theme-rc75-ai-compact-compose.css?v=rc75', '/assets/library-theme-rc74-ai-sidebar-collapse.css?v=rc74', '/assets/library-theme-rc73-ai-premium.css?v=rc73', '/assets/library-theme-rc72-ai-contrast.css?v=rc72', '/assets/library-theme-rc71-ai-icons.css?v=rc71', '/assets/book-guide.js?v=6.0.0-rc99', '/assets/library-theme-rc69-responsive.css?v=rc69', '/assets/library-theme-rc70-notification-hero.css?v=rc70', '/assets/library-theme-rc67-navigation-ai.css?v=rc67', '/assets/library-theme-rc68-ai-layout.css?v=rc68',
  '/assets/library-theme-rc62.css?v=rc66','/assets/library-theme-rc65-contrast.css?v=rc66','/assets/library-color-tokens.css?v=rc79','/assets/library-manager-v542.css?v=rc66','/assets/reading-v542.css?v=rc66','/assets/book-of-week-v542.css?v=rc66','/assets/ux-refinement.js?v=rc66',
  '/assets/scan-resume.js?v=5.51.0','/assets/scan-upload-dedup.js?v=5.51.0','/assets/scan-stream.js?v=5.32.0',
- '/assets/scan-progress.js?v=5.32.0','/assets/scan-extraction.js?v=5.36.0',
- '/assets/scan-auto-route.js?v=5.38.0','/assets/book-identifiers.js?v=5.36.0',
+ '/assets/ocr-quality.js?v=6.0.0-rc100','/assets/scan-recognition-policy.js?v=5.35.0',
+ '/assets/scan-progress.js?v=5.32.0','/assets/scan-extraction.js?v=6.0.0-rc100',
+ '/assets/scan-auto-route.js?v=6.0.0-rc100','/assets/book-identifiers.js?v=5.36.0',
  '/assets/premium-progress-upload.js?v=5.54.0','/assets/library-shelves-fallback.jpg',
  '/assets/library-reading-fallback.jpg','/assets/book-logo.svg','/assets/icons.svg'
 ];

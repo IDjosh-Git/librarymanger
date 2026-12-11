@@ -7,12 +7,12 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const ids=(typeof module==='object'&&module.exports)?require('./book-identifiers.js'):globalThis.LibraryBookIdentifiers;
- const VERIFIED=new Set(['isbn','catalog','inventory']);
+ const VERIFIED=new Set(['isbn','inventory']);
  function decide(row){
   if(!row||row.saved)return 'skip';
   const title=String(row.title||'').trim();
   if(!title||/^(?:unknown|untitled|n\/a|title not found)$/i.test(title))return 'review';
-  if(row.coverMismatch||row.catalogConflict||row.reviewStaged||row.saveError||row.error&&/mismatch|invalid|conflict|incorrect/i.test(String(row.error)))return 'review';
+  if(row.coverMismatch||row.catalogConflict||row.isbnAmbiguous||row.reviewStaged||row.saveError||row.error&&/mismatch|invalid|conflict|incorrect/i.test(String(row.error)))return 'review';
   if(!VERIFIED.has(String(row.verifiedSource||'')))return 'review';
   if(row.verifiedSource==='isbn'&&!ids?.valid(row.barcode))return 'review';
   // A matching work/title in another copy cannot prove this photographed edition.
