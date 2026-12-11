@@ -105,7 +105,7 @@
   put('guideAudience',who||'Readers interested in this author or subject.');
   put('guideQuestion',book.discussion_question||'What new question did this book raise for you?');
   put('guideShelf',book.shelf||'Ask the library');put('guideIsbn',book.isbn||'Not recorded');
-  put('guideSource',book.selection_source==='ai'?'AI-assisted, checked against catalogue':book.selection_source==='manual'?'Library editor':'Catalogue selection');
+  put('guideSource',book.selection_source==='manual'?'Library editor':'Library catalogue');
   $('guideCover').src=book.cover_url||'assets/book-stack-fallback.jpg';
   $('guideCover').alt=book.cover_url?'Cover for '+title:'Books from the library collection';
   $('guideCover').onerror=()=>{$('guideCover').onerror=null;$('guideCover').src='assets/book-stack-fallback.jpg';$('guideCover').alt='Books on a shelf'};

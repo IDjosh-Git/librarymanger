@@ -17,5 +17,5 @@ module.exports=async function handler(req,res){
  }
  const merged=fuse(results);
  const catalogue=await verify(merged.metadata);
- return res.status(200).json({...merged,catalogue,photos:results.map(r=>({label:r.label,provider:r.provider})),source:'multi-photo AI suggestions'});
+ return res.status(200).json({...merged,catalogue,photos:results.map(r=>({label:r.label,provider:r.provider})),source:'multi-photo Book lookup suggestions'});
 };

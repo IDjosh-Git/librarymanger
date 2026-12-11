@@ -73,7 +73,7 @@ async function aiSelect(candidates,week){
   },{delayMs:1150,timeoutMs:15000});
   return result;
  }catch(error){
-  console.warn('Weekly AI selection unavailable:',error.providerFailures||error.message);
+  console.warn('Weekly automated recognition selection unavailable:',error.providerFailures||error.message);
   return null;
  }
 }
@@ -144,7 +144,7 @@ module.exports=async function handler(req,res){
   if(status>=500)console.error('Weekly selection failed:',e.message);
   const message=e?.status===404?'The weekly spotlight database upgrade is missing.':
    e?.status===401||e?.status===403?e.message:
-   'Weekly selection could not be saved. Verify the SQL upgrade, database access and AI setup.';
+   'The weekly pick could not be saved. Please try again later.';
   return respond(res,status,{error:message,code:status===401||status===403?'AUTH':'WEEKLY_SELECTION_FAILED'});
  }
 };

@@ -9,7 +9,7 @@ module.exports=async function handler(req,res){
  res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');
  if(req.method==='GET')return res.status(200).json({enabled:available().length>0,providers:available(),mode:'suggestions-only'});
  if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Unsupported method'})}
- if(!available().length)return res.status(501).json({error:'Optional AI image reading is not configured. Add an OpenRouter, Groq, or Gemini API key.'});
+ if(!available().length)return res.status(501).json({error:'Online cover reading is unavailable. Try reading the cover on your device.'});
  try{
  if(!req._trustedJob){
  const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
@@ -19,7 +19,7 @@ module.exports=async function handler(req,res){
   const user=await session.json();if(!user.id)return res.status(401).json({error:'Invalid session.'});
   const now=Date.now(),k=user.id,arr=(rate.get(k)||[]).filter(t=>t>now-60000);
   const maxVisionPerMinute=Math.min(40,Math.max(8,Number(process.env.BOOK_VISION_RATE_LIMIT_PER_MINUTE)||24));
-  if(arr.length>=maxVisionPerMinute){rate.set(k,arr);res.setHeader('Retry-After','60');return res.status(429).json({error:'AI reading limit reached. Please use local OCR or retry later.'})}
+  if(arr.length>=maxVisionPerMinute){rate.set(k,arr);res.setHeader('Retry-After','60');return res.status(429).json({error:'Cover reading limit reached. Please use local OCR or retry later.'})}
   arr.push(now);rate.set(k,arr);if(rate.size>1000)for(const [id,t]of rate)if(!t.some(x=>x>now-60000))rate.delete(id);
  }
   const image=req.body?.image;
@@ -38,13 +38,12 @@ module.exports=async function handler(req,res){
    return {data:safeJSON(value),provider};
   },{timeoutMs:9500});
   const safe=k=>typeof found.data[k]==='string'?found.data[k].replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,k==='isbn'?30:350):'';
-  return res.status(200).json({metadata:{title:safe('title'),authors:safe('authors'),isbn:safe('isbn'),publisher:safe('publisher'),publication_year:safe('publication_year')},source:'AI image suggestion',provider:found.provider,verified:false});
+  return res.status(200).json({metadata:{title:safe('title'),authors:safe('authors'),isbn:safe('isbn'),publisher:safe('publisher'),publication_year:safe('publication_year')},source:'Cover photo suggestion',provider:found.provider,verified:false});
  }catch(error){
   const failures=Array.isArray(error?.providerFailures)?error.providerFailures:[];
-  const detail=failures.map(item=>String(item.provider||'AI')+' '+(item.status?'HTTP '+item.status:String(item.name||'failed'))).join(', ');
   if(failures.length)console.warn('[book-vision] providers exhausted:',JSON.stringify(failures));
   const status=error?.status===429?429:error?.name==='TimeoutError'||error?.name==='AbortError'?504:503;
-  const message=detail?'AI image reading failed ('+detail+').':'AI image reading unavailable from configured providers.';
+  const message='Online cover reading is temporarily unavailable. Try local text recognition.';
   return res.status(status).json({error:message})
  }
 };

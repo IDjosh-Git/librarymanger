@@ -31,7 +31,7 @@
     return new Intl.DateTimeFormat('en-NG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:ZONE}).format(d);
   }
   function elapsed(start,end){if(!start)return '—';const n=Date.parse(end||new Date().toISOString())-Date.parse(start);if(!Number.isFinite(n)||n<0)return '—';const min=Math.floor(n/60000);const h=Math.floor(min/60);return h?`${h}h ${String(min%60).padStart(2,'0')}m`:`${min} min`}
-  function errText(error){let str=String(error?.message||error||'Unknown error');if(error?.code==='23505')return 'You already have an open visit. Check out of that visit before starting another.';if(/function.*does not exist|schema cache|PGRST202|42P01/i.test(str))return 'Daily attendance is not configured yet. Ask an administrator to run database/08_library_daily_visit_register.sql in Supabase.';return str}
+  function errText(error){let str=String(error?.message||error||'Unknown error');if(error?.code==='23505')return 'You already have an open visit. Check out of that visit before starting another.';if(/function.*does not exist|schema cache|PGRST202|42P01/i.test(str))return 'The visit register is unavailable. Contact your library administrator.';return str}
   function message(kind,text,id='vlMyMessage'){const el=$(id);if(el){el.textContent=text;el.dataset.kind=kind}if(kind==='error')notify(text,'err');else if(kind==='success')notify(text,'ok')}
   function active(){return memberRows.find(v=>!v.completed&&!v.checked_out_at)||null}
   function titles(row){const b=Array.isArray(row?.library_visit_books)?row.library_visit_books:[];return b.map(x=>x.book_title).filter(Boolean)}
@@ -79,7 +79,7 @@
       message('','Loading your saved attendance…');
       const {data,error}=await sb.from('library_daily_visits').select('id,user_id,visitor_name,visitor_email,visit_purpose,checked_in_at,checked_out_at,completed,check_out_notes,library_visit_books(book_title,recorded_at)').eq('user_id',key).order('checked_in_at',{ascending:false}).limit(100);
       if(error)throw error;if(uid!==key||role!=='user')return;
-      memberRows=data||[];refreshDraft(active());renderMember();message('','Your visitor record is synced with Supabase.');
+      memberRows=data||[];refreshDraft(active());renderMember();message('','Your visitor record is synced across devices.');
     }catch(e){if(uid===key)message('error','Unable to load visit history: '+errText(e));}
     finally{memberLoading=false}
   }
@@ -90,7 +90,7 @@
     busy=true;const btn=$('vlCheckInBtn');if(btn)btn.disabled=true;
     try{
       const {error}=await sb.rpc('library_daily_check_in',{p_name:name,p_purpose:purpose});if(error)throw error;
-      message('success','You are checked in. Your arrival time has been recorded in Supabase.');
+      message('success','You are checked in. Your arrival time has been saved.');
       await loadMember();
     }catch(e){message('error','Check-in failed: '+errText(e));await loadMember();}
     finally{busy=false;if(btn)btn.disabled=false}
@@ -100,13 +100,13 @@
     if(title.length<2||title.length>240)return message('error','Enter a title between 2 and 240 characters.');
     if(memberBooks.some(t=>t.toLocaleLowerCase()===title.toLocaleLowerCase()))return message('error','That title has already been added to this visit.');
     if(memberBooks.length>=MAX_BOOKS)return message('error',`You can add up to ${MAX_BOOKS} books per visit.`);
-    memberBooks.push(title);input.value='';renderBooks();message('','Book added to the draft. Save books or check out to store it in Supabase.');
+    memberBooks.push(title);input.value='';renderBooks();message('','Book added to the draft. Save books or check out to save it.');
   }
   async function saveBooks(){const row=active();if(!row||!canAct())return;
     busy=true;if($('vlSaveBooks'))$('vlSaveBooks').disabled=true;
     try{
       const {error}=await sb.rpc('library_daily_record_books',{p_visit_id:row.id,p_titles:memberBooks});if(error)throw error;
-      message('success','Your reading list has been saved to Supabase.');await loadMember();
+      message('success','Your reading list has been saved to the shared library.');await loadMember();
     }catch(e){message('error','Could not save books: '+errText(e))}
     finally{busy=false;if($('vlSaveBooks'))$('vlSaveBooks').disabled=false}
   }
@@ -115,7 +115,7 @@
     try{
       const notes=String($('vlVisitNotes')?.value||'').trim();
       const {error}=await sb.rpc('library_daily_check_out',{p_visit_id:row.id,p_titles:memberBooks,p_notes:notes});if(error)throw error;
-      draftFor=null;message('success','Checked out successfully. Your departure time and books are saved in Supabase.');await loadMember();
+      draftFor=null;message('success','Checked out successfully. Your departure time and books are saved.');await loadMember();
     }catch(e){message('error','Check-out failed: '+errText(e))}
     finally{busy=false;if($('vlConfirmCheckout'))$('vlConfirmCheckout').disabled=false;if($('vlCheckoutConfirm'))$('vlCheckoutConfirm').hidden=true}
   }
@@ -142,7 +142,7 @@
   async function fetchReport(page){const {data,error}=await sb.rpc('library_daily_admin_report',adminParams(page));if(error)throw error;return data||{rows:[],total:0,open:0,completed:0,books:0,page,page_size:PAGE_SIZE}}
   async function loadAdmin(page=1){if(!sb||role!=='admin'||!uid||adminLoading)return;
     adminLoading=true;const key=uid;if($('vlAdminSync'))$('vlAdminSync').textContent='↻ Syncing…';
-    try{const data=await fetchReport(page);if(uid!==key||role!=='admin')return;report=data;expandedId=null;renderAdmin();setReportMessage('','Last refreshed from Supabase. Showing only recorded check-ins.');if($('vlAdminSync'))$('vlAdminSync').textContent='● Cloud synced'}
+    try{const data=await fetchReport(page);if(uid!==key||role!=='admin')return;report=data;expandedId=null;renderAdmin();setReportMessage('','Last refreshed from the shared library. Showing only recorded check-ins.');if($('vlAdminSync'))$('vlAdminSync').textContent='● Cloud synced'}
     catch(e){if(uid===key){setReportMessage('error','Could not retrieve attendance records: '+errText(e));if($('vlAdminSync'))$('vlAdminSync').textContent='Cloud unavailable'}}
     finally{adminLoading=false}
   }
