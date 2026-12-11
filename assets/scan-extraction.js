@@ -36,6 +36,12 @@
       if(/^\d[\d .,:;\-/]*$/.test(line))continue;
       const base=Math.min(9,tokens.length)*2+(i<9?4:0)+(line===line.toUpperCase()?1:0);
       out.push({title:line,score:base});
+      const connector=lines[i+1],tail=lines[i+2];
+      if(i<9&&connector&&tail&&/^(?:and|or|of|the|&)[.:]?$/i.test(connector)
+         && /^[\p{L}][\p{L}\p{M}‘’' -]{3,55}[.:]?$/u.test(tail)
+         && !/^(?:by|author|publisher|edition|copyright)\b/i.test(tail)){
+        out.push({title:[line,connector,tail].join(' ').replace(/[.:]$/,''),score:base+8});
+      }
       const next=lines[i+1];if(next&&i<12&&next.length<75&&!/^(?:by |written by |author|isbn|edition|copyright|publisher)/i.test(next)&&normalizedWords(next).length>=2&&line.length+next.length<115)out.push({title:line+' '+next,score:base+1});
     }
     return out.sort((a,b)=>b.score-a.score).slice(0,8).map(v=>v.title).filter((v,i,a)=>a.indexOf(v)===i);
