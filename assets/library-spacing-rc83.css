@@ -119,9 +119,13 @@
 @media (min-width: 900px) {
   #inventory #bookTable th:has([data-column-focus="subject"]),
   #inventory #bookTable td[data-label="Subject / genre"] {
-    width: 14ch;
-    max-width: 16ch;
+    width: 12ch;
+    min-width: 0;
+    max-width: 14ch;
     white-space: normal !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: anywhere !important;
+  }
+  #inventory #bookTable th:has([data-column-focus="subject"]) .inventory-th-label > span {
+    white-space: normal !important;
   }
 }
