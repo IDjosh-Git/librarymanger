@@ -3,9 +3,9 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc96-shared-inventory-display',SHELL='lm-app-shell-rc96-shared-inventory-display',LIBRARIES='lm-libraries-rc96';
+const VERSION='lm-app-shell-rc97-shared-inventory-display',SHELL='lm-app-shell-rc97-shared-inventory-display',LIBRARIES='lm-libraries-rc97';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
-const LOCAL=['/assets/library-workflow.css?v=2','/assets/library-workflow.css?v=1','/assets/inventory-display.js?v=1','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
+const LOCAL=['/assets/library-workflow.css?v=2','/assets/library-workflow.css?v=1','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
