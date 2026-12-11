@@ -86,7 +86,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 
 test('branding controls start after the deferred script and lookup uses a native disclosure',()=>{
  const html=read('index.html');
- assert.match(html,/<script defer src="assets\/library-branding.js\?v=rc80">/);
+ assert.match(html,/<script defer src="assets\/library-branding.js\?v=rc99">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -106,7 +106,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=rc80')<html.indexOf(page+'.js?v=rc95'));
+  assert(html.indexOf('library-branding.js?v=rc99')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });

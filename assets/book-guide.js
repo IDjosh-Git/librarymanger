@@ -11,17 +11,17 @@ function safeBook(b){return {title:norm(b?.title),authors:norm(b?.authors),isbn:
 function init(){if(ready)return;ready=true;
  const node=document.createElement('div');node.className='book-guide-root';node.innerHTML=`
  <div class="book-guide-backdrop" id="bookGuideBackdrop" hidden aria-hidden="true"></div>
- <button type="button" class="book-guide-fab" id="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-label="Open Library AI assistant" title="Chat with Library AI"><span class="book-guide-fab-symbol" aria-hidden="true"><span class="book-guide-icon-closed"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><span class="book-guide-icon-open"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span><span class="book-guide-fab-glow" aria-hidden="true"></span></button>
+ <button type="button" class="book-guide-fab" id="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-label="Open the Library Assistant" title="Chat with Library Assistant"><span class="book-guide-fab-symbol" aria-hidden="true"><span class="book-guide-icon-closed"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><span class="book-guide-icon-open"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span><span class="book-guide-fab-glow" aria-hidden="true"></span></button>
  <section class="book-guide-panel" id="bookGuidePanel" aria-labelledby="bookGuideTitle" role="dialog" aria-modal="false" hidden>
-  <header class="book-guide-head"><button type="button" id="bookGuideMenu" class="book-guide-menu" aria-label="Open AI tools and chat history" aria-controls="bookGuideSidebar" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><div class="book-guide-icon" aria-hidden="true"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></div><div class="book-guide-title-wrap"><h2 id="bookGuideTitle">Library AI <span id="bookGuideCloudStatus" class="book-guide-cloud-status" data-connected="false" role="status" aria-label="Supabase disconnected" title="Supabase disconnected"><span class="book-guide-cloud-dot" aria-hidden="true"></span></span></h2><p id="bookGuideProvider">Private AI assistant · Live catalogue</p></div><div class="book-guide-head-actions"><button class="book-guide-new-chat" type="button" id="bookGuideNewChat" aria-label="New chat" title="Start a new conversation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg><span>New chat</span></button><button class="book-guide-close" type="button" id="bookGuideClose" aria-label="Close Library AI assistant" title="Close assistant"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header>
+  <header class="book-guide-head"><button type="button" id="bookGuideMenu" class="book-guide-menu" aria-label="Open Tools and conversation history" aria-controls="bookGuideSidebar" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><div class="book-guide-icon" aria-hidden="true"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></div><div class="book-guide-title-wrap"><h2 id="bookGuideTitle">Library Assistant <span id="bookGuideCloudStatus" class="book-guide-cloud-status" data-connected="false" role="status" aria-label="Account disconnected" title="Account disconnected"><span class="book-guide-cloud-dot" aria-hidden="true"></span></span></h2><p id="bookGuideProvider">Private library assistant · Live catalogue</p></div><div class="book-guide-head-actions"><button class="book-guide-new-chat" type="button" id="bookGuideNewChat" aria-label="New chat" title="Start a new conversation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg><span>New chat</span></button><button class="book-guide-close" type="button" id="bookGuideClose" aria-label="Close the Library Assistant" title="Close assistant"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header>
   <div class="book-guide-workspace" id="bookGuideWorkspace">
    <div class="book-guide-sideveil" id="bookGuideSideveil" hidden></div>
-   <aside class="book-guide-sidebar" id="bookGuideSidebar" aria-label="AI chat history and tools" aria-hidden="true" inert>
-    <div class="book-guide-sidebar-head"><strong>Library AI</strong><button type="button" id="bookGuideSidebarClose" aria-label="Collapse sidebar" title="Close sidebar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+   <aside class="book-guide-sidebar" id="bookGuideSidebar" aria-label="Conversation history and tools" aria-hidden="true" inert>
+    <div class="book-guide-sidebar-head"><strong>Library Assistant</strong><button type="button" id="bookGuideSidebarClose" aria-label="Collapse sidebar" title="Close sidebar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
     <button type="button" id="bookGuideSideNew" class="book-guide-side-new"><span aria-hidden="true"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg></span> New chat</button>
     <div class="book-guide-sidebar-scroll"><h3>Conversations</h3><nav id="bookGuideThreadList" class="book-guide-thread-list" aria-label="Saved conversations"><p class="book-guide-empty-history">Your conversations appear here.</p></nav><h3>Tools &amp; preferences</h3>
-  <details class="book-guide-settings" id="bookGuideSettings"><summary><span class="book-guide-options-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.25" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="2.25" fill="currentColor" stroke="none"/></svg></span><span class="book-guide-options-copy"><strong>Chat options</strong><small>Search &amp; context</small></span><svg class="book-guide-options-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></summary><div class="book-guide-settings-body"><details class="book-guide-context" id="bookGuideContext"><summary><span>Library book context <small>Optional</small></span><span id="bookGuideContextLabel">Add a book</span></summary><div class="book-guide-selection"><div class="book-guide-selection-top"><label for="bookGuideSelect">OPTIONAL BOOK CONTEXT</label><span class="book-guide-count" id="bookGuideCount" role="status" aria-live="polite">Loading books…</span></div><label class="sr-only" for="bookGuideSearch">Search the library catalogue</label><input type="search" id="bookGuideSearch" autocomplete="off" placeholder="Find a library title (optional)…" aria-label="Search library titles and authors"><select id="bookGuideSelect" aria-label="Select optional book context"><option value="">No book selected — ask anything</option></select><p id="bookGuideDetails" class="book-guide-book-note">No book required. Select a title only when you want the AI to use its catalogue details.</p></div></details>
-  <div class="book-guide-capabilities"><span class="book-guide-live"><span aria-hidden="true">●</span> Provider selected automatically</span><label for="bookGuideWebSearch" class="book-guide-web-switch"><input id="bookGuideWebSearch" type="checkbox"><span class="book-guide-web-slider" aria-hidden="true"></span><span class="book-guide-web-copy"><strong>Search the web</strong><small>Include broader web results in AI answers.</small></span></label></div></div></details>
+  <details class="book-guide-settings" id="bookGuideSettings"><summary><span class="book-guide-options-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.25" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="2.25" fill="currentColor" stroke="none"/></svg></span><span class="book-guide-options-copy"><strong>Chat options</strong><small>Search &amp; context</small></span><svg class="book-guide-options-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></summary><div class="book-guide-settings-body"><details class="book-guide-context" id="bookGuideContext"><summary><span>Library book context <small>Optional</small></span><span id="bookGuideContextLabel">Add a book</span></summary><div class="book-guide-selection"><div class="book-guide-selection-top"><label for="bookGuideSelect">OPTIONAL BOOK CONTEXT</label><span class="book-guide-count" id="bookGuideCount" role="status" aria-live="polite">Loading books…</span></div><label class="sr-only" for="bookGuideSearch">Search the library catalogue</label><input type="search" id="bookGuideSearch" autocomplete="off" placeholder="Find a library title (optional)…" aria-label="Search library titles and authors"><select id="bookGuideSelect" aria-label="Select optional book context"><option value="">No book selected — ask anything</option></select><p id="bookGuideDetails" class="book-guide-book-note">No book required. Select a title only when you want the assistant to use its catalogue details.</p></div></details>
+  <div class="book-guide-capabilities"><span class="book-guide-live"><span aria-hidden="true">●</span> Online assistance</span><label for="bookGuideWebSearch" class="book-guide-web-switch"><input id="bookGuideWebSearch" type="checkbox"><span class="book-guide-web-slider" aria-hidden="true"></span><span class="book-guide-web-copy"><strong>Search the web</strong><small>Include broader web results in replies.</small></span></label></div></div></details>
   <div class="book-guide-threadbar" hidden><select id="bookGuideThreads" aria-label="Select saved conversation"><option value="">Current conversation</option></select><button type="button" id="bookGuideCreateThread" aria-label="New conversation">＋ New</button></div>
     <button type="button" id="bookGuideReset" class="book-guide-reset-chat"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset chat</button><button type="button" id="bookGuideDeleteThread" class="book-guide-delete-chat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h4.4A1.8 1.8 0 0 1 16 4.8V6"/><path d="M18 6l-.85 12.1A2 2 0 0 1 15.16 20H8.84a2 2 0 0 1-1.99-1.9L6 6"/><path d="M10 10.2v5.6M14 10.2v5.6"/></svg><span>Delete current conversation</span></button>
     </div>
@@ -31,8 +31,8 @@ function init(){if(ready)return;ready=true;
   <div class="book-guide-welcome" id="bookGuideWelcome" aria-hidden="true"><span class="book-guide-welcome-symbol" aria-hidden="true"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><h3>How can I help you today?</h3></div>
   <div id="bookGuideMessages" class="book-guide-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div id="bookGuideBookResults" class="book-guide-book-results" aria-label="Matching library books" hidden></div>
   <div class="book-guide-prompts" id="bookGuidePrompts"><button type="button" id="bookGuideAdminInsights" hidden>Admin insights</button><button type="button" data-prompt="Find a book in the library catalogue">Find a book</button><button type="button" data-prompt="How do I check whether a book is available?">Availability</button><button type="button" data-prompt="How can I reserve a book?">Reservations</button><button type="button" data-prompt="What is the current Book of the Week?">This week’s book</button><button type="button" data-prompt="How do I use Library Manager?">App guide</button><button type="button" data-prompt="How do I scan, review and save a book?">Scan workflow</button><button type="button" data-prompt="How do I lend or return a library book?">Lend &amp; return</button><button type="button" data-prompt="How do I check in, record books read, and check out of the library?">Visit log</button><button type="button" data-prompt="Recommend three beginner-friendly books about data analysis.">Book ideas</button><button type="button" data-prompt="Explain the difference between a novel and a biography.">Ask a question</button><button type="button" data-prompt="What are some current developments in digital libraries?">Current research</button><button type="button" data-prompt="What is this book about?">Selected book</button></div>
-  <form class="book-guide-compose" id="bookGuideForm"><label for="bookGuideInput" class="sr-only">Ask Library AI anything</label><textarea id="bookGuideInput" rows="1" maxlength="1200" autocomplete="off" placeholder="Message Library AI…" required></textarea><button type="submit" id="bookGuideSend" aria-label="Send question" title="Send question"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form>
-  <p class="book-guide-disclaimer" id="bookGuideDisclaimer">AI may make mistakes. Check important information.</p>
+  <form class="book-guide-compose" id="bookGuideForm"><label for="bookGuideInput" class="sr-only">Ask Library Assistant anything</label><textarea id="bookGuideInput" rows="1" maxlength="1200" autocomplete="off" placeholder="Ask a question…" required></textarea><button type="submit" id="bookGuideSend" aria-label="Send question" title="Send question"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form>
+  <p class="book-guide-disclaimer" id="bookGuideDisclaimer">Check important details before relying on a reply.</p>
    </div></div>
  </section>`;document.body.appendChild(node);
  $('bookGuideFab').addEventListener('click',()=>open());$('bookGuideClose').addEventListener('click',close);
@@ -98,7 +98,7 @@ function renderOptions(){
  });
  select.replaceChildren(fragment);
  if(selectedIndex>=0&&(!query||select.querySelector(`option[value="${selectedIndex}"]`)))select.value=String(selectedIndex);
- $('bookGuideCount').textContent=books.length?query?matches+' of '+books.length+' titles':books.length+' library titles':'General AI mode';
+ $('bookGuideCount').textContent=books.length?query?matches+' of '+books.length+' titles':books.length+' library titles':'General library help';
 }
 
 function setMessageText(messageNode,text){
@@ -152,14 +152,14 @@ function addSources(messageNode,answer){
   suggestions.srcdoc=answer.searchSuggestions.slice(0,10000);messageNode.querySelector('.book-guide-message-body')?.appendChild(suggestions);
  }
 }
-const greeting='Hi! I can guide you through Library Manager, help you scan books, manage inventory, or explore a title. Your AI conversation is saved privately in Supabase.';
+const greeting='Hi! I can guide you through Library Manager, help you scan books, manage inventory, or explore a title. Your conversation is saved privately to your account.';
 // A quiet, accessible connection indicator: green for confirmed cloud access,
 // grey when signed out, loading, offline, or a cloud operation has failed.
 function setCloudConnected(connected){
  if(!ready)return;
  const node=$('bookGuideCloudStatus'),up=!!connected && navigator.onLine!==false;
  node.dataset.connected=up?'true':'false';
- const label=up?'Supabase connected':'Supabase disconnected';
+ const label=up?'Connected to your account':'Account disconnected';
  node.setAttribute('aria-label',label);node.title=label;
 }
 function clearChatView(){
@@ -167,20 +167,20 @@ function clearChatView(){
 }
 function authNotice(){
  clearChatView();if($('bookGuideBookResults'))$('bookGuideBookResults').hidden=true;setCloudConnected(false);
- $('bookGuideProvider').textContent='Private AI assistant';
- addMessage('assistant','Sign in on the Library Manager homepage to use this assistant. Conversations are stored in Supabase, never in this browser.');
+ $('bookGuideProvider').textContent='Private library assistant';
+ addMessage('assistant','Sign in on the Library Manager homepage to use this assistant. Conversations are saved to your account.');
  $('bookGuideSend').disabled=true;
 }
 async function cloudRequest(method,path,payload){
- if(!activeSession?.access_token)throw Error('Sign in with your Library Manager account to use cloud AI.');
+ if(!activeSession?.access_token)throw Error('Sign in with your Library Manager account to use the assistant.');
  const headers={'Authorization':'Bearer '+activeSession.access_token};
  if(payload!==undefined)headers['Content-Type']='application/json';
  let response;
  try{response=await fetch(path,{method,headers,cache:'no-store',...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:AbortSignal.timeout(60000)});}
- catch{const error=Error('Connection to Supabase unavailable.');error.code='AI_CLOUD_UNAVAILABLE';throw error;}
+ catch{const error=Error('Could not connect to your account.');error.code='AI_CLOUD_UNAVAILABLE';throw error;}
  const data=await response.json().catch(()=>({error:'Unexpected server response'}));
  if(!response.ok){
-  const error=Error(data.error||'The Supabase conversation is unavailable.');
+  const error=Error(data.error||'Your conversation is temporarily unavailable.');
   error.code=data.code||'AI_REQUEST_FAILED';error.userSaved=data.userSaved===true;throw error;
  }
  return data;
@@ -205,14 +205,14 @@ async function loadCloud(){
     }
    }
    cloudLoaded=true;setCloudConnected(true);
-   $('bookGuideProvider').textContent='Private AI assistant';
+   $('bookGuideProvider').textContent='Private library assistant';
    $('bookGuideSend').disabled=false;
    void cloudRequest('GET','/api/library-ai-admin-insights').then(()=>{if(epoch===chatEpoch)$('bookGuideAdminInsights').hidden=false;}).catch(()=>{});
   }catch(err){
    if(epoch!==chatEpoch)return;
    cloudLoaded=false;setCloudConnected(false);
-   $('bookGuideProvider').textContent='Private AI assistant';
-   clearChatView();addMessage('assistant','I could not load your Supabase chat. Please check the connection and reopen this panel. Chat is paused to avoid losing messages.');
+   $('bookGuideProvider').textContent='Private library assistant';
+   clearChatView();addMessage('assistant','Your conversation could not be loaded. Please check the connection and reopen this panel. Chat is paused to avoid losing messages.');
    $('bookGuideSend').disabled=true;
   }
  })().finally(()=>{cloudLoading=null;});
@@ -253,13 +253,13 @@ async function deleteConversation(threadId){
 async function createConversation(){
  if(busy||!activeSession?.user)return;
  activeThreadId=null;chatEpoch++;cloudLoaded=true;clearChatView();
- $('bookGuideProvider').textContent='Private AI assistant';$('bookGuideInput').value='';fitComposer();
+ $('bookGuideProvider').textContent='Private library assistant';$('bookGuideInput').value='';fitComposer();
  $('bookGuideInput').focus({preventScroll:true});
 }
 async function resetConversation(){
  if(!activeSession?.user){authNotice();return;}
  if(busy)return;
- if(!root.confirm('Reset Library AI conversation? This will permanently delete your AI chat history from Supabase on all devices. Your library books and loans will not be affected.'))return;
+ if(!root.confirm('Delete your saved conversation from all devices?'))return;
  const epoch=chatEpoch;
  $('bookGuideDeleteThread').disabled=true;$('bookGuideSend').disabled=true;
  // Retain the last confirmed connection state while the reset is in flight.
@@ -267,7 +267,7 @@ async function resetConversation(){
   if(!activeThreadId){await createConversation();return;}await cloudRequest('DELETE','/api/library-ai-history?thread='+encodeURIComponent(activeThreadId));activeThreadId=null;if(epoch!==chatEpoch)return;chatEpoch++;cloudLoaded=true;
   clearChatView();current=null;$('bookGuideContextLabel').textContent='Add a book';
   $('bookGuideDetails').textContent='No book selected. Choose a title to add context.';
-  $('bookGuideProvider').textContent='Private AI assistant';
+  $('bookGuideProvider').textContent='Private library assistant';
   setCloudConnected(true);
   await loadCloud();$('bookGuideSend').disabled=false;$('bookGuideInput').focus({preventScroll:true});
  }catch(err){setCloudConnected(false);cloudLoaded=false;addMessage('assistant','Unable to reset this conversation. Please reconnect and try again.');$('bookGuideSend').disabled=true;}
@@ -289,14 +289,14 @@ async function ask(question){
   setMessageText(pending,response.reply);addSources(pending,response);
   if(response.mode==='inventory'||response.mode==='inventory-research')renderBookResults(current?.title||'');
   const names={gemini:'Gemini',openrouter:'OpenRouter',groq:'Groq','app-help':'Verified app guide','live-catalogue':'Live library spotlight','inventory':'Live inventory','inventory-research':'Inventory + verified external catalogues'};
-  $('bookGuideProvider').textContent='Answered with '+(names[response.mode]||'Library AI');
+  $('bookGuideProvider').textContent='Answered with '+(names[response.mode]||'Library Assistant');
   setCloudConnected(true);
   if(response.threadId){activeThreadId=response.threadId;void cloudRequest('GET','/api/library-ai-history?thread='+encodeURIComponent(activeThreadId)).then(data=>{if(epoch===chatEpoch)renderThreads(data.threads||[]);}).catch(()=>{});}
  }catch(error){
   if(epoch!==chatEpoch)return;
   const saved=error?.userSaved===true;
   const cloudFailure=['AI_CLOUD_ERROR','AI_CLOUD_UNAVAILABLE','AUTH_REQUIRED'].includes(error?.code);
-  setMessageText(pending,saved?'Your question was saved in Supabase, but I could not finish the reply. You can retry.':'I could not confirm this message was saved. Reconnect to restore your conversation before retrying.');
+  setMessageText(pending,saved?'Your question was saved, but I could not finish the reply. You can retry.':'I could not confirm this message was saved. Reconnect to restore your conversation before retrying.');
   setCloudConnected(saved&&!cloudFailure);
   if(cloudFailure)cloudLoaded=false;
  }finally{
@@ -335,7 +335,7 @@ function startBlankConversation(){
  activeThreadId=null;chatEpoch++;cloudLoaded=false;cloudLoading=null;
  clearChatView();
  $('bookGuideInput').value='';fitComposer();
- $('bookGuideProvider').textContent='Private AI assistant';
+ $('bookGuideProvider').textContent='Private library assistant';
  $('bookGuideBookResults').hidden=true;
  $('bookGuideSend').disabled=true;
 }
@@ -344,7 +344,7 @@ function open(){
  if(!$('bookGuidePanel').hidden)return;
  startBlankConversation();
  returnFocus=document.activeElement;
- $('bookGuidePanel').hidden=false;$('bookGuideFab').setAttribute('aria-expanded','true');$('bookGuideFab').setAttribute('aria-label','Close Library AI assistant');$('bookGuideFab').title='Close Library AI';
+ $('bookGuidePanel').hidden=false;$('bookGuideFab').setAttribute('aria-expanded','true');$('bookGuideFab').setAttribute('aria-label','Close the Library Assistant');$('bookGuideFab').title='Close the Library Assistant';
  if(isMobileSheet())lockBackground();else unlockBackground();
  $('bookGuideSettings').open=false;
  if(!isMobileSheet()&&!$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideMenu').click();
@@ -353,7 +353,7 @@ function open(){
 }
 function close(){
  if(!ready)return;
- $('bookGuidePanel').hidden=true;$('bookGuideFab').setAttribute('aria-expanded','false');$('bookGuideFab').setAttribute('aria-label','Open Library AI assistant');$('bookGuideFab').title='Chat with Library AI';
+ $('bookGuidePanel').hidden=true;$('bookGuideFab').setAttribute('aria-expanded','false');$('bookGuideFab').setAttribute('aria-label','Open the Library Assistant');$('bookGuideFab').title='Chat with Library Assistant';
  unlockBackground();
  const target=returnFocus?.isConnected?returnFocus:$('bookGuideFab');returnFocus=null;
  if(!target.hidden)target.focus({preventScroll:true});

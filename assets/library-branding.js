@@ -24,7 +24,7 @@
   return error?.code==='42703'||(/contrast_color/i.test(String(error?.message||error))
    &&/(column|schema cache|field)/i.test(String(error?.message||error)));
  }
- const migrationMessage='Apply supabase/migrations/20261120000000_add_contrast_color_to_library_app_settings.sql to enable the shared contrast colour.';
+ const migrationMessage='The shared contrast colour is unavailable. Contact your library administrator.';
  function publish(settings,{cache=true}={}){
   published={...DEFAULT,...settings};
   if(!validHex(published.contrast_color))published.contrast_color=DEFAULT.contrast_color;

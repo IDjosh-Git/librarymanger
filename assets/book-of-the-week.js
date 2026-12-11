@@ -42,16 +42,16 @@
   setText('spotlightAuthor','By '+authors);
   setText('spotlightIsbn',data.isbn||'Not listed');
   setText('spotlightShelf',data.shelf||'Ask the library');
-  setText('spotlightSource',ai?'AI + library catalogue':manual?'Library editorial':'Weekly catalogue rotation');
-  setText('spotlightEdition',ai?'A fresh AI recommendation from our own shelves':manual?'An editor\'s choice from the library':'A new discovery from the shelves');
-  setText('spotlightOverline',ai?'CURATED WITH AI · FROM REAL INVENTORY':manual?'CURATED BY THE LIBRARY':'SELECTED FROM OUR COLLECTION');
-  setText('spotlightRibbonLabel',ai?'AI WEEKLY BOOK PICK':manual?'EDITOR\'S BOOK OF THE WEEK':'BOOK OF THE WEEK');
+  setText('spotlightSource',ai?'Library catalogue':manual?'Library editorial':'Weekly catalogue rotation');
+  setText('spotlightEdition',ai?'A recommendation from our shelves':manual?'An editor\'s choice from the library':'A new discovery from the shelves');
+  setText('spotlightOverline',ai?'SELECTED FROM OUR COLLECTION':manual?'CURATED BY THE LIBRARY':'SELECTED FROM OUR COLLECTION');
+  setText('spotlightRibbonLabel',ai?'BOOK OF THE WEEK':manual?'EDITOR\'S BOOK OF THE WEEK':'BOOK OF THE WEEK');
   setText('spotlightDescription',hook||'A selected title from our library. Find out why it deserves this week\'s spotlight below.');
   setText('spotlightWhy',why);
-  setText('weeklyReasonTitle',ai?'The reason behind the AI pick':'The reason for this week\'s pick');
+  setText('weeklyReasonTitle',ai?'Why we featured this book':'The reason for this week\'s pick');
   setText('spotlightWeek',weekLabel(data.week_start));
-  setText('weeklyEditionTag',ai?'✦ AI-assisted selection':manual?'✦ Chosen by the library':'✦ Weekly catalogue pick');
-  setText('weeklyReasonFoot',ai?'AI recommendation grounded in catalogue details. Not a review of the full book.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
+  setText('weeklyEditionTag',ai?'✦ Library recommendation':manual?'✦ Chosen by the library':'✦ Weekly catalogue pick');
+  setText('weeklyReasonFoot',ai?'Recommendation based on catalogue details.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
   setText('spotlightAudience',audience||'Readers looking to explore this subject.');
   setText('spotlightHook',hook||'Discover this week’s recommendation.');
   setText('spotlightQuestion',question||'What would you like to learn from this book?');
@@ -78,7 +78,7 @@
     const fallback=await db.from('library_featured_books').select('title,authors,isbn,description,cover_url,shelf,published_at').eq('id',1).maybeSingle();
     if(!fallback.error&&fallback.data)updateSpotlight({...fallback.data,selection_source:'manual'});
    }
-  }catch(_){/* Page keeps a truthful placeholder if Supabase is offline. */}
+  }catch(_){/* Page keeps a truthful placeholder if the library service is offline. */}
   // The scheduled job may not have fired yet. Generate exactly one weekly
   // selection server-side on first visit, without exposing inventory or AI keys.
   try{
