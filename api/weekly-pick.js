@@ -1,15 +1,16 @@
 'use strict';
-/** Admin-triggered AI recommendation + protected weekly Vercel cron.
+/** Admin-triggered AI recommendation + protected weekly scheduler.
  * The public site reads a purpose-built Supabase RPC instead of private inventory.
  */
 const {available,raceProviders,compatibleJSON,safeJSON,statusError}=require('../lib/ai-provider-fallback');
 const {isoWeekStart,inventoryCandidates,withoutRecentlyFeatured,deterministicChoice,parseChoice,publicRecord,tidy}=require('../lib/weekly-selection.cjs');
 const URL_BASE=process.env.SUPABASE_URL||'https://hotysnqorkqbiconjskl.supabase.co';
-const PUB_KEY=process.env.SUPABASE_PUBLISHABLE_KEY||'sb_publishable_OL7r2hmR6n7OOWY5m-3bRw_Peft2X9q';
+const PUB_KEY=URL_BASE==='https://hotysnqorkqbiconjskl.supabase.co'
+ ? 'sb_publishable_OL7r2hmR6n7OOWY5m-3bRw_Peft2X9q' : process.env.SUPABASE_PUBLISHABLE_KEY;
 const BOOKS_FIELDS='record_id,title,authors,barcode,subject,publication_year,shelf_location,book_status';
 const rate=new Map();
 function error(message,status=500){return Object.assign(new Error(message),{status});}
-function requestHeaders(key,token){return {'apikey':key,'Authorization':'Bearer '+token,'Accept':'application/json'};}
+function requestHeaders(key,token){return {'apikey':key,...(token?{'Authorization':'Bearer '+token}:{}),'Accept':'application/json'};}
 async function rest(path,key,token,{method='GET',body,extraHeaders={},signal}={}){
  const res=await fetch(URL_BASE+'/rest/v1/'+path,{method,headers:{...requestHeaders(key,token),...(body?{'Content-Type':'application/json'}:{}),...extraHeaders},body:body?JSON.stringify(body):undefined,signal:signal||AbortSignal.timeout(11000)});
  if(!res.ok){throw error('Catalogue access '+res.status,res.status)}
@@ -71,23 +72,28 @@ async function aiSelect(candidates,week){
    return {...parseChoice(data,candidates),provider};
   },{delayMs:1150,timeoutMs:15000});
   return result;
- }catch(_){return null}
+ }catch(error){
+  console.warn('Weekly AI selection unavailable:',error.providerFailures||error.message);
+  return null;
+ }
 }
 function respond(res,status,body){return res.status(status).json(body)}
-// One selection per week, shared by the Monday cron, the admin action, and the
-// public page's on-demand recovery. Public calls can NEVER regenerate a pick.
+async function chooseFromInventory(inventory,recent,week){
+ const candidates=withoutRecentlyFeatured(inventoryCandidates(inventory,week),recent);
+ if(!candidates.length)return null;
+ const choice=(await aiSelect(candidates,week))||deterministicChoice(candidates,week);
+ return publicRecord(choice,week);
+}
 async function selectWeekly({key,token,week,replace=false}){
  const existing=await currentPick(key,token,week);
  if(existing&&!replace)return {status:'existing',pick:existing,week};
- const inventory=await loadInventory(key,token);
- const catalogueCandidates=inventoryCandidates(inventory,week);
- const recent=await rest('library_ai_weekly_picks?select=title,authors&week_start=lt.'+encodeURIComponent(week)+'&order=week_start.desc&limit=8',key,token);
- const candidates=withoutRecentlyFeatured(catalogueCandidates,recent);
- if(!candidates.length)return {status:'empty',week,message:'Add a titled book to Inventory to enable Book of the Week.'};
- const selection=(await aiSelect(candidates,week))||deterministicChoice(candidates,week);
- const record=publicRecord(selection,week);
- // First request wins on public/cron generation; an administrator can explicitly
- // regenerate. Prevent a second public visit from replacing a published choice.
+ const [inventory,recent]=await Promise.all([
+  loadInventory(key,token),
+  rest('library_ai_weekly_picks?select=title,authors&week_start=lt.'+encodeURIComponent(week)+'&order=week_start.desc&limit=8',key,token)
+ ]);
+ const record=await chooseFromInventory(inventory,recent,week);
+ if(!record)return {status:'empty',week,message:'Add a titled book to Inventory to enable Book of the Week.'};
+ // An administrator can explicitly regenerate a pick; otherwise reuse the saved row.
  if(!replace){
   const fresh=await currentPick(key,token,week);
   if(fresh)return {status:'existing',pick:fresh,week};
@@ -103,55 +109,42 @@ function publicPick(pick){
  const fields=['title','authors','isbn','why_selected','reading_hook','ideal_for','discussion_question','selection_source','cover_url','shelf','week_start'];
  return Object.fromEntries(fields.filter(field=>Object.hasOwn(pick,field)).map(field=>[field,pick[field]]));
 }
-// Serverless instances may run concurrently; per-instance single flight also
-// prevents repeated expensive AI calls on bursty page loads.
-let publicFlight=null;
-let retryAfter=0;
+async function runScheduledPick(workerToken){
+ if(!/^[a-f0-9]{64}$/.test(workerToken))throw error('Unauthorized scheduled request',401);
+ const rpc=(name,body={})=>rest('rpc/'+name,PUB_KEY,'',{
+  method:'POST',body:{p_token:workerToken,...body}
+ });
+ const {week,existing,inventory,recent}=await rpc('library_weekly_worker_context');
+ if(existing)return {status:'existing',week,pick:publicPick(existing)};
+ const record=await chooseFromInventory(inventory,recent,week);
+ if(!record)return {status:'empty',week};
+ const result=await rpc('library_weekly_worker_publish',{p_pick:record});
+ return {status:result.inserted?'published':'existing',week,pick:publicPick(result.pick)};
+}
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');
  if(!['POST','GET'].includes(req.method)){res.setHeader('Allow','GET, POST');return respond(res,405,{error:'Method not allowed'});}
- const ensure=req.method==='GET'&&String(req.query?.ensure||'')==='1';
- const cron=req.method==='GET'&&!ensure;
- let key=PUB_KEY,token='',uid='';
  try{
-  if(ensure){
-   // Public callers can only ensure that the CURRENT week's selection exists.
-   // No client may select candidates, force a regeneration, or see inventory.
-   key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
-   if(!key)return respond(res,503,{status:'unavailable',message:'Automatic weekly selection needs server configuration.'});
-   token=key;
-   const week=isoWeekStart();
-   const current=await currentPick(key,token,week);
-   if(current)return respond(res,200,{status:'existing',week,pick:publicPick(current)});
-   if(Date.now()<retryAfter)return respond(res,503,{status:'retry-later',message:'Weekly selection will retry later.'});
-   if(!publicFlight){
-    publicFlight=selectWeekly({key,token,week}).catch(e=>{
-     retryAfter=Date.now()+60000;throw e;
-    }).finally(()=>{publicFlight=null});
-   }
-   const value=await publicFlight;
-   return respond(res,200,{status:value.status,week:value.week,pick:publicPick(value.pick),message:value.message});
+  if(req.method==='GET'){
+   if(String(req.query?.ensure||'')!=='1')return respond(res,401,{error:'Unauthorized scheduled request'});
+   const rows=await rest('rpc/library_public_weekly_spotlight_v2',PUB_KEY,'',{method:'POST',body:{}});
+   const pick=publicPick(rows?.[0]);
+   return respond(res,200,{status:pick?'existing':'empty',week:isoWeekStart(),pick});
   }
-  if(cron){
-   const expected=process.env.CRON_SECRET;
-   if(!expected||req.headers.authorization!=='Bearer '+expected)return respond(res,401,{error:'Unauthorized scheduled request'});
-   key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
-   if(!key)return respond(res,503,{error:'Scheduled selection requires server-only SUPABASE_SERVICE_ROLE_KEY.'});
-   token=key;
-  }else{
-   token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'').trim();
-   uid=await verifyAdmin(token);
-   const times=(rate.get(uid)||[]).filter(x=>x>Date.now()-60000);
-   if(times.length>=3)return respond(res,429,{error:'Please wait a minute before generating another weekly pick.'});
-   times.push(Date.now());rate.set(uid,times);
-  }
-  const value=await selectWeekly({key,token,week:isoWeekStart(),replace:!cron&&req.body?.regenerate===true});
-  return respond(res,200,value);
+  const workerToken=req.headers['x-library-weekly-worker'];
+  if(workerToken!==undefined)return respond(res,200,await runScheduledPick(workerToken));
+  const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'').trim();
+  const uid=await verifyAdmin(token);
+  const times=(rate.get(uid)||[]).filter(x=>x>Date.now()-60000);
+  if(times.length>=3)return respond(res,429,{error:'Please wait a minute before generating another weekly pick.'});
+  times.push(Date.now());rate.set(uid,times);
+  return respond(res,200,await selectWeekly({key:PUB_KEY,token,week:isoWeekStart(),replace:req.body?.regenerate===true}));
  }catch(e){
   const status=[400,401,403,404,409,429].includes(e?.status)?e.status:503;
-  const msg=e?.status===404?'The weekly spotlight database upgrade is missing.':
+  if(status>=500)console.error('Weekly selection failed:',e.message);
+  const message=e?.status===404?'The weekly spotlight database upgrade is missing.':
    e?.status===401||e?.status===403?e.message:
    'Weekly selection could not be saved. Verify the SQL upgrade, database access and AI setup.';
-  return respond(res,status,{error:msg,code:status===401||status===403?'AUTH':'WEEKLY_SELECTION_FAILED'});
+  return respond(res,status,{error:message,code:status===401||status===403?'AUTH':'WEEKLY_SELECTION_FAILED'});
  }
 };
