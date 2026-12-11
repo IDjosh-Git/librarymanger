@@ -3,12 +3,12 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc94',SHELL='lm-app-shell-rc94',LIBRARIES='lm-libraries-rc94';
+const VERSION='lm-app-shell-rc94-inventory-subject',SHELL='lm-app-shell-rc94-inventory-subject',LIBRARIES='lm-libraries-rc94';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
 const LOCAL=['/assets/account-settings-rc89.js?v=rc89','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
- '/assets/library-spacing-rc83.css?v=rc83',
+ '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
  '/assets/library-appearance-rc84.css?v=rc84',
  '/assets/library-appearance-rc85.css?v=rc85',
  '/assets/library-branding.js?v=rc80','/assets/book-of-the-week.js?v=rc78','/assets/reading-guide.js?v=rc78',

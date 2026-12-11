@@ -274,7 +274,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-brand-rc78.css?v=rc82">
 <link rel="stylesheet" href="assets/library-dark-rc81.css?v=rc81">
 <link rel="stylesheet" href="assets/library-review-rc82-mobile.css?v=rc94">
-<link rel="stylesheet" href="assets/library-spacing-rc83.css?v=rc83">
+<link rel="stylesheet" href="assets/library-spacing-rc83.css?v=rc83-inventory-subject">
 <link rel="stylesheet" href="assets/library-appearance-rc84.css?v=rc84">
 <link rel="stylesheet" href="assets/library-appearance-rc85.css?v=rc92">
   <link rel="stylesheet" href="assets/library-mobile-premium.css?v=rc88">
@@ -565,7 +565,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   <div class="inventory-panel-heading inventory-panel-heading-inline"><div><span class="eyebrow">Explore inventory</span><h3 id="inventoryCatalogTitle">Your collection</h3></div><p>Search and manage books in seconds.</p></div>
   <div class="toolbar inventory-toolbar"><div class="search-wrap"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><input id="bookSearch" type="search" placeholder="Search books, authors, ISBN or shelf…" aria-label="Search inventory"></div><button id="toggleColumnFilters" type="button" class="inventory-filter-launch" aria-haspopup="dialog" aria-expanded="false" aria-controls="columnFiltersPanel"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#filter"></use></svg> Filter <span id="columnFilterBadge" class="column-filter-badge" hidden>0</span><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button><span id="columnFilterSummary" class="column-filter-summary" role="status" aria-live="polite">All books</span></div>
   <details class="quality-filters quality-disclosure">
-  <summary><span class="quality-summary-icon"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg></span><span class="quality-summary-copy"><strong>Data quality tools</strong><small>Auto-fill missing book details</small></span><svg class="app-icon sm quality-summary-chevron" aria-hidden="true"><use href="assets/icons.svg#chevron-down"></use></svg></summary>
+  <summary><span class="quality-summary-icon"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg></span><span class="quality-summary-copy"><strong>Data quality tools</strong><small>Automatically fill missing book details and types</small></span><svg class="app-icon sm quality-summary-chevron" aria-hidden="true"><use href="assets/icons.svg#chevron-down"></use></svg></summary>
   <div class="quality-disclosure-body"><div class="quality-head"><strong>Book details</strong><button type="button" id="smartFillBooks" class="smart-fill-action" aria-describedby="smartFillNote">✦ Fill missing details</button></div>
  <details class="inventory-quality-options"><summary>Auto-fill settings <svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"></use></svg></summary><label class="auto-fill-control" for="autoFillVerified"><input type="checkbox" id="autoFillVerified" checked><span class="auto-fill-switch" aria-hidden="true"></span><span class="auto-fill-copy"><strong>Auto-fill verified details</strong><small>Fills blanks only. Your existing details stay unchanged.</small></span></label>
  <p class="smart-fill-note" id="smartFillNote">Matches titles and ISBNs against book catalogues.</p><div class="smart-fill-progress" id="smartFillProgress" role="status" aria-live="polite" hidden></div><p class="quality-hint">Copies are grouped by title. Open a book to manage each copy.</p></details></div></details>
@@ -1763,6 +1763,7 @@ function prepareCatalogDetails(info){
  if(!type||/^unknown$/i.test(type)){
   if(/\b(children'?s|juvenile|young adult|juvenile fiction|picture books)\b/i.test(subject))type="Children's";
   else if(/\b(reference|encyclop(?:aedia|edia)|dictionary|handbook|almanac|atlas)\b/i.test(subject))type='Reference';
+  else if(/\bnon[\s–—-]?fiction\b/i.test(subject))type='Non-fiction';
   else if(/\b(fiction|novel|short stor(?:y|ies)|poetry|drama|plays|romance|mystery|thriller|fantasy|science fiction)\b/i.test(subject))type='Fiction';
   else if(/\b(non.?fiction|biograph(?:y|ies)|autobiograph|history|science|business|religion|philosophy|travel|cookbooks?|politics|education)\b/i.test(subject))type='Non-fiction';
   else type='Unknown';
@@ -1994,6 +1995,19 @@ function markMetadataAttempt(checks,recordId){
  const entries=Object.entries(checks.items).sort((a,b)=>b[1]-a[1]).slice(0,300);
  try{localStorage.setItem(checks.key,JSON.stringify(Object.fromEntries(entries)))}catch{}
 }
+const missingBookType=value=>!String(value||'').trim()||/^unknown$/i.test(String(value).trim());
+const inferredBookTypes=new Set(['Fiction','Non-fiction','Reference',"Children's",'Other']);
+async function classifyInventoryBook(book,info){
+ const title=book.title||info?.title;
+ const authors=book.authors||info?.authors;
+ if(!title||!authors||!session?.access_token)return '';
+ const response=await fetch('/api/isbn-ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({mode:'classify',isbn:book.barcode,title,authors,subject:book.subject||info?.subject}),signal:AbortSignal.timeout(24000)});
+ if(response.status===429)throw Object.assign(Error('AI classification is rate-limited.'),{lookupRateLimited:true});
+ if(!response.ok)return '';
+ const {metadata}=await response.json();
+ if(!metadata||!inferredBookTypes.has(metadata.book_type))return '';
+ return exactCatalogTitleAuthor({title,authors},[metadata])?metadata.book_type:'';
+}
 function smartFillPatch(current,info){
  if(!info?.title)return {};
  const norm=x=>String(x||'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -2016,7 +2030,7 @@ function scheduleAutomaticMetadataCheck(){
 autoFillBox.addEventListener('change',()=>{
  try{localStorage.setItem(AUTO_FILL_PREF,autoFillBox.checked?'on':'off')}catch{}
  if(!autoFillBox.checked){clearTimeout(autoFillTimer);$('smartFillNote').textContent='Automatic checking paused. You can still fill missing details manually or use Excel Export / Import.';return}
- $('smartFillNote').textContent='Automatic checking is on. Verified empty fields are filled directly, and uncertain books remain for review. Excel Export / Import remain available.';
+ $('smartFillNote').textContent='Automatic checking is on. Missing fields use catalogue matches. AI classifies missing book types when needed. Excel Export / Import remain available.';
  scheduleAutomaticMetadataCheck();
 });
 async function smartFillAttention({automatic=false}={}){
@@ -2040,15 +2054,22 @@ async function smartFillAttention({automatic=false}={}){
     let info;
     if(validIsbn(book.barcode))info=await lookupISBN(book.barcode);
     else info=exactCatalogTitleAuthor(book,await findTitleCandidates(book.title,book.authors));
-    if(!info?.title){skipped++;continue}
+    info=prepareCatalogDetails(info);
+    let inferred='';
+    if(missingBookType(book.book_type)&&missingBookType(info?.book_type)){
+     const local=prepareCatalogDetails(book)?.book_type;
+     inferred=inferredBookTypes.has(local)?local:await classifyInventoryBook(book,info);
+    }
+    if(!info?.title&&!inferred){skipped++;continue}
     if(automatic&&(!autoFillBox.checked||!$('inventory').classList.contains('active')))break;
     const {data:current,error:readError}=await sb.from(BOOKS).select('*').eq('record_id',book.record_id).single();
     if(readError||!current||(validIsbn(book.barcode)?!sameIsbn(current.barcode,book.barcode):current.title!==book.title||current.authors!==book.authors)){skipped++;continue}
     if(automatic&&(!autoFillBox.checked||!$('inventory').classList.contains('active')))break;
     const patch=smartFillPatch(current,info);
-    if(automatic&&!validIsbn(book.barcode)){for(const key of Object.keys(patch))if(key!=='subject')delete patch[key]}
+    if(automatic&&!validIsbn(book.barcode)){for(const key of Object.keys(patch))if(key!=='subject'&&key!=='book_type')delete patch[key]}
+    if(inferred&&missingBookType(current.book_type))patch.book_type=inferred;
     if(!Object.keys(patch).length){skipped++;continue}
-    patch.lookup_status='Verified catalog: '+(info._sources||[info.source||'catalog']).join(' + ');patch.updated_at=new Date().toISOString();
+    patch.lookup_status=inferred&&patch.book_type===inferred?'Book type inferred from available metadata':'Verified catalog: '+(info?._sources||[info?.source||'catalog']).join(' + ');patch.updated_at=new Date().toISOString();
     let request=sb.from(BOOKS).update(patch).eq('record_id',book.record_id);
     // Avoid overwriting concurrent editing by another librarian if a version timestamp is stored.
     if(current.updated_at)request=request.eq('updated_at',current.updated_at);
@@ -2059,9 +2080,15 @@ async function smartFillAttention({automatic=false}={}){
    if(i<eligible.length-1)await new Promise(resolve=>setTimeout(resolve,1100));
   }
   await reloadAll({background:automatic});
-  progress.textContent=`${automatic?'Automatic check':'Catalog check'}: ${updated} updated · ${skipped} need review · ${failed} failed. Excel tools remain available.`;
+  progress.textContent=`${automatic?'Automatic check':'Catalog check'}: ${updated} updated · ${skipped} unresolved · ${failed} failed. Excel tools remain available.`;
   if(!automatic)msg(progress.textContent,failed?'warn':'ok');
- }finally{smartFillRunning=false;button.disabled=false}
+ }finally{
+  smartFillRunning=false;button.disabled=false;
+  if(automatic&&autoFillBox.checked&&session?.user?.id===owner&&$('inventory').classList.contains('active')){
+   clearTimeout(autoFillTimer);
+   autoFillTimer=setTimeout(()=>void smartFillAttention({automatic:true}),65000);
+  }
+ }
 }
 $('smartFillBooks').addEventListener('click',()=>smartFillAttention());
 
