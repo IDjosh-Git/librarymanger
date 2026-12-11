@@ -3420,7 +3420,8 @@ async function ocrText(file,{fast=false}={}){
   if(worker?.setParameters&&quality?.needsEnhancement(best)&&best.confidence<50){
    try{
     await worker.setParameters({tessedit_pageseg_mode:'3'});
-    best=quality.prefer(best,await read(source));
+    const layoutImage=bitmap?await preparedOCRImage(bitmap,0,{enhanced:true}):source;
+    best=quality.prefer(best,await read(layoutImage));
    }catch{/* Keep the original read if page layout recognition fails. */}
    finally{await worker.setParameters({tessedit_pageseg_mode:'6'});}
   }
