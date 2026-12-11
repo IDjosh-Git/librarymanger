@@ -5,7 +5,8 @@
  if(root)root.LibraryOCRQuality=api;
 })(typeof window!=='undefined'?window:undefined,function(){
  'use strict';
- const clean=t=>String(t||'').replace(/\s+/g,' ').trim();
+ const clean=t=>String(t||'').replace(/\r\n?/g,'\n').split('\n')
+  .map(line=>line.replace(/[^\S\n]+/g,' ').trim()).filter(Boolean).join('\n');
  function evaluate(result,{hasISBN=false,hasTitle=false}={}){
   const text=clean(result?.data?.text);
   const confidence=Math.max(0,Math.min(100,Number(result?.data?.confidence)||0));
