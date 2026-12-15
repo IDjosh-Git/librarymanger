@@ -31,8 +31,8 @@ test('referenced local script, stylesheet and image paths exist',()=>{
 });
 test('service worker uses current caches and precaches shared theme',()=>{
  const sw=read('sw.js');
- assert.match(sw,/lm-app-shell-rc102-mobile-inventory/);
- assert.match(sw,/lm-libraries-rc102/);
+ assert.match(sw,/lm-app-shell-rc103-layout-alignment/);
+ assert.match(sw,/lm-libraries-rc103/);
  assert.match(sw,/\/assets\/library-theme-rc62\.css\?v=rc66/);
  assert.doesNotMatch(sw,/\?v=rc59|lm-app-shell-v59/);
  for(const m of sw.matchAll(/['"](\/assets\/[^'"?#]+)(?:\?[^'"]+)?['"]/g)){
@@ -63,6 +63,24 @@ test('inventory table stays fluid, scrollable, and legible on mobile',()=>{
  assert.ok(html.indexOf('library-inventory-rc86-responsive.css?v=rc86')>html.indexOf('library-workflow.css?v=3'));
  assert.match(html,/swipe horizontally to see every column/);
  assert.ok(read('sw.js').includes('/assets/library-inventory-rc86-responsive.css?v=rc86'));
+});
+
+test('shared layout aligns page containers and fits default desktop inventory columns',()=>{
+ const css=read('assets/library-layout-rc90.css');
+ assert.match(css,/--lm-page-max:\s*1480px/);
+ assert.match(css,/max-width:\s*var\(--lm-page-max\) !important/);
+ assert.match(css,/body\.reading-guide-page \.spotlight-container/);
+ assert.match(css,/body\[data-public-spotlight="true"\] \.spotlight-container/);
+ assert.match(css,/body:not\(\.reading-guide-page\):not\(\[data-public-spotlight="true"\]\) > header/);
+ assert.match(css,/spotlight-top-inner\s*\{\s*flex-wrap:\s*wrap/);
+ assert.match(css,/\.spotlight-back::after/);
+ assert.match(css,/@media \(min-width: 721px\)/);
+ assert.match(css,/width: 100% !important;\s*min-width: 100% !important;\s*max-width: none !important;\s*table-layout: auto !important/);
+ for(const page of pages){
+  const html=read(page);
+  assert.ok(html.indexOf('assets/library-layout-rc90.css?v=rc90')>html.indexOf('assets/library-workflow.css?v=3'),`${page}: shared layout must load after the existing page overrides`);
+ }
+ assert.ok(read('sw.js').includes('/assets/library-layout-rc90.css?v=rc90'));
 });
 
 test('RC70 notification hero fix loads after responsive styles and is scoped',()=>{

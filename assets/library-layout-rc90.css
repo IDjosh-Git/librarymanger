@@ -1,0 +1,144 @@
+/* RC90: one spacing and alignment layer shared by the workspace and public reading pages. */
+:root {
+  --lm-space-1: 4px;
+  --lm-space-2: 8px;
+  --lm-space-3: 12px;
+  --lm-space-4: 16px;
+  --lm-space-5: 24px;
+  --lm-page-max: 1480px;
+  --lm-page-gutter: clamp(16px, 2.1vw, 36px);
+  --lm-layout-gap: clamp(12px, 1.4vw, 20px);
+}
+
+/* Keep the workspace header, main grid, and footer on the same centered guides. */
+body:not(.reading-guide-page):not([data-public-spotlight="true"]) > header {
+  box-sizing: border-box;
+  padding-inline: 0 !important;
+}
+
+header .head {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lm-page-max) !important;
+  margin-inline: auto !important;
+  padding-inline: var(--lm-page-gutter) !important;
+}
+
+#mainContent {
+  --layout-space-1: var(--lm-space-1);
+  --layout-space-2: var(--lm-space-2);
+  --layout-space-3: var(--lm-space-3);
+  --layout-space-4: var(--lm-space-4);
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: var(--lm-page-max) !important;
+  margin-inline: auto !important;
+  padding-inline: var(--lm-page-gutter) !important;
+  padding-bottom: clamp(28px, 3.2vw, 48px) !important;
+}
+
+#mainContent .layout {
+  gap: var(--lm-layout-gap) !important;
+}
+
+footer.footer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--lm-page-max) !important;
+  margin-inline: auto !important;
+  padding-inline: var(--lm-page-gutter) !important;
+}
+
+/* Public pages share one container width and gutter at every viewport. */
+body.reading-guide-page .spotlight-container,
+body[data-public-spotlight="true"] .spotlight-container {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 1380px !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(16px, 4.2vw, 60px) !important;
+}
+
+/* Make the two public loading messages share the same readable rhythm. */
+body.reading-guide-page #guideStatus,
+body[data-public-spotlight="true"] #spotlightStatus {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-block: clamp(20px, 2.4vw, 32px) !important;
+  padding: 16px 0 !important;
+  line-height: 1.55;
+}
+
+/* Reading-guide story and reference cards use a consistent interior gutter. */
+body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
+  padding: clamp(22px, 2.2vw, 30px) !important;
+}
+
+/* Preserve truthful navigation labels on the narrow-screen public headers. */
+@media (max-width: 375px) {
+  body.reading-guide-page .spotlight-top-inner,
+  body[data-public-spotlight="true"] .spotlight-top-inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px !important;
+    padding-block: 10px;
+  }
+
+  body.reading-guide-page .spotlight-brand,
+  body[data-public-spotlight="true"] .spotlight-brand {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  body.reading-guide-page .spotlight-top-actions,
+  body[data-public-spotlight="true"] .spotlight-top-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  body.reading-guide-page .spotlight-back,
+  body[data-public-spotlight="true"] .spotlight-back {
+    max-width: 160px;
+    min-width: 0;
+    padding-inline: 8px !important;
+    font-size: 0.7rem !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.reading-guide-page .spotlight-back::after,
+  body[data-public-spotlight="true"] .spotlight-back::after {
+    content: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  #mainContent {
+    padding-bottom: 108px !important;
+  }
+}
+
+@media (max-width: 680px) {
+  body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
+    padding: 22px 18px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #mainContent .layout {
+    gap: var(--lm-space-2) !important;
+  }
+}
+
+/* Default desktop columns fill the pane; enabled extra columns still scroll inside it. */
+@media (min-width: 721px) {
+  #inventory #bookTable.tablewrap:not(.grid-wrap) table {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: none !important;
+    table-layout: auto !important;
+  }
+}
