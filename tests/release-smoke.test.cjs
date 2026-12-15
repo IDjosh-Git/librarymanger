@@ -31,8 +31,8 @@ test('referenced local script, stylesheet and image paths exist',()=>{
 });
 test('service worker uses current caches and precaches shared theme',()=>{
  const sw=read('sw.js');
- assert.match(sw,/lm-app-shell-rc101-cover-layout/);
- assert.match(sw,/lm-libraries-rc101/);
+ assert.match(sw,/lm-app-shell-rc102-mobile-inventory/);
+ assert.match(sw,/lm-libraries-rc102/);
  assert.match(sw,/\/assets\/library-theme-rc62\.css\?v=rc66/);
  assert.doesNotMatch(sw,/\?v=rc59|lm-app-shell-v59/);
  for(const m of sw.matchAll(/['"](\/assets\/[^'"?#]+)(?:\?[^'"]+)?['"]/g)){
@@ -51,6 +51,18 @@ test('responsive stylesheet follows RC68 and app spacing follows responsive styl
  assert.ok(read('sw.js').includes('/assets/library-spacing-rc83.css?v=rc83'));
  assert.ok(read('sw.js').includes('/assets/library-appearance-rc84.css?v=rc84'));
  assert.ok(read('sw.js').includes('/assets/library-appearance-rc85.css?v=rc85'));
+});
+
+test('inventory table stays fluid, scrollable, and legible on mobile',()=>{
+ const css=read('assets/library-inventory-rc86-responsive.css');
+ const html=read('index.html');
+ assert.ok(css.includes('overflow-x: auto !important'));
+ assert.ok(css.includes('width: max-content !important'));
+ assert.ok(css.includes('min-width: 100% !important'));
+ assert.ok(css.includes('@media (max-width: 720px)'));
+ assert.ok(html.indexOf('library-inventory-rc86-responsive.css?v=rc86')>html.indexOf('library-workflow.css?v=3'));
+ assert.match(html,/swipe horizontally to see every column/);
+ assert.ok(read('sw.js').includes('/assets/library-inventory-rc86-responsive.css?v=rc86'));
 });
 
 test('RC70 notification hero fix loads after responsive styles and is scoped',()=>{
