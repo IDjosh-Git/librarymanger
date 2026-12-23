@@ -3,9 +3,9 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc103-layout-alignment',SHELL='lm-app-shell-rc103-layout-alignment',LIBRARIES='lm-libraries-rc103';
+const VERSION='lm-app-shell-rc103-layout-alignment-pwa1',SHELL='lm-app-shell-rc103-layout-alignment-pwa1',LIBRARIES='lm-libraries-rc103-pwa1';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
-const LOCAL=['/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
+const LOCAL=['/assets/pwa-install.js','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
@@ -30,10 +30,15 @@ const EXTERNAL=[
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js'
 ];
 const CDN='https://cdn.jsdelivr.net/';
-const safeLocal=url=>url.origin===self.location.origin&&!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/auth/')&&!url.pathname.startsWith('/rest/');
+const safeLocal=(url,request)=>{
+ if(url.origin!==self.location.origin||request.headers.has('authorization'))return false;
+ if(request.mode==='navigate')return PAGES.includes(url.pathname)&&!url.search;
+ // Public, static files only. Never cache arbitrary same-origin responses.
+ return url.pathname.startsWith('/assets/')&&/\.(?:css|js|svg|png|jpe?g|webp|woff2?)$/i.test(url.pathname)&&[...url.searchParams.keys()].every(key=>key==='v');
+};
 const externalScript=url=>url.origin===new URL(CDN).origin&&EXTERNAL.includes(url.href);
 async function cacheWorkingRequest(cache,request,response){
- if(response&&(response.ok||response.type==='opaque'))try{await cache.put(request,response.clone())}catch{}
+ if(response&&(response.ok||response.type==='opaque')&&!/\b(?:private|no-store)\b/i.test(response.headers.get('Cache-Control')||'')&&!/\b(?:cookie|authorization)\b/i.test(response.headers.get('Vary')||''))try{await cache.put(request,response.clone())}catch{}
  return response;
 }
 self.addEventListener('install',event=>{
@@ -67,13 +72,13 @@ self.addEventListener('fetch',event=>{
    try{return await cacheWorkingRequest(cache,request,await fetch(request))}catch{return Response.error()}
   })());return;
  }
- if(!safeLocal(url))return;
+ if(!safeLocal(url,request))return;
  const isDoc=request.mode==='navigate';
  event.respondWith((async()=>{
   const cache=await caches.open(SHELL);
   try{
    const live=await Promise.race([fetch(request),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network too slow')),isDoc?3000:2500))]);
-   if(live.ok)return cacheWorkingRequest(cache,request,live);
+   return cacheWorkingRequest(cache,request,live);
   }catch{}
   const cached=await cache.match(request,{ignoreSearch:false}) || (isDoc?await cache.match('/index.html'):null);
   return cached||Response.error();
