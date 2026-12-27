@@ -1,11 +1,11 @@
-/* Library Manager RC63 - offline-tolerant app shell.
+/* Library Manager RC63 - online-required app with safe static asset caching.
    Only public app files and pinned library scripts are cached. Account data,
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc103-layout-alignment-pwa1',SHELL='lm-app-shell-rc103-layout-alignment-pwa1',LIBRARIES='lm-libraries-rc103-pwa1';
+const VERSION='lm-app-shell-rc103-layout-alignment-offline-error2',SHELL='lm-app-shell-rc103-layout-alignment-offline-error2',LIBRARIES='lm-libraries-rc103-pwa1';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
-const LOCAL=['/assets/pwa-install.js','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
+const LOCAL=['/assets/pwa-install.js','/assets/connection-state.css','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
@@ -62,6 +62,9 @@ self.addEventListener('activate',event=>{
   await self.clients.claim();
  })());
 });
+const OFFLINE_HTML="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>Connection unavailable — Library Manager</title><style>body{margin:0;font:1rem/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:Canvas;color:CanvasText}main{box-sizing:border-box;width:min(100% - 2rem,30rem);padding:2rem;text-align:center;border:1px solid GrayText;border-radius:1rem}h1{font-size:1.5rem;line-height:1.25;margin:0 0 1rem}p{margin:0 0 1.5rem}button{font:inherit;color:ButtonText;background:ButtonFace;border:1px solid ButtonText;border-radius:.5rem;padding:.75rem 1.5rem;cursor:pointer}button:focus-visible{outline:2px solid Highlight;outline-offset:3px}</style></head><body><main><h1 id=\"title\">Connection unavailable</h1><p id=\"message\">Library Manager could not reach its server. Check your connection and try again.</p><button id=\"retry\" type=\"button\">Try again</button></main><script>if(navigator.onLine===false){document.getElementById('title').textContent='No internet connection';document.getElementById('message').textContent='Library Manager needs an internet connection. Please reconnect and try again.';}document.getElementById('retry').addEventListener('click',()=>location.reload());window.addEventListener('online',()=>location.reload(),{once:true});</script></body></html>";
+function unavailablePage(){return new Response(OFFLINE_HTML,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})}
+async function boundedFetch(request,ms){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(request,{signal:controller.signal})}finally{clearTimeout(timer)}}
 self.addEventListener('fetch',event=>{
  const request=event.request;if(request.method!=='GET')return;
  const url=new URL(request.url);
@@ -77,10 +80,11 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(SHELL);
   try{
-   const live=await Promise.race([fetch(request),new Promise((_,reject)=>setTimeout(()=>reject(Error('Network too slow')),isDoc?3000:2500))]);
+   const live=await boundedFetch(request,isDoc?12000:2500);
+   if(isDoc&&live.status>=500)return unavailablePage();
    return cacheWorkingRequest(cache,request,live);
   }catch{}
-  const cached=await cache.match(request,{ignoreSearch:false}) || (isDoc?await cache.match('/index.html'):null);
-  return cached||Response.error();
+  if(isDoc)return unavailablePage();
+  return await cache.match(request,{ignoreSearch:false})||Response.error();
  })());
 });

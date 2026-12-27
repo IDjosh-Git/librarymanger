@@ -283,6 +283,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/assets/connection-state.css">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -5308,7 +5309,7 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
 })();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(error=>console.info('Offline shell unavailable:',error?.message||error))},{once:true});</script>
+<script defer src="/assets/pwa-install.js"></script>
 <script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=rc96"></script>
 </body>
 </html>
