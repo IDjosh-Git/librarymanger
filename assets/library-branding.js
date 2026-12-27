@@ -53,6 +53,12 @@
  const toHex=channels=>'#'+channels.map(n=>Math.round(n).toString(16).padStart(2,'0')).join('');
  const blend=(a,b,weight)=>toHex(hexRgb(a).map((value,i)=>value*(1-weight)+hexRgb(b)[i]*weight));
  const ink=color=>contrast(color,'#ffffff')>=contrast(color,'#000000')?'#ffffff':'#000000';
+ // Keep tinted dark surfaces dark enough for a common readable foreground, even
+ // when the administrator selects a near-white primary or secondary palette.
+ function darkBlend(base,accent,weight){
+  for(let i=20;i>=0;i--){const value=blend(base,accent,weight*i/20);if(contrast(value,'#ffffff')>=5)return value;}
+  return base;
+ }
  function readableInk(accent,surfaces){
   const foreground=ink(surfaces[0]);
   for(let step=0;step<=10;step++){
@@ -124,9 +130,9 @@
  const raised=blend(surface,b,dark?.10:.035);
  const text=readableInk(dark?c:'#19242f',[surface,page,input,raised]);
  const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input,raised]);
- const tint=blend(surface,b,dark?.20:.10);
- const soft=blend(surface,a,dark?.24:.08);
- const softStrong=blend(surface,a,dark?.32:.16);
+ const tint=dark?darkBlend(surface,b,.20):blend(surface,b,.10);
+ const soft=dark?darkBlend(surface,a,.24):blend(surface,a,.08);
+ const softStrong=dark?darkBlend(surface,a,.32):blend(surface,a,.16);
  const border=blend(surface,a,dark?.44:.25);
  const hover=blend(a,dark?'#ffffff':'#000000',dark?.18:.13);
  const readableAccent=readableInk(a,[surface,soft,softStrong]);
