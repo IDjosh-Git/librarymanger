@@ -5212,6 +5212,12 @@ $('askLendBook').onclick=()=>{if(!selectedLend)return msg('Choose an available b
 $("clearLendBook").onclick=()=>{clearSelectedBook("lend");$("lendBookSearch").value="";renderBookPicker("lend");msg("Lending selection cleared.","ok")};
 $("clearReturnBook").onclick=()=>{clearSelectedBook("return");$("returnBookSearch").value="";renderBookPicker("return");msg("Return selection cleared.","ok")};
 $("refreshLendBooks").onclick=reloadAll;$("refreshReturnBooks").onclick=reloadAll;
+// Circulation actions must bind once and initialize usable dates without clearing a draft.
+$("confirmLend").addEventListener("click",confirmLend);
+$("confirmReturn").addEventListener("click",confirmReturn);
+if(!$("dateBorrowed").value)$("dateBorrowed").value=today();
+if(!$("dueDate").value)$("dueDate").value=plusDays(today(),14);
+if(!$("returnDate").value)$("returnDate").value=today();
 $("saveBooksKey").onclick=()=>{localStorage.setItem(GOOGLE_BOOKS_KEY,$("googleBooksKey").value.trim());msg("Legacy Google Books key saved only in this browser. Prefer GOOGLE_BOOKS_API_KEY in Vercel settings.","ok")};
 $("clearBooksKey").onclick=()=>{localStorage.removeItem(GOOGLE_BOOKS_KEY);$("googleBooksKey").value="";msg("Google Books API key cleared.","ok")};
 ["lend","return"].forEach(mode=>{

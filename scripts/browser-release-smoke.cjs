@@ -122,14 +122,17 @@ async function run(){
     await page.locator('#lendBookSelect option[value="fixture-copy"]').waitFor({state:'attached'});
     await page.locator('#lendBookSelect').selectOption('fixture-copy');
     await page.locator('#borrowerName').fill('Synthetic borrower');
+    assert((await page.locator('#dateBorrowed').inputValue()).length===10,'default borrowed date');
+    assert((await page.locator('#dueDate').inputValue()).length===10,'default due date');
     await page.locator('#confirmLend').click();
-    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_lend_copy_atomic'),{},{timeout:10000});
+    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_lend_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Loan recorded.'}).waitFor({state:'attached'});
     await page.locator('[data-tab="return"]:visible').first().click();
     await page.locator('#return.active').waitFor({state:'visible'});
     await page.locator('#returnBookSelect').selectOption('fixture-copy');
+    assert((await page.locator('#returnDate').inputValue()).length===10,'default return date');
     await page.locator('#confirmReturn').click();
-    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000});
+    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
    }
    for(const width of [390,768,1440]){
