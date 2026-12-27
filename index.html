@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <title>Library Manager | Modern Library Workspace</title>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="assets/feature-scripts.js?v=1"></script>
 <script src="assets/book-identifiers.js?v=5.36.0"></script>
 <script src="assets/scan-extraction.js?v=6.0.0-rc101"></script>
 <script src="assets/scan-recognition-policy.js?v=5.35.0"></script>
@@ -30,8 +30,6 @@
 <script src="assets/inventory-column-filters.js"></script>
 <script src="assets/dashboard-metrics.js"></script>
 <script src="assets/overdue-notifications.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
 
 
@@ -2410,7 +2408,7 @@ async function deleteBookRecord(recordId){
  let {error}=await sb.from(BOOKS).delete().eq("record_id",recordId);if(error)return msg(error.message,"err");
  await reloadAll();msg("Book removed from Inventory.","ok")
 }
-function exportRows(rows,name){if(!rows.length)return msg("Nothing to export.","warn");if(!window.XLSX)return msg("Excel export library did not load. Check your internet connection and reload.","err");let wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,name);XLSX.writeFile(wb,name+"_"+today()+".xlsx")}
+async function exportRows(rows,name){if(!rows.length)return msg("Nothing to export.","warn");const owner=session?.user?.id;if(!owner)return msg("Sign in before exporting.","warn");if(!await window.LibraryFeatureScripts.load('xlsx'))return msg("Excel export library could not load. Check your connection and try again.","err");if(session?.user?.id!==owner)return msg("Account changed; export cancelled.","warn");let wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,name);XLSX.writeFile(wb,name+"_"+today()+".xlsx")}
 
 
 /* Batch import. Each physical barcode photo creates at most one book row. */
@@ -2500,7 +2498,8 @@ async function restoreResumableScan(run=true){
   const done=new Set(saved.job.done||[]),entries=saved.entries;
   let queue=[];
   if(saved.job.source==='ZIP'){
-   if(!saved.job.zipFile||!globalThis.JSZip)throw Error('ZIP recovery needs the original archive and ZIP reader.');
+   if(!saved.job.zipFile||!await window.LibraryFeatureScripts.load('zip'))throw Error('ZIP recovery needs the original archive and ZIP reader. Reconnect and retry.');
+   if(session?.user?.id!==owner)return;
    const archive=await JSZip.loadAsync(saved.job.zipFile,{checkCRC32:false});
    queue=entries.filter(item=>!done.has(item.index)).map(item=>({...item,zipEntry:archive.file(item.path),resumeIndex:item.index,resumeSession:true}));
   }else queue=entries.filter(item=>!done.has(item.index)).map(item=>({...item,file:item.file,resumeIndex:item.index,resumeSession:true}));
@@ -3293,10 +3292,12 @@ async function batchZipFiles(file){
  const uploader=session.user.id;
  if(batchActive||batchSaving||autoCommitTask||batchZipLoading||batchExcelLoading)return;
  if(file.size>BATCH_MAX_ZIP)return scanUploadProblem('ZIP is over 2 GB. Split into smaller archives. Large ZIP files require sufficient browser memory.');
- if(!window.JSZip)return scanUploadProblem('ZIP reader did not load. Check your internet connection and reload the app.');
  const notice=$('scanUploadNotice');if(notice)notice.hidden=true;
- batchZipLoading=true;let zipPrepared=false;batchQueue=[];batchOutput('Opening ZIP archive…');renderBatch();
+ batchZipLoading=true;let zipPrepared=false;batchOutput('Opening ZIP archive…');renderBatch();
  try{
+  if(!await window.LibraryFeatureScripts.load('zip'))throw Error('ZIP reader unavailable. Check your connection and try again.');
+  if(session?.user?.id!==uploader)throw Error('Account changed. ZIP import cancelled.');
+  batchQueue=[];
   const zip=await JSZip.loadAsync(file,{checkCRC32:false}),entries=Object.values(zip.files).filter(x=>!x.dir&&batchImageName(x.name)&&!x.name.includes('__MACOSX/'));
   if(!entries.length)return scanUploadProblem('No supported image files found in ZIP.');
   if(entries.length>BATCH_MAX_FILES)return scanUploadProblem(`ZIP contains over ${BATCH_MAX_FILES} photos. Split it into smaller ZIPs.`);
@@ -3701,9 +3702,9 @@ async function decodeBatchBarcode(file,{fast=false}={}){
  if(editions.size>1)return '';
  if(editions.size===1)return editions.values().next().value;
  // Many mobile browsers do not implement native BarcodeDetector. Use the
- // already-loaded local barcode decoder before paying for OCR/cloud AI.
+ // on-demand local barcode decoder before paying for OCR/cloud AI.
  // Serialize access to the shared hidden decoder node across scan workers.
- if(window.Html5Qrcode&&(!fast||typeof BarcodeDetector==='undefined')){
+ if((!fast||typeof BarcodeDetector==='undefined')&&await window.LibraryFeatureScripts.load('barcode')){
   const task=barcodeFallbackChain.catch(()=>{}).then(async()=>{
    const reader=new Html5Qrcode('decoder',{
     verbose:false,
@@ -3989,18 +3990,23 @@ function batchRemoveSelected(){
  batchOutput(`Removed ${selected.length} pending review row${selected.length===1?'':'s'}. Inventory books were not deleted.`);
  renderBatch();
 }
-function exportBatchReviewExcel(){
- if(batchActive||batchSaving||batchZipLoading)return;
+let reviewExportBusy=false;
+async function exportBatchReviewExcel(){
+ if(batchActive||batchSaving||batchZipLoading||reviewExportBusy)return;
  const rows=batchItems.filter(x=>!x.saved);
  if(!rows.length)return batchOutput('Review currently has no unsaved books. Use Export saved needs attention for incomplete inventory records, or scan/import new books.');
  if(!reviewExcel)return batchOutput('The Review export helper is unavailable. Reload the page.');
  // Export keys are stable: importing the same workbook a second time must not create another copy.
  const sheetRows=rows.map(x=>reviewExcel.exportRow(x,uuid));
+ const owner=session?.user?.id;if(!owner)return;
+ reviewExportBusy=true;
+ try{await window.LibraryFeatureScripts.load('xlsx');if(session?.user?.id!==owner)return;
  exportReviewWorkbook(sheetRows,'Library_Review_Corrections_');
  batchOutput(`Exported ${rows.length} unsaved review books${window.XLSX?" to XLSX":" to Excel-compatible CSV"}. Correct them and import the file here.`);
- renderBatch();
+ renderBatch();}catch(error){batchOutput('Export failed: '+(error?.message||error))}finally{reviewExportBusy=false;}
 }
-function exportSavedAttentionExcel(){
+async function exportSavedAttentionExcel(){
+ if(reviewExportBusy)return;
  if(!session?.user)return batchOutput('Sign in before exporting saved inventory records.');
  const rows=books.filter(b=>bookQuality(b).attention);
  if(!rows.length)return batchOutput('All saved inventory books have complete details. There are no saved needs-attention records to export.');
@@ -4011,8 +4017,10 @@ function exportSavedAttentionExcel(){
   publisher:b.publisher||'',publication_year:b.publication_year||'',language:b.language||'',
   pages:b.pages||'',subject:b.subject||'',lookup_status:b.lookup_status||'',importAction:'UPDATE'
  },uuid));
+ const owner=session.user.id;reviewExportBusy=true;
+ try{await window.LibraryFeatureScripts.load('xlsx');if(session?.user?.id!==owner)return;
  exportReviewWorkbook(sheetRows,'Library_Saved_Needs_Attention_');
- batchOutput(`Exported ${rows.length} saved incomplete copies${window.XLSX?" to XLSX":" to Excel-compatible CSV"}. Keep Review_Key and UPDATE unchanged to correct existing books instead of creating duplicates.`);
+ batchOutput(`Exported ${rows.length} saved incomplete copies${window.XLSX?" to XLSX":" to Excel-compatible CSV"}. Keep Review_Key and UPDATE unchanged to correct existing books instead of creating duplicates.`);}catch(error){batchOutput('Export failed: '+(error?.message||error))}finally{reviewExportBusy=false;}
 }
 function exportReviewWorkbook(sheetRows,filenamePrefix){
  // Offline export: CSV opens in Excel when the externally hosted XLSX library fails.
@@ -4073,7 +4081,6 @@ async function importBatchReviewExcel(file){
  if(!file||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
  if(!session?.user)return batchOutput('Sign in before importing corrected Excel books.');
  if(!reviewExcel)return batchOutput('Review import helper did not load. Reload the page.');
- if(!window.XLSX&&!/\.csv$/i.test(file.name||''))return batchOutput('XLSX reader is unavailable. Use an Excel-compatible CSV file or reconnect and reload.');
  if(!/\.(?:xlsx?|csv)$/i.test(file.name||''))return batchOutput('Choose an Excel .xlsx, .xls or .csv file.');
  if(file.size>25*1024*1024)return batchOutput('Excel file exceeds 25 MB. Split it into smaller workbooks.');
  const uploader=session.user.id;
@@ -4083,6 +4090,8 @@ async function importBatchReviewExcel(file){
   let matrix;
   if(/\.csv$/i.test(file.name||''))matrix=parseReviewCsv(await file.text());
   else {
+   if(!await window.LibraryFeatureScripts.load('xlsx'))throw Error('XLSX reader unavailable. Reconnect and retry, or use CSV.');
+   if(session?.user?.id!==uploader)throw Error('Account changed during import.');
    const raw=await file.arrayBuffer();
    const wb=XLSX.read(raw,{type:'array',cellFormula:false,cellDates:false});
    const sheet=wb.Sheets['Books to Review'];

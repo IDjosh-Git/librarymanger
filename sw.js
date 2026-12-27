@@ -3,9 +3,9 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-rc103-layout-alignment-theme3',SHELL='lm-app-shell-rc103-layout-alignment-theme3',LIBRARIES='lm-libraries-rc103-pwa1';
+const VERSION='lm-app-shell-rc103-layout-alignment-theme4',SHELL='lm-app-shell-rc103-layout-alignment-theme4',LIBRARIES='lm-libraries-rc103-pwa1';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
-const LOCAL=['/assets/pwa-install.js','/assets/connection-state.css','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
+const LOCAL=['/assets/feature-scripts.js?v=1','/assets/pwa-install.js','/assets/connection-state.css','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
@@ -44,12 +44,12 @@ async function cacheWorkingRequest(cache,request,response){
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(SHELL);
-  await Promise.allSettled([...PAGES,...LOCAL].map(async pathname=>{
+  await Promise.allSettled(LOCAL.map(async pathname=>{
    const req=new Request(new URL(pathname,self.location.origin),{cache:'reload'});
    try{await cacheWorkingRequest(cache,req,await fetch(req))}catch{}
   }));
   const deps=await caches.open(LIBRARIES);
-  await Promise.allSettled(EXTERNAL.map(async url=>{
+  await Promise.allSettled(EXTERNAL.filter(url=>url.includes('/@supabase/')).map(async url=>{
    const req=new Request(url,{mode:'no-cors',cache:'reload'});
    try{await cacheWorkingRequest(deps,req,await fetch(req))}catch{}
   }));
@@ -79,10 +79,13 @@ self.addEventListener('fetch',event=>{
  const isDoc=request.mode==='navigate';
  event.respondWith((async()=>{
   const cache=await caches.open(SHELL);
+  if(!isDoc&&(url.searchParams.has('v')||/^\/assets\/lm-bundle-[a-f0-9]+\.css$/.test(url.pathname))){
+   const saved=await cache.match(request);if(saved)return saved;
+  }
   try{
    const live=await boundedFetch(request,isDoc?12000:2500);
    if(isDoc&&live.status>=500)return unavailablePage();
-   return cacheWorkingRequest(cache,request,live);
+   return isDoc?live:cacheWorkingRequest(cache,request,live);
   }catch{}
   if(isDoc)return unavailablePage();
   return await cache.match(request,{ignoreSearch:false})||Response.error();
