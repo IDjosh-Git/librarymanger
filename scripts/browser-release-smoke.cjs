@@ -21,7 +21,7 @@ const mockSupabase='('+function(settings,pick){
   return p;
  }
  function client(){
-  return {auth:{getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+  return {auth:{signInWithPassword:async()=>({data:{session:null},error:{status:402,message:'Service for this project is restricted due to the following violations: exceed_cached_egress_quota.'}}),getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
     from:query,rpc:async(name,args)=>{
       window.__fixtureCalls.push({name,args});
       if(name==='library_resolve_my_role')return {data:role,error:null};
@@ -89,6 +89,16 @@ async function run(){
     assert.deepEqual(errors,[],pageName+' JavaScript errors');
     await page.close();
    }
+   const quotaPage=await context.newPage();
+   await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   await quotaPage.locator('#email').fill('fixture@example.invalid');
+   await quotaPage.locator('#password').fill('synthetic-password');
+   await quotaPage.locator('#authSubmit').click();
+   await quotaPage.waitForFunction(()=>document.querySelector('#status').textContent.includes('hosting bandwidth allowance'));
+   assert(!await quotaPage.locator('#libraryArea').isVisible(),'quota failure must not unlock workspace');
+   assert(!await quotaPage.locator('#authSubmit').isDisabled(),'sign-in must allow a later retry');
+   await quotaPage.close();
+   console.log('Quota restriction message and fail-closed authentication passed',mode);
    const offlinePage=await context.newPage();
    await offlinePage.goto(origin+'/',{waitUntil:'load'});
    await context.setOffline(true);

@@ -455,7 +455,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   <button id="memberSignOut" type="button" class="member-signout-button"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg> Sign Out</button>
 </div>
 </div>
-<div id="status" class="status">Ready.</div>
+<div id="status" class="status" role="status" aria-live="polite">Ready.</div>
 
 <details class="lookupbox">
   <summary class="lookuphead"><span class="lookuphead-icon" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#book"></use></svg></span><span class="lookuphead-copy"><strong>Book lookup settings</strong><small>Catalogue lookup preferences</small></span><span class="sidebar-settings-chevron" aria-hidden="true"></span></summary>
@@ -1017,8 +1017,9 @@ async function ensureMemberRole(){
    if(uid===session?.user?.id&&generation===authGeneration){
     console.warn('Role lookup failed:',e?.code||e?.message||e);
     $('roleGate').hidden=false;
-    $('roleGateText').textContent='Your account permissions could not be loaded. Please retry. If this continues, contact the library administrator.';
-    msg('Unable to load account permissions. Try again.','err');
+    const quota=isBackendQuotaError(e);
+    $('roleGateText').textContent=quota?authError(e):'Your account permissions could not be loaded. Please retry. If this continues, contact the library administrator.';
+    msg(quota?authError(e):'Unable to load account permissions. Try again.','err');
    }
    return false;
   }finally{memberRolePromise=null}
@@ -1122,7 +1123,13 @@ $('jumpQuickAdd').addEventListener('click',()=>{$('quickAddDrawer').open=true;ju
 $('columnFiltersClose').addEventListener('click',()=>setColumnFiltersOpen(false));
 function resetAccountState(){window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(true);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
 function authRedirectOptions(){if(!/^https?:$/.test(location.protocol))return {};return {emailRedirectTo:location.origin+location.pathname}}
+function isBackendQuotaError(e){
+ const code=String(e?.code||e?.error_code||'');
+ const message=String(e?.message||'');
+ return /exceed_[a-z_]*egress_quota|exceed_cached_egress_quota|project is restricted due to|egress quota exceeded/i.test(code+' '+message)||Number(e?.status)===402||Number(e?.statusCode)===402;
+}
 function authError(e){
+ if(isBackendQuotaError(e))return 'Library service temporarily unavailable. The hosting bandwidth allowance has been reached. Your account and password have not been changed. Please try again after the allowance resets or contact the library administrator.';
  const code=String(e?.code||e?.error_code||'').toLowerCase(), detail=String(e?.message||'Authentication failed.');
  if(code==='email_address_not_authorized'||/email address not authorized/i.test(detail))return 'Confirmation email could not be delivered because this address is not authorized by the current email provider. Ask the Library Manager administrator to check the account email setup; registration may not have completed.';
  if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||/email rate limit|rate limit exceeded/i.test(detail))return 'Email delivery is temporarily rate-limited. Please try again later. The administrator may need to configure custom SMTP and review account email limits.';
