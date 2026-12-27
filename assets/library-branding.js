@@ -139,6 +139,7 @@
  '--text-primary':text,'--text-muted':muted,'--border-default':border,
  '--surface-brand-soft':soft,'--text-on-brand-soft':ink(soft),
  '--action-primary':action.background,'--action-primary-text':action.foreground,
+ '--app-brand-contrast-inverse':readableInk(a,[action.foreground]),
  '--action-hover':hover,'--brand-gradient':gradient.background,
  '--focus-ring':readableAccent,
  '--app-brand-soft':soft,'--app-brand-soft-strong':softStrong,

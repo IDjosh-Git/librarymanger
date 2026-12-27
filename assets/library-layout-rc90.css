@@ -200,3 +200,16 @@ body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
 @media(prefers-reduced-motion:reduce){
  :root[data-ui-density] body #accountCard .appearance-presets .appearance-preset{transition:none;transform:none}
 }
+
+/* Shared appearance at feature component boundaries. */
+:root[data-ui-density] body :is(.reservation-dialog,.premium-delete-dialog,.book-guide-panel){border-radius:var(--lm-radius-dialog)!important}
+:root[data-ui-density] body :is(.reservation-match,.reservation-history-row,.reservation-selected,.book-guide-thread-item,.book-guide-result){border-radius:var(--lm-radius-card)!important}
+:root[data-ui-density] body :is(.reservation-dialog,.premium-delete-dialog){padding:var(--lm-card-padding)!important}
+:root[data-ui-density] body :is(.book-guide-sidebar,.book-guide-settings-body){padding:var(--lm-card-padding)!important}
+:root[data-ui-density] body :is(.reservation-history,.book-guide-thread-list){gap:var(--lm-panel-gap)!important}
+:root[data-ui-corners] body :is(.reservation-submit,.reservation-close,.book-guide-compose button[type=submit],.premium-delete-cancel,.premium-delete-confirm){border-radius:var(--lm-radius-control)!important}
+:root[data-brand-buttons] body .reservation-dialog{background:var(--surface-card)!important;color:var(--text-primary)!important;border-color:var(--border-default)!important}
+:root[data-brand-buttons] body .reservation-head{background:var(--action-primary)!important;color:var(--action-primary-text)!important}
+:root[data-brand-buttons] body .reservation-head :is(h2,p,.reservation-eyebrow,.reservation-close){color:var(--action-primary-text)!important}
+:root[data-brand-buttons] body :is(.reservation-submit,.reservation-fab){background:var(--action-primary)!important;color:var(--action-primary-text)!important}
+@media(max-width:899px){:root[data-ui-density] body .book-guide-panel{border-radius:0!important}}
