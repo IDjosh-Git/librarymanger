@@ -2347,25 +2347,14 @@ async function confirmLend(){
  if(!session?.user)return msg("Sign in first.","warn");
  if(!selectedLend)return msg("Choose an available book from the searchable list first.","warn");
  if(!books.some(b=>b.record_id===selectedLend.record_id&&bookIsEligible(b,"lend")))return msg("This copy is no longer available. Reload and select another.","warn");
- const chosen=selectedLend,borrower=$("borrowerName").value.trim(),bookId=chosen.book_id||null,borrowed=$("dateBorrowed").value,due=$("dueDate").value;
+ const chosen=selectedLend,borrower=$("borrowerName").value.trim(),borrowed=$("dateBorrowed").value,due=$("dueDate").value;
  if(!borrower||!borrowed||!due)return msg("Borrower, borrowed date and due date are required.","warn");
  if(borrowed>today())return msg("Borrowed date cannot be in the future.","warn");
  if(due<borrowed)return msg("Due date cannot be before borrowed date.","warn");
  btn.disabled=true;
  try{
-  // Claim the exact available copy BEFORE writing its loan. A stale tab or another
-  // librarian cannot reserve the same record after this conditional update succeeds.
-  const bookUpdate={borrower_name:borrower,date_borrowed:borrowed,due_date:due,return_date:null,book_status:"Borrowed",updated_at:new Date().toISOString()};
-  const {data:bookData,error:be}=await sb.from(BOOKS).update(bookUpdate).eq("record_id",chosen.record_id).eq("book_status","Available").select("*").single();
-  if(be||!bookData){await reloadAll();return msg("This copy could not be reserved. It may already be borrowed, or your account may lack permission to update it. Refresh and check its status before retrying. "+(be?.message||""),"err")}
-  const loan={user_id:session.user.id,book_record_id:chosen.record_id,book_id:bookId,barcode:chosen.barcode,book_title:chosen.title,borrower_name:borrower,date_borrowed:borrowed,due_date:due,status:"Borrowed"};
-  const {data:loanData,error:le}=await sb.from(LOANS).insert(loan).select("*").single();
-  if(le||!loanData){
-   // Best-effort reversal: the browser cannot make two REST writes atomic.
-   const {data:reverted,error:re}=await sb.from(BOOKS).update({borrower_name:null,date_borrowed:null,due_date:null,return_date:null,book_status:"Available",updated_at:new Date().toISOString()}).eq("record_id",chosen.record_id).eq("book_status","Borrowed").eq("borrower_name",borrower).eq("date_borrowed",borrowed).select("*").single();
-   await reloadAll();
-   return msg("Loan could not be saved: "+(le?.message||"Unknown error")+(re||!reverted?". The book reservation could not be reversed; ask a library administrator to reconcile the book before retrying.":". The book reservation was reversed; please try again."),"err");
-  }
+  const {data:recorded,error}=await sb.rpc('library_lend_copy_atomic',{p_record_id:chosen.record_id,p_borrower:borrower,p_borrowed:borrowed,p_due:due});
+  if(error||recorded!==true){await reloadAll();return msg("Loan was not confirmed. Refresh the inventory and check the copy before retrying. "+(error?.message||""),"err")}
   clearSelectedBook("lend");$("borrowerName").value="";await reloadAll();
   msg("Loan recorded.","ok")
  }catch(e){await reloadAll();msg("Could not complete lending: "+(e?.message||e)+". Check the inventory and loan history before retrying.","err")}
@@ -2380,12 +2369,8 @@ async function confirmReturn(){
  if(!books.some(b=>b.record_id===selectedReturn.record_id&&bookIsEligible(b,"return")))return msg("This copy is no longer on loan. Reload the library.","warn");
  const rd=$("returnDate").value||today();if(rd>today())return msg("Return date cannot be in the future.","warn");btn.disabled=true;
  try{
-  const {data:active,error:ae}=await sb.from(LOANS).select("*").eq("book_record_id",selectedReturn.record_id).eq("status","Borrowed").order("created_at",{ascending:false}).limit(1);
-  if(ae)throw ae;if(!active?.length)return msg("No active loan record found for this book.","err");if(active[0].date_borrowed&&rd<active[0].date_borrowed)return msg("Return date cannot be before the borrowed date.","warn");
-  const {data:loanData,error:le}=await sb.from(LOANS).update({return_date:rd,status:"Returned",updated_at:new Date().toISOString()}).eq("id",active[0].id).eq("status","Borrowed").select("*").single();
-  if(le||!loanData){await reloadAll();return msg("This loan was already returned or could not be updated. Refresh loan history before retrying. "+(le?.message||""),"warn")}
-  const {data:bookData,error:be}=await sb.from(BOOKS).update({borrower_name:null,date_borrowed:null,due_date:null,return_date:rd,book_status:"Available",updated_at:new Date().toISOString()}).eq("record_id",selectedReturn.record_id).eq("book_status","Borrowed").select("*").single();
-  if(be||!bookData){await reloadAll();return msg("Return recorded, but the book status was not updated: "+(be?.message||"No matching borrowed copy")+". Ask a library administrator to reconcile the return and book status.","err")}
+  const {data:returned,error}=await sb.rpc('library_return_copy_atomic',{p_record_id:selectedReturn.record_id,p_return_date:rd});
+  if(error||returned!==true){await reloadAll();return msg("Return was not confirmed. Check the loan history before retrying. "+(error?.message||""),"err")}
   clearSelectedBook("return");await reloadAll();
   msg("Return recorded.","ok")
  }catch(e){msg("Could not complete return: "+(e?.message||e),"err")}
