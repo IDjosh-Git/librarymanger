@@ -1,13 +1,21 @@
 /* Shared library branding. The database is the source of truth; browser defaults are fallbacks. */
 (()=>{'use strict';
- const DEFAULT={app_name:'Library Manager',primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient',logo_url:null};
+ const DEFAULT={app_name:'Library Manager',primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient',logo_url:null,ui_density:'comfortable',ui_corners:'rounded'};
  const DARK_SURFACES=['#14212e','#182b3b','#253241','#364354'];
  const $=id=>document.getElementById(id);
  const validHex=v=>/^#[0-9a-fA-F]{6}$/.test(String(v||''));
  const safeName=v=>String(v||'').trim().slice(0,70);
  const safeLogo=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:null;
  const state={...DEFAULT};
- const columns='app_name,primary_color,secondary_color,contrast_color,button_style,logo_url';
+ const legacyColumns='app_name,primary_color,secondary_color,contrast_color,button_style,logo_url';
+ const columns=legacyColumns+',ui_density,ui_corners';
+ const densities=['compact','comfortable','spacious'];
+ const corners=['soft','rounded','pill'];
+ const choice=(value,allowed,fallback)=>allowed.includes(value)?value:fallback;
+ const densityValue=value=>choice(value,densities,DEFAULT.ui_density);
+ const cornerValue=value=>choice(value,corners,DEFAULT.ui_corners);
+ const missingAppearanceColumns=error=>/ui_density|ui_corners/i.test(String(error?.message||''))&&/(column|schema cache|field)/i.test(String(error?.message||''));
+ let sharedLayoutAvailable=true;
  const cacheKey='library_manager_published_branding_v1';
  const logoTypes={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
  let client=null,session=null,role=null,revision=0,busy=false;
@@ -27,6 +35,7 @@
  const migrationMessage='The shared contrast colour is unavailable. Contact your library administrator.';
  function publish(settings,{cache=true}={}){
   published={...DEFAULT,...settings};
+  published.ui_density=densityValue(published.ui_density);published.ui_corners=cornerValue(published.ui_corners);
   if(!validHex(published.contrast_color))published.contrast_color=DEFAULT.contrast_color;
   apply(published);
   if(cache)try{localStorage.setItem(cacheKey,JSON.stringify(published));}catch{}
@@ -79,7 +88,7 @@
   if(!logoTemplatePromise)logoTemplatePromise=fetch('assets/book-logo.svg').then(response=>{
    if(!response.ok)throw new Error('Unable to load the default library logo.');
    return response.text();
-  });
+  }).catch(error=>{logoTemplatePromise=null;throw error;});
   return logoTemplatePromise.then(template=>{
    const replacements=[
     ['#144E58',primary],['#1D727A',secondary],['#49A6A3',blend(primary,secondary,.55)],
@@ -109,7 +118,11 @@
  const gradient=actionColors(a,b,'gradient');
  const action=actionColors(a,b,state.button_style);
  const dark=root.dataset.theme==='dark';
- const surface=dark?'#182b3b':'#ffffff';
+ const surface=dark?blend('#182b3b',a,.08):'#ffffff';
+ const page=dark?blend('#101923',a,.07):blend('#f5f7f8',a,.025);
+ const input=dark?blend('#182736',b,.07):'#ffffff';
+ const text=readableInk(dark?c:'#19242f',[surface,page,input]);
+ const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input]);
  const tint=blend(surface,b,dark?.20:.10);
  const soft=blend(surface,a,dark?.24:.08);
  const softStrong=blend(surface,a,dark?.32:.16);
@@ -120,6 +133,13 @@
  const darkLayerInk=readableInk(c,darkSurfaces);
  const semantic={
  '--app-brand':a,'--app-brand-secondary':b,'--app-brand-hover':hover,
+ '--color-primary':a,'--color-secondary':b,'--color-accent':readableAccent,
+ '--surface-page':page,'--surface-card':surface,'--surface-input':input,
+ '--text-primary':text,'--text-muted':muted,'--border-default':border,
+ '--surface-brand-soft':soft,'--text-on-brand-soft':ink(soft),
+ '--action-primary':action.background,'--action-primary-text':action.foreground,
+ '--action-hover':hover,'--brand-gradient':gradient.background,
+ '--focus-ring':readableAccent,
  '--app-brand-soft':soft,'--app-brand-soft-strong':softStrong,
  '--app-on-soft':dark?darkLayerInk:ink(soft),'--app-on-soft-strong':dark?darkLayerInk:ink(softStrong),
  '--app-brand-border':border,'--app-brand-gradient':gradient.background,
@@ -145,6 +165,9 @@
   root.style.removeProperty('--theme-ink');
  }
  root.dataset.brandButtons=state.button_style==='solid'?'solid':'gradient';
+ root.dataset.uiDensity=densityValue(state.ui_density);
+ root.dataset.uiCorners=cornerValue(state.ui_corners);
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',a);
  if(a.toLowerCase()!==DEFAULT.primary_color||b.toLowerCase()!==DEFAULT.secondary_color||c.toLowerCase()!==DEFAULT.contrast_color){
   root.dataset.brandCustom='';
  }else delete root.dataset.brandCustom;
@@ -163,7 +186,9 @@
    secondary_color:selectColor('brandSecondary',DEFAULT.secondary_color),
    contrast_color:selectColor('brandContrast',DEFAULT.contrast_color),
    button_style:$('brandButtonStyle').value,
-   logo_url:removeLogo?null:safeLogo(published.logo_url)
+   logo_url:removeLogo?null:safeLogo(published.logo_url),
+   ui_density:densityValue($('appearanceDensity')?.value??published.ui_density),
+   ui_corners:cornerValue($('appearanceCorners')?.value??published.ui_corners)
   };
  }
  function clearLogoFile(){
@@ -182,7 +207,14 @@
   el.style.setProperty('--preview-action',action.background);
   el.style.setProperty('--preview-on-brand',action.foreground);
   el.style.setProperty('--preview-on-dark',darkInk);
-  el.dataset.corners=$('appearanceCorners').value;
+  el.dataset.corners=draft.ui_corners;
+  el.dataset.previewDensity=draft.ui_density;
+  const previewDark=$('appearancePreviewTheme').value==='dark';
+  const previewSurface=previewDark?'#182b3b':'#ffffff';
+  const previewSoft=blend(previewSurface,a,previewDark?.24:.08);
+  el.style.setProperty('--preview-soft',previewSoft);
+  el.style.setProperty('--preview-on-soft',ink(previewSoft));
+  el.style.setProperty('--preview-border',blend(previewSurface,a,.25));
   el.dataset.previewTheme=$('appearancePreviewTheme').value;
   const badge=$('appearancePreviewLogo');
   setLogoSource(badge,previewUrl||draft.logo_url,a,b);
@@ -206,6 +238,8 @@
   $('brandSecondary').value=validHex(settings.secondary_color)?settings.secondary_color:DEFAULT.secondary_color;
   $('brandContrast').value=validHex(settings.contrast_color)?settings.contrast_color:DEFAULT.contrast_color;
   $('brandButtonStyle').value=settings.button_style==='solid'?'solid':'gradient';
+  if($('appearanceDensity'))$('appearanceDensity').value=densityValue(settings.ui_density);
+  if($('appearanceCorners'))$('appearanceCorners').value=cornerValue(settings.ui_corners);
   renderPreview();
  }
  function resetDraft(settings=published){
@@ -227,14 +261,18 @@
   if(!client||busy)return;
   const request=++revision;
   try {
-   const {data,error}=await client.from('library_app_settings').select(columns).eq('id',1).maybeSingle();
+   let {data,error}=await client.from('library_app_settings').select(columns).eq('id',1).maybeSingle();
+   if(missingAppearanceColumns(error)){
+    sharedLayoutAvailable=false;
+    ({data,error}=await client.from('library_app_settings').select(legacyColumns).eq('id',1).maybeSingle());
+   }else if(!error)sharedLayoutAvailable=true;
    if(request!==revision)return;
    if(error)throw error;
    if(!data)throw Error('Missing shared branding settings.');
    publish(data);
    if($('brandForm')&&!dirty){
     resetDraft();
-    setStatus('Branding is shared across accounts.');
+    setStatus(sharedLayoutAvailable?'Appearance is shared across accounts.':'Shared layout settings require the appearance database upgrade. Existing branding remains available.');
    }
   }catch(error){
    if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Reload this page to retry.');
@@ -254,6 +292,10 @@
   event.preventDefault();
   if(busy||!canEdit())return;
   const draft=draftValues();
+  if(!sharedLayoutAvailable){
+   if(draft.ui_density!==published.ui_density||draft.ui_corners!==published.ui_corners){setStatus('Shared layout settings require the appearance database upgrade. No changes were saved.');return;}
+   delete draft.ui_density;delete draft.ui_corners;
+  }
   if(!draft.app_name||!['solid','gradient'].includes(draft.button_style)){
    setStatus('Enter a name and choose an appearance.');
    return;
@@ -274,7 +316,7 @@
     if(!draft.logo_url)throw Error('The uploaded logo has no public URL.');
    }
    if(revision!==saveRequest||!canEdit()||session.user.id!==actor)return;
-   const {data,error}=await client.from('library_app_settings').update(draft).eq('id',1).select(columns).single();
+   const {data,error}=await client.from('library_app_settings').update(draft).eq('id',1).select(sharedLayoutAvailable?columns:legacyColumns).single();
    if(revision!==saveRequest)return;
    if(error)throw error;
    const matches=data&&Object.entries(draft).every(([key,value])=>
@@ -318,7 +360,8 @@
     queueDraft();
    });
   }
-  for(const id of ['appearanceCorners','appearancePreviewTheme'])$(id).addEventListener('change',renderPreview);
+  $('appearancePreviewTheme').addEventListener('change',renderPreview);
+  for(const id of ['appearanceCorners','appearanceDensity'])$(id)?.addEventListener('change',()=>queueDraft('Layout preview updated. Save shared appearance to publish.'));
   $('brandLogoFile').addEventListener('change',()=>{
    if(previewUrl)URL.revokeObjectURL(previewUrl);
    previewUrl=null;

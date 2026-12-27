@@ -142,3 +142,60 @@ body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
     table-layout: auto !important;
   }
 }
+
+/* Semantic design system: published appearance controls shared component defaults. */
+:root {
+  color-scheme:light;
+  --color-primary:var(--app-brand);
+  --color-secondary:var(--app-brand-secondary);
+  --color-accent:var(--library-brand-ink);
+  --surface-page:var(--theme-surface,Canvas);
+  --surface-card:var(--theme-surface,Canvas);
+  --surface-input:var(--lm65-input,Canvas);
+  --text-primary:var(--theme-ink,CanvasText);
+  --text-muted:var(--theme-muted,GrayText);
+  --border-default:var(--app-brand-border,GrayText);
+  --action-primary:var(--library-action,ButtonFace);
+  --action-primary-text:var(--library-action-text,ButtonText);
+  --focus-ring:var(--app-focus-ring,Highlight);
+  --lm-space-6:32px;
+  --lm-space-7:48px;
+  --lm-space-8:64px;
+  --lm-card-padding:var(--lm-space-4);
+  --lm-panel-gap:var(--lm-space-4);
+  --lm-form-gap:var(--lm-space-3);
+  --lm-section-gap:var(--lm-space-5);
+  --lm-radius-card:16px;
+  --lm-radius-control:10px;
+  --lm-radius-dialog:20px;
+  --lm-font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --lm-font-heading:Manrope,var(--lm-font-body);
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-ui-density="compact"]{--lm-card-padding:var(--lm-space-3);--lm-panel-gap:var(--lm-space-2);--lm-form-gap:var(--lm-space-2);--lm-section-gap:var(--lm-space-4);--lm-layout-gap:var(--lm-space-3)}
+:root[data-ui-density="spacious"]{--lm-card-padding:var(--lm-space-5);--lm-panel-gap:var(--lm-space-5);--lm-form-gap:var(--lm-space-4);--lm-section-gap:var(--lm-space-6);--lm-layout-gap:var(--lm-space-5)}
+:root[data-ui-corners="soft"]{--lm-radius-card:8px;--lm-radius-control:6px;--lm-radius-dialog:12px}
+:root[data-ui-corners="pill"]{--lm-radius-card:24px;--lm-radius-control:999px;--lm-radius-dialog:28px}
+:root[data-ui-density] body{font-family:var(--lm-font-body)}
+:root[data-ui-density] body :is(.overview-intro,.dashboard-section-header,.appearance-studio-head,.guide-panel,.spotlight-intro) :is(h1,h2,h3){font-family:var(--lm-font-heading);line-height:1.25}
+:root[data-ui-density] #mainContent .layout{gap:var(--lm-layout-gap)!important}
+:root[data-ui-density] #libraryArea #dashboard :is(.dashboard-metrics,.dashboard-main-grid,.dashboard-insight-strip){gap:var(--lm-panel-gap)!important}
+:root[data-ui-density] #libraryArea #dashboard .dashboard-metric,
+:root[data-ui-density] #libraryArea #inventory .book-card{padding:var(--lm-card-padding)!important;border-radius:var(--lm-radius-card)!important}
+:root[data-ui-density] #libraryArea :is(.formgrid,.review-assist-controls,.notification-controls,.inventory-toolbar){gap:var(--lm-form-gap)!important}
+:root[data-ui-density] body :is(.guide-panel,.guide-aside-card){padding:var(--lm-card-padding)!important;border-radius:var(--lm-radius-card)!important}
+:root[data-ui-density] body :is(.automation-dialog,.lm-connection-dialog){padding:var(--lm-card-padding);border-radius:var(--lm-radius-dialog)}
+:root[data-ui-corners] body :is(.circulation-submit,.review-smart-primary,.notification-primary,.scan-tool-primary,.guide-primary,.spotlight-primary-cta,#brandSave,.lm-connection-dialog button){border-radius:var(--lm-radius-control)!important}
+:root[data-ui-density] body :is(.dashboard-hero,.hero-library,.review-workspace-hero,.shelf-page-hero,.notification-hero,.circulation-hero,.guide-hero,.spotlight-intro){border-radius:var(--lm-radius-card)!important}
+:root[data-ui-density] body #accountCard .appearance-preview[data-preview-density="compact"]{padding:var(--lm-space-2);gap:var(--lm-space-2)}
+:root[data-ui-density] body #accountCard .appearance-preview[data-preview-density="spacious"]{padding:var(--lm-space-5);gap:var(--lm-space-4)}
+:root[data-ui-density] body #accountCard .appearance-preview .appearance-preview-secondary{background:var(--preview-soft);color:var(--preview-on-soft);border-color:var(--preview-border)}
+:root[data-ui-density] body #accountCard .appearance-preview-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+:root[data-ui-density] body .inventory-inline-input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(max-width:600px){
+ :root[data-ui-density]{--lm-card-padding:var(--lm-space-3);--lm-panel-gap:var(--lm-space-2);--lm-layout-gap:var(--lm-space-2)}
+ :root[data-ui-density="spacious"]{--lm-card-padding:var(--lm-space-4);--lm-panel-gap:var(--lm-space-3)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-ui-density] body #accountCard .appearance-presets .appearance-preset{transition:none;transform:none}
+}

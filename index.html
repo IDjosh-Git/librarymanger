@@ -56,7 +56,7 @@
 
 
 
-<script defer src="assets/library-branding.js?v=rc99"></script>
+<script defer src="assets/library-branding.js?v=rc99-theme2"></script>
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
@@ -64,7 +64,7 @@
 <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=rc65">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
-<style id="automationCentreStyle">.automation-backdrop:not([hidden]){position:fixed;inset:0;background:var(--component-color-013);z-index:9998;display:grid;place-items:center;padding:16px}.automation-dialog{width:min(850px,100%);max-height:92vh;overflow:auto;background:var(--surface,var(--component-color-001));color:var(--text,var(--component-color-014));border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 90px var(--component-color-015)}.automation-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.automation-head h2{margin:5px 0}.automation-head p{margin:0 0 14px}.automation-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.automation-stat{border:1px solid var(--component-color-016);border-radius:14px;padding:15px}.automation-stat strong{font-size:26px;display:block}.automation-stat small{display:block;opacity:.78}.automation-actions{display:flex;flex-wrap:wrap;gap:10px}.automation-disclaimer{font-size:12px;opacity:.75;margin-top:16px}@media(max-width:550px){.automation-head{flex-direction:column}.automation-actions button{width:100%}} .inventory-inline-input{width:100%;min-width:115px;max-width:290px;box-sizing:border-box;border:1px solid transparent;border-radius:6px;padding:7px 8px;background:transparent;color:inherit;font:inherit} .inventory-inline-input:hover,.inventory-inline-input:focus{border-color:#9aaec1;background:var(--surface,#fff);color:#1b2c3a;outline-offset:1px} .inventory-inline-input:disabled{opacity:.65;cursor:not-allowed}
+<style id="automationCentreStyle">.automation-backdrop:not([hidden]){position:fixed;inset:0;background:var(--component-color-013);z-index:9998;display:grid;place-items:center;padding:16px}.automation-dialog{width:min(850px,100%);max-height:92vh;overflow:auto;background:var(--surface,var(--component-color-001));color:var(--text,var(--component-color-014));border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 24px 90px var(--component-color-015)}.automation-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.automation-head h2{margin:5px 0}.automation-head p{margin:0 0 14px}.automation-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.automation-stat{border:1px solid var(--component-color-016);border-radius:14px;padding:15px}.automation-stat strong{font-size:26px;display:block}.automation-stat small{display:block;opacity:.78}.automation-actions{display:flex;flex-wrap:wrap;gap:10px}.automation-disclaimer{font-size:12px;opacity:.75;margin-top:16px}@media(max-width:550px){.automation-head{flex-direction:column}.automation-actions button{width:100%}} .inventory-inline-input{width:100%;min-width:115px;max-width:290px;box-sizing:border-box;border:1px solid transparent;border-radius:6px;padding:7px 8px;background:transparent;color:inherit;font:inherit} .inventory-inline-input:hover,.inventory-inline-input:focus{border-color:var(--border-default,var(--app-brand-border));background:var(--surface-input,Canvas);color:var(--text-primary,CanvasText);outline-offset:1px} .inventory-inline-input:disabled{opacity:.65;cursor:not-allowed}
 </style>
 <style id="reviewSimpleAccessibleStyle">
 #review.review-workspace{--review-focus:var(--component-color-017)}
@@ -279,7 +279,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-appearance-rc85.css?v=rc92">
   <link rel="stylesheet" href="assets/library-mobile-premium.css?v=rc88">
 <link rel="stylesheet" href="assets/account-settings-rc89.css?v=rc92"><link rel="stylesheet" href="assets/library-workflow.css?v=3"><link rel="stylesheet" href="assets/library-inventory-rc86-responsive.css?v=rc86">
-<link rel="stylesheet" href="assets/library-layout-rc90.css?v=rc90">
+<link rel="stylesheet" href="assets/library-layout-rc90.css?v=rc90-theme2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,9 +428,10 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       <label class="appearance-contrast-control" for="brandContrast"><span><strong>Dark-surface text &amp; icons</strong><small>Used for readable labels and icons on dark panels.</small></span><input type="color" id="brandContrast" value="#c7f5ec"></label>
       <label for="brandButtonStyle">Surface style</label>
       <select id="brandButtonStyle"><option value="gradient">Gradient</option><option value="solid">Solid</option></select>
-      <div class="appearance-preview-controls" aria-label="Preview-only settings" role="group">
+      <div class="appearance-preview-controls" aria-label="Shared layout and preview settings" role="group">
         <label>Preview mode<select id="appearancePreviewTheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <label>Preview corners<select id="appearanceCorners"><option value="rounded">Rounded</option><option value="soft">Soft</option><option value="pill">Pill</option></select></label>
+        <label>Shared corner style<select id="appearanceCorners"><option value="rounded">Rounded</option><option value="soft">Soft</option><option value="pill">Pill</option></select></label>
+        <label>Shared interface density<select id="appearanceDensity"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label>
       </div>
       <div class="appearance-preview" id="appearancePreview" data-preview-theme="light">
         <div class="appearance-preview-nav">
@@ -443,7 +444,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       </div>
     </section>
     <div class="brand-actions">
-      <button type="submit" id="brandSave">Save shared branding</button>
+      <button type="submit" id="brandSave">Save shared appearance</button>
       <button type="button" id="brandDiscard" class="light" hidden>Discard changes</button>
       <button type="button" id="brandReset" class="light">Preview defaults</button>
     </div>

@@ -30,7 +30,7 @@ function node(value = '') {
 
 function studio({readOnly=false, storage=new Map()}={}) {
  const ids = Object.fromEntries(('brandStatus brandAppName brandPrimary brandSecondary brandContrast brandButtonStyle brandLogoFile '+
- 'appearancePreview appearanceCorners appearancePreviewTheme appearancePreviewLogo appearancePreviewName appearanceContrast '+
+ 'appearancePreview appearanceCorners appearanceDensity appearancePreviewTheme appearancePreviewLogo appearancePreviewName appearanceContrast '+
  'brandDiscard brandFields brandForm brandRemoveLogo brandReset').split(' ').map(id=>[id,node()]));
  ids.appearanceCorners.value='rounded';
  const documentElement=node();
@@ -86,7 +86,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 
 test('branding controls start after the deferred script and lookup uses a native disclosure',()=>{
  const html=read('index.html');
- assert.match(html,/<script defer src="assets\/library-branding.js\?v=rc99">/);
+ assert.match(html,/<script defer src="assets\/library-branding.js\?v=rc99-theme2">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -106,7 +106,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=rc99')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=rc99-theme2')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -293,4 +293,31 @@ test('logo removal is staged, failed saves retain drafts, and members cannot pub
  assert.equal(ids.brandFields.disabled,true);
  await ids.brandForm.fire('submit');
  assert.equal(server.writes,2);
+});
+
+test('shared density and corner controls are published and applied on workspace and public pages',async()=>{
+ const {ids,documentElement,server,controller,admin,sb}=studio();
+ controller.init(sb,admin,'admin');await tick();
+ ids.appearanceDensity.value='compact';ids.appearanceDensity.fire('change');
+ ids.appearanceCorners.value='soft';ids.appearanceCorners.fire('change');
+ assert.equal(ids.appearancePreview.dataset.previewDensity,'compact');
+ assert.equal(documentElement.dataset.uiDensity,'comfortable');
+ await ids.brandForm.fire('submit');
+ assert.equal(server.settings.ui_density,'compact');assert.equal(server.settings.ui_corners,'soft');
+ assert.equal(documentElement.dataset.uiDensity,'compact');assert.equal(documentElement.dataset.uiCorners,'soft');
+ const publicPage=studio({readOnly:true});publicPage.controller.apply(server.settings);
+ assert.equal(publicPage.documentElement.dataset.uiDensity,'compact');
+ assert.equal(publicPage.documentElement.dataset.uiCorners,'soft');
+});
+test('semantic theme foregrounds meet text contrast across extreme palettes',()=>{
+ const {controller,documentElement}=studio();
+ for(const mode of ['light','dark'])for(const primary of ['#000000','#ffffff','#ffdd00','#6246a5','#144e58']){
+  documentElement.dataset.theme=mode;
+  controller.apply({primary_color:primary,secondary_color:'#ff44aa',contrast_color:'#001100'});
+  const get=k=>documentElement.style.get(k);
+  for(const surface of ['--surface-page','--surface-card','--surface-input']){
+   assert(ratio(get('--text-primary'),get(surface))>=4.5,mode+primary+surface);
+   assert(ratio(get('--text-muted'),get(surface))>=4.5,mode+primary+surface);
+  }
+ }
 });
