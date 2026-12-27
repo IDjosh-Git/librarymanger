@@ -2,6 +2,7 @@
 // Build an optional static distribution without changing source cascade order.
 // All generated CSS lives beside its originals, preserving relative url() resolution.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {optimizeCSS}=require('./optimize-css.cjs');
 const pages=['index.html','reading-guide.html','book-of-the-week.html'];
 const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
 const pathFromUrl=url=>url.split('?')[0].replace(/^\//,'');
@@ -20,11 +21,13 @@ function bundlePage(html,readCss,emit){
  const bundles=[];
  for(const group of runs.reverse()){
   if(group.length<2)continue;
-  const css=group.map(x=>'/* source: '+pathFromUrl(x.url)+' */\n'+x.css).join('\n');
+  const combined=group.map(x=>'/* source: '+pathFromUrl(x.url)+' */\n'+x.css).join('\n');
+  const cleaned=optimizeCSS(combined);
+  const css=cleaned.css;
   const name='assets/lm-bundle-'+hash(css)+'.css';
   emit(name,css);
   html=html.slice(0,group[0].start)+'<link rel="stylesheet" href="/'+name+'">'+html.slice(group.at(-1).end);
-  bundles.push({name,sources:group.map(x=>x.url)});
+  bundles.push({name,sources:group.map(x=>x.url),removedDeclarations:cleaned.removed,removedImportant:cleaned.importantRemoved,sourceBytes:Buffer.byteLength(combined),outputBytes:Buffer.byteLength(css)});
  }
  return {html,bundles};
 }

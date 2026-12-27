@@ -8,16 +8,40 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const settings={app_name:'Validation Library',primary_color:'#6246a5',secondary_color:'#9c79d6',contrast_color:'#ece0ff',button_style:'solid',logo_url:null,ui_density:'compact',ui_corners:'soft'};
 const pick={title:'Validation Book',authors:'Test Author',isbn:'',description:'Synthetic catalogue entry.',why_selected:'Test fixture only.',selection_source:'manual',week_start:'2026-12-21',shelf:'A1'};
 const mockSupabase='('+function(settings,pick){
+ const role=window.__fixtureRole||null;
+ const uid='00000000-0000-0000-0000-000000000001';
+ const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
+ const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
+ const loans=[];window.__fixtureCalls=[];
  function query(table){
   const single=()=>Promise.resolve({data:table==='library_app_settings'?settings:null,error:null});
-  const empty=()=>Promise.resolve({data:[],error:null});
+  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
   return p;
  }
  function client(){
-  return {auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-    from:query,rpc:async name=>({data:name.includes('spotlight')||name==='library_public_featured_book'?[pick]:[],error:null}),
+  return {auth:{getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+    from:query,rpc:async(name,args)=>{
+      window.__fixtureCalls.push({name,args});
+      if(name==='library_resolve_my_role')return {data:role,error:null};
+      if(name==='library_lend_copy_atomic'){
+       const book=books.find(x=>x.record_id===args.p_record_id);
+       if(role!=='user'||!book||book.book_status!=='Available')return {data:null,error:{message:'Unavailable'}};
+       Object.assign(book,{book_status:'Borrowed',borrower_name:args.p_borrower,date_borrowed:args.p_borrowed,due_date:args.p_due});
+       loans.push({id:'fixture-loan',user_id:uid,book_record_id:book.record_id,book_id:book.book_id,book_title:book.title,borrower_name:args.p_borrower,date_borrowed:args.p_borrowed,due_date:args.p_due,status:'Borrowed',created_at:'2026-12-01T00:00:00Z'});
+       return {data:true,error:null};
+      }
+      if(name==='library_return_copy_atomic'){
+       const book=books.find(x=>x.record_id===args.p_record_id),loan=loans.find(x=>x.book_record_id===args.p_record_id&&x.status==='Borrowed');
+       if(role!=='user'||!loan||!book)return {data:null,error:{message:'Unavailable'}};
+       Object.assign(loan,{status:'Returned',return_date:args.p_return_date});
+       Object.assign(book,{book_status:'Available',borrower_name:null,date_borrowed:null,due_date:null,return_date:args.p_return_date});
+       return {data:true,error:null};
+      }
+      if(name==='library_daily_admin_report')return {data:{rows:[],total:0,open:0,completed:0,books:0,page:1,page_size:25},error:null};
+      return {data:name.includes('spotlight')||name==='library_public_featured_book'?[pick]:[],error:null};
+    },
     channel:()=>{const channel={on:()=>channel,subscribe:()=>channel,unsubscribe:()=>Promise.resolve()};return channel;},removeChannel:async()=>{}};
  }
  window.supabase={createClient:client};
@@ -74,7 +98,50 @@ async function run(){
    await offlinePage.locator('#lm-connection-dialog').waitFor({state:'hidden'});
    await context.close();
   }
-  console.log('Browser theme, responsive overflow and connection recovery checks passed.');
+  for(const role of ['admin','user']){
+   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:900}});
+   await context.addInitScript(r=>{window.__fixtureRole=r;localStorage.setItem('library_manager_theme_v2','light')},role);
+   await context.route('**/*',async route=>{
+    const url=route.request().url();
+    if(url.startsWith(origin+'/'))return route.continue();
+    if(url.includes('/@supabase/supabase-js@'))return route.fulfill({contentType:'application/javascript',body:mockSupabase});
+    return route.abort();
+   });
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.goto(origin+'/#'+(role==='admin'?'dashboard':'lend'),{waitUntil:'load'});
+   await page.waitForFunction(r=>document.body.dataset.role===r&&document.querySelector('#libraryArea').hidden===false,role,{timeout:15000});
+   const allowed=role==='admin'?'dashboard':'lend',denied=role==='admin'?'lend':'dashboard';
+   await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
+   assert(await page.locator('[data-tab="'+denied+'"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),role+' inaccessible navigation');
+   if(role==='admin'){
+    await page.locator('[data-tab="inventory"]:visible').first().click();
+    await page.locator('#inventory.active').waitFor({state:'visible'});
+    await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+   }else{
+    await page.locator('#lendBookSelect option[value="fixture-copy"]').waitFor({state:'attached'});
+    await page.locator('#lendBookSelect').selectOption('fixture-copy');
+    await page.locator('#borrowerName').fill('Synthetic borrower');
+    await page.locator('#confirmLend').click();
+    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_lend_copy_atomic'),{},{timeout:10000});
+    await page.locator('#status').filter({hasText:'Loan recorded.'}).waitFor({state:'attached'});
+    await page.locator('[data-tab="return"]:visible').first().click();
+    await page.locator('#return.active').waitFor({state:'visible'});
+    await page.locator('#returnBookSelect').selectOption('fixture-copy');
+    await page.locator('#confirmReturn').click();
+    await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000});
+    await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
+   }
+   for(const width of [390,768,1440]){
+    await page.setViewportSize({width,height:900});
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    assert(overflow<=3,role+' workspace overflows at '+width+': '+overflow);
+   }
+   assert.deepEqual(errors,[],role+' workspace errors');
+   console.log('Authenticated fixture passed:',role);
+   await context.close();
+  }
+  console.log('Browser theme, responsive overflow, role access, circulation and connection recovery checks passed.');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
