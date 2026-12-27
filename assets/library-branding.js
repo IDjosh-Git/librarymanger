@@ -121,8 +121,9 @@
  const surface=dark?blend('#182b3b',a,.08):'#ffffff';
  const page=dark?blend('#101923',a,.07):blend('#f5f7f8',a,.025);
  const input=dark?blend('#182736',b,.07):'#ffffff';
- const text=readableInk(dark?c:'#19242f',[surface,page,input]);
- const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input]);
+ const raised=blend(surface,b,dark?.10:.035);
+ const text=readableInk(dark?c:'#19242f',[surface,page,input,raised]);
+ const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input,raised]);
  const tint=blend(surface,b,dark?.20:.10);
  const soft=blend(surface,a,dark?.24:.08);
  const softStrong=blend(surface,a,dark?.32:.16);
@@ -134,7 +135,7 @@
  const semantic={
  '--app-brand':a,'--app-brand-secondary':b,'--app-brand-hover':hover,
  '--color-primary':a,'--color-secondary':b,'--color-accent':readableAccent,
- '--surface-page':page,'--surface-card':surface,'--surface-input':input,
+ '--surface-page':page,'--surface-card':surface,'--surface-input':input,'--surface-raised':raised,
  '--text-primary':text,'--text-muted':muted,'--border-default':border,
  '--surface-brand-soft':soft,'--text-on-brand-soft':ink(soft),
  '--action-primary':action.background,'--action-primary-text':action.foreground,

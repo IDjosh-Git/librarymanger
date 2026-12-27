@@ -1,0 +1,59 @@
+'use strict';
+// Build an optional static distribution without changing source cascade order.
+// All generated CSS lives beside its originals, preserving relative url() resolution.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const pages=['index.html','reading-guide.html','book-of-the-week.html'];
+const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
+const pathFromUrl=url=>url.split('?')[0].replace(/^\//,'');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16);
+// Exclude files with ordering-sensitive directives rather than rewriting them.
+function eligible(css){return !/@(?:import|charset|namespace)\b/i.test(css);}
+function bundlePage(html,readCss,emit){
+ const matches=[...html.matchAll(linkPattern)];let runs=[],run=[];
+ for(const match of matches){
+  const css=readCss(pathFromUrl(match[1]));
+  if(run.length&&!/^\s*$/.test(html.slice(run.at(-1).end,match.index))){runs.push(run);run=[];}
+  if(!eligible(css)){if(run.length)runs.push(run);run=[];continue;}
+  run.push({start:match.index,end:match.index+match[0].length,url:match[1],css});
+ }
+ if(run.length)runs.push(run);
+ const bundles=[];
+ for(const group of runs.reverse()){
+  if(group.length<2)continue;
+  const css=group.map(x=>'/* source: '+pathFromUrl(x.url)+' */\n'+x.css).join('\n');
+  const name='assets/lm-bundle-'+hash(css)+'.css';
+  emit(name,css);
+  html=html.slice(0,group[0].start)+'<link rel="stylesheet" href="/'+name+'">'+html.slice(group.at(-1).end);
+  bundles.push({name,sources:group.map(x=>x.url)});
+ }
+ return {html,bundles};
+}
+function build(root,output){
+ const rootPath=path.resolve(root),out=path.resolve(output);
+ if(out!==path.join(rootPath,'dist'))throw Error('Output must be the project dist directory.');
+ fs.rmSync(out,{recursive:true,force:true});
+ fs.mkdirSync(out,{recursive:true});
+ fs.cpSync(path.join(root,'assets'),path.join(out,'assets'),{recursive:true});
+ for(const file of ['manifest.webmanifest'])fs.copyFileSync(path.join(root,file),path.join(out,file));
+ const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
+ for(const page of pages){
+  const html=fs.readFileSync(path.join(root,page),'utf8');
+  const result=bundlePage(html,p=>fs.readFileSync(path.join(root,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
+  for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
+  for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
+  fs.writeFileSync(path.join(out,page),result.html);
+  report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles});
+ }
+ let sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const match=sw.match(/const LOCAL=\[([\s\S]*?)\];/);
+ if(!match)throw Error('Service worker asset list not found.');
+ const existing=[...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+ const cached=[...new Set([...existing.filter(x=>!originals.has(x)||retained.has(x)),...retained,...bundleNames])];
+ sw=sw.replace(match[0],'const LOCAL='+JSON.stringify(cached)+';');
+ const cacheSuffix=hash([...bundleNames].sort().join('|'));
+ sw=sw.replace(/(lm-app-shell-[a-zA-Z0-9-]+)/g,'$1-build-'+cacheSuffix);
+ fs.writeFileSync(path.join(out,'sw.js'),sw);
+ return report;
+}
+if(require.main===module){const root=path.resolve(__dirname,'..');console.log(JSON.stringify(build(root,path.join(root,'dist')),null,2));}
+module.exports={bundlePage,eligible,build};

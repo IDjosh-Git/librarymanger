@@ -151,6 +151,7 @@ body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
   --color-accent:var(--library-brand-ink);
   --surface-page:var(--theme-surface,Canvas);
   --surface-card:var(--theme-surface,Canvas);
+  --surface-raised:var(--theme-surface-soft,Canvas);
   --surface-input:var(--lm65-input,Canvas);
   --text-primary:var(--theme-ink,CanvasText);
   --text-muted:var(--theme-muted,GrayText);

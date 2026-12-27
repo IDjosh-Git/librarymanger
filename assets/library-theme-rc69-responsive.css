@@ -19,7 +19,7 @@ img,video{height:auto}
 .book-guide-root .book-guide-workspace,.book-guide-root .book-guide-chat-main{min-width:0!important}
 .book-guide-root .book-guide-chat-main .book-guide-compose{max-width:calc(100% - 16px)!important}
 .book-guide-root .book-guide-messages{overflow-wrap:anywhere}
-:where(button,a,input,textarea,select):focus-visible{outline:3px solid #49A6A3;outline-offset:2px}
+:where(button,a,input,textarea,select):focus-visible{outline:3px solid var(--focus-ring,#49A6A3);outline-offset:2px}
 @media(max-width:1023px){
  :where(.dashboard-hero,.hero-library,.circulation-hero,.shelf-page-hero,.review-workspace-hero,.scanned-hero){gap:clamp(12px,2vw,24px)}
  :where(.dashboard-hero-art,.hero-visual,.section-hero-art){max-width:42%}

@@ -1,14 +1,14 @@
 /* RC72: explicit matched foreground/surface palettes for Floating AI. */
 .book-guide-root {
- --ai-fg:#16343A;--ai-muted:#46636A;--ai-bg:#FFFFFF;--ai-surface:#F0F8F7;
- --ai-border:#B3CFCD;--ai-control:#FFFFFF;--ai-accent:#144E58;
+ --ai-fg:var(--text-primary,#16343A);--ai-muted:var(--text-muted,#46636A);--ai-bg:var(--surface-card,#FFFFFF);--ai-surface:var(--surface-raised,#F0F8F7);
+ --ai-border:var(--border-default,#B3CFCD);--ai-control:var(--surface-input,#FFFFFF);--ai-accent:var(--focus-ring,#144E58);
  --guide-ink:var(--ai-fg);--guide-muted:var(--ai-muted);--guide-paper:var(--ai-bg);
  --guide-soft:var(--ai-surface);--guide-border:var(--ai-border);
  color:var(--ai-fg)!important;
 }
 :root[data-theme="dark"] .book-guide-root {
- --ai-fg:#F0FBFA;--ai-muted:#C5DAD8;--ai-bg:#152D33;--ai-surface:#1D3C43;
- --ai-border:#62888A;--ai-control:#244851;--ai-accent:#A9E7E2;
+ --ai-fg:var(--text-primary,#F0FBFA);--ai-muted:var(--text-muted,#C5DAD8);--ai-bg:var(--surface-card,#152D33);--ai-surface:var(--surface-raised,#1D3C43);
+ --ai-border:var(--border-default,#62888A);--ai-control:var(--surface-input,#244851);--ai-accent:var(--focus-ring,#A9E7E2);
  --guide-ink:var(--ai-fg);--guide-muted:var(--ai-muted);--guide-paper:var(--ai-bg);
  --guide-soft:var(--ai-surface);--guide-border:var(--ai-border);
  color:var(--ai-fg)!important;
@@ -58,9 +58,9 @@
  background:var(--ai-bg)!important;color:var(--ai-fg)!important;
 }
 .book-guide-root .book-guide-message.user .book-guide-message-body {
- background:#144E58!important;color:#FFFFFF!important;border-color:#144E58!important;
+ background:var(--action-primary,#144E58)!important;color:var(--action-primary-text,#FFFFFF)!important;border-color:var(--border-default,#144E58)!important;
 }
-.book-guide-root .book-guide-message.user .book-guide-message-body :is(p,span,strong,em,li,a,code){color:#FFFFFF!important}
+.book-guide-root .book-guide-message.user .book-guide-message-body :is(p,span,strong,em,li,a,code){color:var(--action-primary-text,#FFFFFF)!important}
 .book-guide-root .book-guide-message.assistant .book-guide-message-body :is(p,span,strong,em,li,code){color:var(--ai-fg)!important}
 .book-guide-root .book-guide-message.assistant .book-guide-message-avatar,
 .book-guide-root .book-guide-welcome-symbol {
@@ -82,12 +82,12 @@
 .book-guide-root :is(input,textarea)::placeholder {color:var(--ai-muted)!important;opacity:1}
 /* Deliberately isolate white-on-teal controls from inherited dark palettes. */
 .book-guide-root .book-guide-head,
-.book-guide-root .book-guide-fab {background:linear-gradient(125deg,#144E58,#1D727A)!important;color:#FFFFFF!important}
+.book-guide-root .book-guide-fab {background:var(--action-primary,linear-gradient(125deg,#144E58,#1D727A))!important;color:var(--action-primary-text,#FFFFFF)!important}
 .book-guide-root .book-guide-head :is(h2,p,button,span,.book-guide-icon),
 .book-guide-root .book-guide-fab :is(span,svg),
-.book-guide-root .book-guide-head svg {color:#FFFFFF!important;stroke:currentColor!important}
-.book-guide-root .book-guide-compose button[type="submit"] {background:#1D727A!important;color:#FFFFFF!important}
-.book-guide-root .book-guide-compose button[type="submit"] svg {stroke:#FFFFFF!important}
+.book-guide-root .book-guide-head svg {color:var(--action-primary-text,#FFFFFF)!important;stroke:currentColor!important}
+.book-guide-root .book-guide-compose button[type="submit"] {background:var(--action-primary,#1D727A)!important;color:var(--action-primary-text,#FFFFFF)!important}
+.book-guide-root .book-guide-compose button[type="submit"] svg {stroke:currentColor!important;color:var(--action-primary-text,#FFFFFF)!important}
 /* SVGs inherit button foreground: avoid black strokes on dark surfaces. */
 .book-guide-root .book-guide-sidebar svg,
 .book-guide-root .book-guide-welcome svg,
@@ -96,4 +96,4 @@
 .book-guide-root :is(button,summary,input,textarea,select,a):focus-visible {outline:3px solid var(--ai-accent)!important;outline-offset:2px!important}
 .book-guide-root .book-guide-head button:focus-visible,
 .book-guide-root .book-guide-fab:focus-visible,
-.book-guide-root .book-guide-compose button[type="submit"]:focus-visible {outline-color:#D9F4F0!important}
+.book-guide-root .book-guide-compose button[type="submit"]:focus-visible {outline-color:var(--action-primary-text,#D9F4F0)!important}

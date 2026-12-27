@@ -15,8 +15,8 @@
 .book-guide-root .book-guide-settings > summary .book-guide-options-glyph{
  display:grid!important;place-items:center!important;flex:0 0 42px!important;
  width:42px!important;height:42px!important;border-radius:13px!important;
- background:#E1F1EE!important;color:#144E58!important;
- border:1px solid #C3DFDC!important;
+ background:var(--app-brand-soft,#E1F1EE)!important;color:var(--app-on-soft,#144E58)!important;
+ border:1px solid var(--border-default,#C3DFDC)!important;
 }
 .book-guide-root .book-guide-settings > summary .book-guide-options-glyph svg{
  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
@@ -43,8 +43,8 @@
 }
 .book-guide-root .book-guide-settings[open] > summary svg.book-guide-options-chevron{transform:rotate(180deg)!important}
 .book-guide-root .book-guide-settings[open] > summary{
- border-color:#64A5A4!important;border-radius:16px 16px 12px 12px!important;
- box-shadow:0 0 0 2px rgba(29,114,122,.12),0 8px 24px rgba(12,52,58,.09)!important;
+ border-color:var(--border-default,#64A5A4)!important;border-radius:16px 16px 12px 12px!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--color-secondary,#1D727A) 12%,transparent),0 8px 24px rgba(12,52,58,.09)!important;
 }
 .book-guide-root .book-guide-settings > .book-guide-settings-body{
  display:grid!important;gap:12px!important;
@@ -75,13 +75,13 @@
  font-size:11px!important;line-height:1.35!important;color:var(--ai-muted)!important;
 }
 .book-guide-root .book-guide-sidebar .book-guide-settings :is(summary,input,select):focus-visible{
- outline:3px solid #1D727A!important;outline-offset:2px!important;
+ outline:3px solid var(--focus-ring,#1D727A)!important;outline-offset:2px!important;
 }
 :root[data-theme="dark"] .book-guide-root .book-guide-settings > summary .book-guide-options-glyph{
- background:#254B51!important;color:#B6F0E9!important;border-color:#416C70!important;
+ background:var(--app-brand-soft,#254B51)!important;color:var(--app-on-soft,#B6F0E9)!important;border-color:var(--border-default,#416C70)!important;
 }
 :root[data-theme="dark"] .book-guide-root .book-guide-settings[open] > summary{
- border-color:#86C6C2!important;box-shadow:0 0 0 2px rgba(134,198,194,.17)!important;
+ border-color:var(--border-default,#86C6C2)!important;box-shadow:0 0 0 2px var(--app-brand-soft-strong,rgba(134,198,194,.17))!important;
 }
 :root[data-theme="dark"] .book-guide-root .book-guide-settings > summary{box-shadow:0 6px 20px rgba(0,0,0,.16)!important}
 @media(prefers-reduced-motion:reduce){.book-guide-root .book-guide-settings > summary svg.book-guide-options-chevron{transition:none!important}}
