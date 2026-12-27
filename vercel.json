@@ -98,5 +98,12 @@
       "source": "/api/operations-health",
       "destination": "/api/catalog-router?route=health"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "library-manager-v7-validation": false
+    }
+  },
+  "buildCommand": "npm run build:css",
+  "outputDirectory": "dist"
 }

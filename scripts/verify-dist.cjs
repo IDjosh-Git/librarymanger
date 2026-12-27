@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist');
+for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
+ const source=fs.readFileSync(path.join(root,page),'utf8'),built=fs.readFileSync(path.join(dist,page),'utf8');
+ const css=s=>(s.match(/<link rel="stylesheet" href="\/?assets\/[^"]+\.css/g)||[]).length;
+ assert(css(built)<css(source),page+' stylesheet requests');
+ assert.deepEqual(built.match(/<style\b[^>]*>/g),source.match(/<style\b[^>]*>/g),page+' inline style order');
+ assert.deepEqual(built.match(/<script\b[^>]*>/g),source.match(/<script\b[^>]*>/g),page+' script order');
+ for(const m of built.matchAll(/(?:src|href)="(\/?assets\/[^"?#]+)(?:[?#][^"]*)?"/g)){
+  if(/[{}$]/.test(m[1]))continue;
+  assert(fs.existsSync(path.join(dist,m[1].replace(/^\//,''))),page+' missing '+m[1]);
+ }
+ console.log(page+': '+css(source)+' -> '+css(built)+' local CSS requests');
+}
+const sw=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
+const local=JSON.parse(sw.match(/const LOCAL=(\[[\s\S]*?\]);/)[1]);
+for(const file of local)assert(fs.existsSync(path.join(dist,file.split('?')[0].replace(/^\//,''))),file+' missing in generated cache');
+assert.match(sw,/lm-app-shell-[^']+-build-[a-f0-9]{16}/);
+assert(fs.existsSync(path.join(dist,'manifest.webmanifest')));
+console.log('Static output, source order and cache assets verified.');

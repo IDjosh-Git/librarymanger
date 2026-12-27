@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "build:css": "node scripts/build-static.cjs"
+    "build:css": "node scripts/build-static.cjs",
+    "test:release": "npm test && npm run build:css && node scripts/verify-dist.cjs"
   }
 }
