@@ -24,3 +24,12 @@ test('migration preserves RLS and serializes operations against the same copy',(
  assert.match(sql,/revoke execute[\s\S]*from public,anon/);
  assert.doesNotMatch(sql,/security definer/i);
 });
+
+test('admins and members can access circulation, while other roles cannot',()=>{
+ const html=read('index.html'),sql=read('supabase/migrations/20261227031500_atomic_circulation.sql');
+ assert.match(html,/const ADMIN_PAGES=new Set\(\[[^\]]*"lend","return"\]\)/);
+ assert.match(html,/function isCirculationUser\(\)\{return memberRole==='user'\|\|memberRole==='admin'\}/);
+ assert.equal((sql.match(/r\.role in \('user','admin'\)/g)||[]).length,2);
+ assert.match(html,/\$\("confirmLend"\)\.addEventListener\("click",confirmLend\)/);
+ assert.match(html,/\$\("confirmReturn"\)\.addEventListener\("click",confirmReturn\)/);
+});

@@ -27,14 +27,14 @@ const mockSupabase='('+function(settings,pick){
       if(name==='library_resolve_my_role')return {data:role,error:null};
       if(name==='library_lend_copy_atomic'){
        const book=books.find(x=>x.record_id===args.p_record_id);
-       if(role!=='user'||!book||book.book_status!=='Available')return {data:null,error:{message:'Unavailable'}};
+       if(!['admin','user'].includes(role)||!book||book.book_status!=='Available')return {data:null,error:{message:'Unavailable'}};
        Object.assign(book,{book_status:'Borrowed',borrower_name:args.p_borrower,date_borrowed:args.p_borrowed,due_date:args.p_due});
        loans.push({id:'fixture-loan',user_id:uid,book_record_id:book.record_id,book_id:book.book_id,book_title:book.title,borrower_name:args.p_borrower,date_borrowed:args.p_borrowed,due_date:args.p_due,status:'Borrowed',created_at:'2026-12-01T00:00:00Z'});
        return {data:true,error:null};
       }
       if(name==='library_return_copy_atomic'){
        const book=books.find(x=>x.record_id===args.p_record_id),loan=loans.find(x=>x.book_record_id===args.p_record_id&&x.status==='Borrowed');
-       if(role!=='user'||!loan||!book)return {data:null,error:{message:'Unavailable'}};
+       if(!['admin','user'].includes(role)||!loan||!book)return {data:null,error:{message:'Unavailable'}};
        Object.assign(loan,{status:'Returned',return_date:args.p_return_date});
        Object.assign(book,{book_status:'Available',borrower_name:null,date_borrowed:null,due_date:null,return_date:args.p_return_date});
        return {data:true,error:null};
@@ -111,14 +111,18 @@ async function run(){
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(origin+'/#'+(role==='admin'?'dashboard':'lend'),{waitUntil:'load'});
    await page.waitForFunction(r=>document.body.dataset.role===r&&document.querySelector('#libraryArea').hidden===false,role,{timeout:15000});
-   const allowed=role==='admin'?'dashboard':'lend',denied=role==='admin'?'lend':'dashboard';
+   const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
-   assert(await page.locator('[data-tab="'+denied+'"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),role+' inaccessible navigation');
+   if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
+   for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    if(role==='admin'){
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
-   }else{
+    await page.locator('[data-tab="lend"]:visible').first().click();
+    await page.locator('#lend.active').waitFor({state:'visible'});
+   }
+   {
     await page.locator('#lendBookSelect option[value="fixture-copy"]').waitFor({state:'attached'});
     await page.locator('#lendBookSelect').selectOption('fixture-copy');
     await page.locator('#borrowerName').fill('Synthetic borrower');

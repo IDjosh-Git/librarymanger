@@ -11,8 +11,8 @@ declare
  v_actor uuid:=auth.uid();
  v_book public.library_books%rowtype;
 begin
- if v_actor is null or not exists(select 1 from public.library_member_roles r where r.user_id=v_actor and r.role='user') then
-  raise exception 'Library member access required' using errcode='42501';
+ if v_actor is null or not exists(select 1 from public.library_member_roles r where r.user_id=v_actor and r.role in ('user','admin')) then
+  raise exception 'Verified library account required' using errcode='42501';
  end if;
  if p_record_id is null or nullif(btrim(p_borrower),'') is null or p_borrowed is null or p_due is null
     or p_due<p_borrowed or p_borrowed>(now() at time zone 'Africa/Lagos')::date then
@@ -40,8 +40,8 @@ declare
  v_book public.library_books%rowtype;
  v_loan public.library_loans%rowtype;
 begin
- if v_actor is null or not exists(select 1 from public.library_member_roles r where r.user_id=v_actor and r.role='user') then
-  raise exception 'Library member access required' using errcode='42501';
+ if v_actor is null or not exists(select 1 from public.library_member_roles r where r.user_id=v_actor and r.role in ('user','admin')) then
+  raise exception 'Verified library account required' using errcode='42501';
  end if;
  if p_record_id is null or p_return_date is null or p_return_date>(now() at time zone 'Africa/Lagos')::date then
   raise exception 'Invalid return date' using errcode='22023';

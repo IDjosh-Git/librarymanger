@@ -377,7 +377,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <p class="workspace-nav-label">YOUR LIBRARY VISITS</p>
     <button class="tab" type="button" data-tab="dailyLog" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Check in / out</span><span class="nav-new-pill">NEW</span></button>
   </div>
-  <div class="workspace-nav-section nav-user-only">
+  <div class="workspace-nav-section">
     <p class="workspace-nav-label">CIRCULATION</p>
     <button class="tab" type="button" data-tab="lend" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><span>Lend a book</span></button>
     <button class="tab" type="button" data-tab="return" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down-left"></use></svg><span>Return a book</span></button>
@@ -932,7 +932,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button type="button" data-mobile-tab="adminDirectory"><svg class="app-icon"><use href="assets/icons.svg#user"></use></svg>Administrators</button>
     <button type="button" data-mobile-tab="contactSettings"><svg class="app-icon"><use href="assets/icons.svg#user"></use></svg>Contact &amp; social</button>
   </div>
-  <div class="mobile-sheet-links nav-user-only" aria-label="Circulation destinations">
+  <div class="mobile-sheet-links" aria-label="Circulation destinations">
     <button type="button" data-mobile-tab="dailyLog"><svg class="app-icon"><use href="assets/icons.svg#history"></use></svg>My daily visit log</button>
     <button type="button" data-mobile-tab="lend"><svg class="app-icon"><use href="assets/icons.svg#arrow-up-right"></use></svg>Lend a book</button>
     <button type="button" data-mobile-tab="return"><svg class="app-icon"><use href="assets/icons.svg#arrow-down-left"></use></svg>Return a book</button>
@@ -967,17 +967,17 @@ function isISBN(v){return isbnIds.valid(v)}
 function validIsbnCore(x){return isbnIds.checksum(x)}
 function validIsbn(v){return isbnIds.valid(v)}
 function suggestIsbnCorrection(v){const x=normalizeIsbn(v);if(validIsbnCore(x))return"";if(/^97[89]\d{10}$/.test(x)){let sum=0;for(let i=0;i<12;i++)sum+=Number(x[i])*(i%2?3:1);const candidate=x.slice(0,12)+String((10-sum%10)%10);return validIsbnCore(candidate)?candidate:""}if(/^\d{9}[\dX]$/.test(x)){let sum=0;for(let i=0;i<9;i++)sum+=(10-i)*Number(x[i]);const check=(11-sum%11)%11,candidate=x.slice(0,9)+(check===10?"X":String(check));return validIsbnCore(candidate)?candidate:""}return""}function sameIsbn(a,b){return isbnIds.same(a,b)}
-const ADMIN_PAGES=new Set(["dashboard","inventory","shelfScan","review","featuredAdmin","scanned","notifications","history","contactSettings","adminDirectory","attendance","accountSettings"]);
+const ADMIN_PAGES=new Set(["dashboard","inventory","shelfScan","review","featuredAdmin","scanned","notifications","history","contactSettings","adminDirectory","attendance","accountSettings","lend","return"]);
 const USER_PAGES=new Set(["lend","return","dailyLog"]);
 function canAccess(page,role=memberRole){return role==='admin'?ADMIN_PAGES.has(page):role==='user'?USER_PAGES.has(page):false}
 function isAdmin(){return memberRole==='admin'}
-function isCirculationUser(){return memberRole==='user'}
+function isCirculationUser(){return memberRole==='user'||memberRole==='admin'}
 function roleLanding(){const wanted=decodeURIComponent(location.hash.slice(1));return canAccess(wanted)?wanted:(isAdmin()?'dashboard':'dailyLog')}
 function authUI(){const signedIn=!!session?.user,ready=signedIn&&(memberRole==='admin'||memberRole==='user');window.LibraryBookGuide?.setSession(ready?session:null);document.body.dataset.account=signedIn?'in':'out';document.body.dataset.role=memberRole||'pending';$('authBadge').textContent=ready?(isAdmin()?'Administrator':'Library Member'):signedIn?'Checking access':'Own account required';$('authBadge').className=ready?'badge ok':'badge';$('loggedOut').hidden=signedIn;$('loggedIn').hidden=!ready;$('libraryArea').hidden=!ready;$('notificationBell').hidden=!ready||!isAdmin();$('who').textContent=ready?session.user.email||'Signed in':'';$('memberRolePill').textContent=isAdmin()?'ADMIN WORKSPACE':'LIBRARY MEMBER';$('roleGate').hidden=!signedIn||ready;$('adminInvitePanel').hidden=!ready||!isAdmin();const adminSettingsVisible=ready&&isAdmin();$('accountCard').querySelector('.account-tools').hidden=!adminSettingsVisible;$('accountCard').querySelector('.lookupbox').hidden=!adminSettingsVisible;$('memberAccountFooter').hidden=!ready||isAdmin();$('mobileAccountJump').hidden=!adminSettingsVisible;$('mobileMemberSignOut').hidden=!ready||isAdmin();if(!adminSettingsVisible)$('accountCard').querySelector('.account-tools').open=false;$('roleGateText').textContent=signedIn&&!ready?'Checking account permissions…':'';
  window.LibraryDailyVisits?.setContext(ready?session:null,ready?memberRole:null);window.LibraryBranding?.setContext(ready?session:null,ready?memberRole:null);
  document.querySelectorAll('[data-tab],[data-gotab],[data-mobile-tab]').forEach(b=>{b.hidden=!canAccess(b.dataset.tab||b.dataset.gotab||b.dataset.mobileTab)});
  $('navImportShelf').hidden=!isAdmin();
- document.querySelectorAll('[data-dashboard-action="lend"],[data-dashboard-action="return"],[data-history-return],[data-lend-book],[data-return-book]').forEach(b=>{b.hidden=isAdmin()});
+ document.querySelectorAll('[data-dashboard-action="lend"],[data-dashboard-action="return"],[data-history-return],[data-lend-book],[data-return-book]').forEach(b=>{b.hidden=!ready||!isCirculationUser()});
  if(ready&&document.querySelector('.panel.active')&&!canAccess(document.querySelector('.panel.active').id))tab(roleLanding());
 }
 async function lookupVerifiedMemberRole(uid){
@@ -2304,7 +2304,7 @@ function renderBookPicker(mode){
  select.disabled=!eligible.length;
  count.textContent=eligible.length?`${eligible.length} borrowed ${eligible.length===1?'copy':'copies'} · ${matches.length} match${matches.length===1?'':'es'}. Search by Book ID or borrower to identify an exact copy.`:'No borrowed books right now. Lend a book first.';
 }
-function setSelectedBook(mode,b){if(!isCirculationUser())return msg("Lending and returns are user-only.","warn");
+function setSelectedBook(mode,b){if(!isCirculationUser())return msg("Sign in with a verified library account to lend or return books.","warn");
  if(!session?.user)return msg("Sign in first.","warn");
  if(!b)return msg("That book is no longer in the shared inventory. Reload and try again.","warn");
  if(!bookIsEligible(b,mode))return msg(mode==="lend"?"This copy is already on loan. Choose an available copy.":"This copy is not currently on loan. Choose a borrowed copy.","warn");
@@ -2340,7 +2340,7 @@ function findBookByCode(code,mode="any"){
 }
 function selectLend(code){const b=findBookByCode(code,"lend");if(b)setSelectedBook("lend",b)}
 async function confirmLend(){
- if(!isCirculationUser())return msg("Lending is available only to Library Members.","err");
+ if(!isCirculationUser())return msg("Lending requires a verified library account.","err");
  const btn=$("confirmLend");if(btn.disabled)return;
  if(!session?.user)return msg("Sign in first.","warn");
  if(!selectedLend)return msg("Choose an available book from the searchable list first.","warn");
@@ -2360,7 +2360,7 @@ async function confirmLend(){
 }
 function selectReturn(code){const b=findBookByCode(code,"return");if(b)setSelectedBook("return",b)}
 async function confirmReturn(){
- if(!isCirculationUser())return msg("Returns are available only to Library Members.","err");
+ if(!isCirculationUser())return msg("Returns require a verified library account.","err");
  const btn=$("confirmReturn");if(btn.disabled)return;
  if(!session?.user)return msg("Sign in first.","warn");
  if(!selectedReturn)return msg("Choose a borrowed book from the searchable list first.","warn");

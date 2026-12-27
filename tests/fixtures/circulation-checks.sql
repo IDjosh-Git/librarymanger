@@ -19,7 +19,13 @@ do $$begin
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
 do $$begin
- begin perform public.library_lend_copy_atomic('fixture-2','Admin attempt',current_date,current_date+14);raise exception 'Unauthorized admin accepted';exception when insufficient_privilege then null;end;
+ if not public.library_lend_copy_atomic('fixture-2','Admin borrower',current_date,current_date+14) then raise exception 'Admin lending failed';end if;
+ if not public.library_return_copy_atomic('fixture-2',current_date) then raise exception 'Admin return failed';end if;
+end$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000099',false);
+do $begin
+ begin perform public.library_lend_copy_atomic('fixture-2','Unverified attempt',current_date,current_date+14);raise exception 'Unverified account accepted';exception when insufficient_privilege then null;end;
+ begin perform public.library_return_copy_atomic('fixture-2',current_date);raise exception 'Unverified return accepted';exception when insufficient_privilege then null;end;
 end$$;
 reset role;
 select 'Appearance constraints, authorized circulation, duplicate prevention, role checks and rollback passed' as result;
