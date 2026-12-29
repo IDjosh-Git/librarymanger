@@ -151,8 +151,13 @@ async function run(){
    }
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   await quotaPage.locator('#bookGuideFab').waitFor({state:'attached'});
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
+   await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
+   assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    await quotaPage.locator('#showSignUp').click();
    assert(await quotaPage.locator('#signupFields').isVisible());
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at registration');
    await quotaPage.locator('[data-select-role="admin"]').click();
    assert(await quotaPage.locator('#signupAdminInvite').isVisible());
    await quotaPage.locator('[data-select-role="user"]').click();
@@ -163,6 +168,7 @@ async function run(){
    await quotaPage.locator('#confirmPassword').fill('synthetic-password');
    await quotaPage.locator('#authSubmit').click();
    await quotaPage.locator('#accessVerification').waitFor({state:'visible'});
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden during verification');
    assert.equal(await quotaPage.locator('#accessVerificationEmail').textContent(),'fixture@example.invalid');
    assert(!await quotaPage.locator('#libraryArea').isVisible());
    await quotaPage.locator('#resendConfirmation').click();
@@ -172,6 +178,7 @@ async function run(){
    await quotaPage.locator('#forgotPassword').click();
    assert.equal(await quotaPage.locator('#authSubmit').textContent(),'Send reset link');
    assert(!await quotaPage.locator('#password').isVisible());
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden during password recovery');
    await auditPage(quotaPage,'password recovery '+mode);
    await quotaPage.locator('#authSubmit').click();
    await quotaPage.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='recovery'));
@@ -181,6 +188,8 @@ async function run(){
    await quotaPage.locator('#authSubmit').click();
    await quotaPage.waitForFunction(()=>document.querySelector('#status').textContent.includes('hosting bandwidth allowance'));
    assert(!await quotaPage.locator('#libraryArea').isVisible(),'quota failure must not unlock workspace');
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI remains hidden after failed authentication');
+   console.log('AUTH AI VISIBILITY',mode,'sign-in, registration, verification, recovery and failed sign-in passed');
    assert(!await quotaPage.locator('#authSubmit').isDisabled(),'sign-in must allow a later retry');
    await quotaPage.close();
    console.log('Quota restriction message and fail-closed authentication passed',mode);
@@ -212,6 +221,7 @@ async function run(){
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
    const fab=page.locator('#bookGuideFab');await fab.waitFor({state:'visible'});
+   assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
    const launcher=await fab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,inner:getComputedStyle(el.querySelector('.book-guide-fab-symbol')).borderTopWidth}));
    assert.equal(launcher.border,'0px');assert.equal(launcher.inner,'0px');
    await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
