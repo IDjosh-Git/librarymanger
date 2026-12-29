@@ -3,21 +3,21 @@
 :root[data-theme="dark"]{color-scheme:dark}
 body{background:var(--surface-page)!important;color:var(--text-primary)!important}
 :root :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-#accountCard .appearance-theme-help{font-size:.84rem;color:var(--text-muted);line-height:1.5;margin:0}
-#accountCard .appearance-theme-swatches{display:grid;grid-template-columns:2fr 2fr 1fr;height:38px;border:1px solid var(--border-strong);border-radius:var(--lm-radius-control,10px);overflow:hidden}
+:is(#accountCard,#accountSettings) .appearance-theme-help{font-size:.84rem;color:var(--text-muted);line-height:1.5;margin:0}
+:is(#accountCard,#accountSettings) .appearance-theme-swatches{display:grid;grid-template-columns:2fr 2fr 1fr;height:38px;border:1px solid var(--border-strong);border-radius:var(--lm-radius-control,10px);overflow:hidden}
 .appearance-theme-swatches span:nth-child(1){background:var(--swatch-primary,var(--library-primary))}
 .appearance-theme-swatches span:nth-child(2){background:var(--swatch-secondary,var(--library-secondary))}
 .appearance-theme-swatches span:nth-child(3){background:var(--swatch-contrast,var(--text-primary))}
 #appearanceCustomColors[hidden]{display:none!important}
 #appearanceCustomColors:not([hidden]){display:grid;gap:var(--lm-space-3,12px)}
-#accountCard #appearanceTheme{background:var(--surface-input);color:var(--text-primary);border-color:var(--border-strong);min-height:44px}
-#accountCard #appearancePreview{background:var(--surface-page)!important;color:var(--text-primary)!important;border-color:var(--border-default)!important}
-#accountCard #appearancePreview .appearance-preview-nav{background:var(--surface-card)!important;color:var(--text-primary)!important}
-#accountCard #appearancePreview .appearance-preview-dark{background:var(--surface-dark-sample)!important;color:var(--text-dark-sample)!important}
-#accountCard #appearancePreview .appearance-preview-dark small{color:var(--text-muted-on-dark)!important;opacity:1}
-#accountCard #appearancePreview .appearance-preview-nav strong{color:var(--text-primary)!important}
-#accountCard #appearancePreview .appearance-preview-secondary{background:var(--preview-soft)!important;color:var(--preview-on-soft)!important;border-color:var(--preview-border)!important}
-#accountCard #appearancePreview .appearance-contrast{color:var(--text-primary)!important}
+:is(#accountCard,#accountSettings) #appearanceTheme{background:var(--surface-input);color:var(--text-primary);border-color:var(--border-strong);min-height:44px}
+:is(#accountCard,#accountSettings) #appearancePreview{background:var(--surface-page)!important;color:var(--text-primary)!important;border-color:var(--border-default)!important}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-preview-nav{background:var(--surface-card)!important;color:var(--text-primary)!important}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-preview-dark{background:var(--surface-dark-sample)!important;color:var(--text-dark-sample)!important}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-preview-dark small{color:var(--text-muted-on-dark)!important;opacity:1}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-preview-nav strong{color:var(--text-primary)!important}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-preview-secondary{background:var(--preview-soft)!important;color:var(--preview-on-soft)!important;border-color:var(--preview-border)!important}
+:is(#accountCard,#accountSettings) #appearancePreview .appearance-contrast{color:var(--text-primary)!important}
 #libraryArea #review .review-workspace-hero{display:block!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;padding:var(--lm-card-padding,20px)!important;box-shadow:none!important}
 :root[data-theme] #libraryArea #review .review-workspace-hero :is(h2,p,.eyebrow){color:var(--text-primary)!important}
 #libraryArea #review .review-workspace-hero h2{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.035em;margin-block:5px}
@@ -94,3 +94,14 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
 :root[data-theme] #libraryArea #review .review-delete-image{background:var(--state-error-bg)!important;color:var(--state-error-ink)!important;border-color:var(--state-error-border)!important}
 :root[data-theme] #libraryArea #review .review-delete-image :is(span,svg){color:inherit!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* The account-settings controller moves the same Appearance form into its own page. */
+:root[data-theme] body #accountCard.auth .workspace-nav .workspace-nav-header > strong{color:var(--text-primary)!important;opacity:1}
+#accountSettings .appearance-studio{display:grid;gap:var(--lm-space-3,12px);min-width:0;background:var(--surface-card);color:var(--text-primary);border-color:var(--border-default)}
+#accountSettings .appearance-theme-swatches{width:100%}
+#accountSettings .appearance-studio :is(label,h3,strong){color:var(--text-primary)}
+#accountSettings .appearance-studio :is(small,.appearance-theme-help){color:var(--text-muted);opacity:1}
+#accountSettings .appearance-studio :is(select,input:not([type=color])){background:var(--surface-input);color:var(--text-primary);border-color:var(--border-strong)}
+#accountSettings .appearance-preview-dark :is(strong,svg){color:var(--text-dark-sample)!important}
+#accountSettings #appearancePreview .appearance-preview-primary{background:var(--preview-action)!important;color:var(--preview-on-brand)!important}
+#accountSettings #appearancePreview .appearance-preview-primary :is(span,strong){color:inherit!important}

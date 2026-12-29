@@ -188,8 +188,9 @@ async function run(){
      for(const mode of ['light','dark']){await switchTheme(page,mode);await reviewContrast(page,'Review '+primary+' '+mode);}
     }
     await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
-    if(!await page.locator('#accountCard .account-tools').evaluate(el=>el.open))await page.locator('#accountCard .account-tools > summary').click();
-    if(!await page.locator('#accountCard .branding-settings').evaluate(el=>el.open))await page.locator('#accountCard .branding-settings > summary').click();
+    await page.locator('[data-tab="accountSettings"]:visible').first().click();
+    await page.locator('#accountSettings.active').waitFor({state:'visible'});
+    if(!await page.locator('#accountSettings .branding-settings').evaluate(el=>el.open))await page.locator('#accountSettings .branding-settings > summary').click();
     await page.locator('#appearanceTheme').selectOption('executive-navy');
     assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
@@ -201,8 +202,7 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    await page.locator('#accountCard .branding-settings > summary').click();
-    await page.locator('#accountCard .account-tools > summary').click();
+    await page.locator('#accountSettings .branding-settings > summary').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
