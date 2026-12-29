@@ -1,0 +1,9 @@
+# V8 Appearance and Review Studio — initial implementation
+
+- Eight central colour presets plus custom colours; existing database palette fields are reused and the preset is inferred from the saved values.
+- Shared palette generator is used for published rendering and Appearance preview; paired semantic status and action colours, chart tokens, and foreground validation are added.
+- Review Studio adds queue focus/list modes, searchable queue, readiness counts, responsive layout, and preserves the existing form and delegated handlers.
+- Shared theme CSS is loaded on all three pages; service worker shell version is incremented.
+
+## Remaining work before production
+This is a first migration, not a certification that all historical colours or overrides have been removed. The large legacy CSS registry, remaining component literals and historical dark-mode layers still need an exhaustive semantic migration and computed-style accessibility audit. Run npm run test:release and browser smoke checks, then manually verify review approval, recognition, assignment, paging, unsaved edits, custom palettes and mobile layouts. Do not merge until the checks pass. No production DB migration is required for these changes.
