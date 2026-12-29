@@ -1,0 +1,130 @@
+/* V8.2 universal responsive layer. Structural only; Appearance retains ownership of colour. */
+:root{--lm-visual-height:100dvh;--lm-visual-top:0px;--lm-nav-clearance:calc(88px + env(safe-area-inset-bottom,0px));--lm-page-gutter:clamp(12px,2vw,40px)}
+:root body{min-width:0!important}
+:root body :is(#mainContent,#libraryArea,#libraryArea>.pad,#libraryArea .panel,.auth-content,.spotlight-container){min-width:0;max-width:100%}
+:root body #mainContent{padding-left:max(var(--lm-page-gutter),env(safe-area-inset-left,0px))!important;padding-right:max(var(--lm-page-gutter),env(safe-area-inset-right,0px))!important}
+:root body :is(.head,.spotlight-top-inner){padding-left:max(var(--lm-page-gutter),env(safe-area-inset-left,0px))!important;padding-right:max(var(--lm-page-gutter),env(safe-area-inset-right,0px))!important}
+:root body :is(.dashboard-metrics,.dashboard-insight-strip,.dashboard-main-grid,.book-grid,.scan-auto-picker,.appearance-preview-controls,.circulation-form-modern)>*{min-width:0}
+:root body :is(.dashboard-metric strong,.dashboard-insight strong,.book-card h3,.book-card dd,.notification-hero-copy,.spotlight-admin-fields,.appearance-preview-nav strong){overflow-wrap:anywhere}
+:root body :is(.dashboard-chart,.dashboard-chart-wrap,.dashboard-surface canvas,.dashboard-surface svg){max-width:100%;min-width:0}
+:root body #libraryArea{container-name:library-workspace;container-type:inline-size}
+:root body #libraryArea #dashboard .dashboard-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important}
+:root body #libraryArea #dashboard .dashboard-insight-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr))!important}
+:root body #libraryArea #inventory .book-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))!important}
+:root body #libraryArea #inventory .book-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root body #libraryArea #inventory .book-card :is(.book-card-top,.book-card-actions){flex-wrap:wrap;gap:8px}
+:root body #libraryArea #inventory .book-card-actions button{min-width:44px;min-height:44px}
+:root body #libraryArea #inventory .responsive-view-switch{display:flex!important;align-items:stretch!important;gap:4px!important;min-width:0;width:max-content;max-width:100%}
+:root body #libraryArea #inventory .responsive-view-switch button{min-width:40px!important;min-height:44px!important;width:auto!important;flex:1 0 40px!important;padding:6px!important}
+:root body #libraryArea #inventory .responsive-view-switch #viewAuto{font-size:.8rem!important;padding-inline:9px!important}
+:root body #libraryArea #inventory .inventory-options{grid-template-columns:minmax(0,1.3fr) minmax(0,.75fr) minmax(132px,auto)!important;align-items:end}
+:root body #libraryArea #inventory .inventory-options .responsive-view-switch{grid-column:3!important;grid-row:1!important;justify-self:end!important;margin:0!important}
+:root body #libraryArea #inventory #bookTable.grid-wrap{overflow:visible!important}
+:root body #libraryArea #inventory #inventoryTableScrollHelp[hidden]{display:none!important}
+:root body #libraryArea #inventory #bookTable:not(.grid-wrap){max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
+:root body #libraryArea #inventory .table-actions>.row{flex-wrap:wrap;min-width:0}
+:root body #libraryArea #shelfScan .responsive-camera-choice{display:none!important}
+:root body #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+:root body #libraryArea #shelfScan .scan-auto-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr))!important}
+:root body #libraryArea #shelfScan .premium-upload-choice{min-width:0;min-height:72px;overflow-wrap:anywhere}
+:root body #libraryArea #shelfScan .scan-auto-stephead{flex-wrap:wrap;min-width:0}
+:root body #libraryArea :is(.notification-hero-actions,.notification-controls,.picker-actions,.manual-form-actions,.spotlight-admin-footer,.brand-actions){flex-wrap:wrap;min-width:0}
+:root body #libraryArea :is(.circulation-form-modern,.spotlight-admin-fields) :is(input,select,textarea){max-width:100%;min-width:0}
+:root body #libraryArea .appearance-preview-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))!important}
+:root body #libraryArea .appearance-preview-actions{display:flex;flex-wrap:wrap}
+:root body #libraryArea .appearance-preview-actions>*{min-width:0;white-space:normal}
+:root body :is(.tablewrap,.scanned-table-wrap,.admin-directory-table-scroll,.vl-table-wrap,.scan-table-scroll){max-width:100%;min-width:0;overscroll-behavior-x:contain}
+:root body :is(.inventory-copies-dialog,.reservation-dialog,.automation-dialog,.admin-remove-dialog,.book-editor,.premium-delete-dialog,.command-dialog,.inventory-filter-dialog,.isbn-crop-dialog){max-width:calc(100% - 16px);max-height:calc(var(--lm-visual-height,100dvh) - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+:root body #libraryArea .panel :is(h2,h3){overflow-wrap:break-word}
+:root body .book-guide-root .book-guide-chat-main{min-width:0;min-height:0}
+:root body .book-guide-root .book-guide-head{min-width:0}
+:root body .book-guide-root .book-guide-messages{overflow-wrap:anywhere}
+:root body .book-guide-root .book-guide-chat-main .book-guide-compose button[type=submit]{min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;flex-basis:44px!important}
+:root body .book-guide-root .book-guide-head button{min-width:44px;min-height:44px}
+@container library-workspace (max-width:680px){
+ :root body #libraryArea #dashboard .dashboard-main-grid{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #dashboard .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :root body #libraryArea #inventory .inventory-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :root body #libraryArea #inventory .inventory-options .responsive-view-switch{grid-column:1/-1!important;grid-row:2!important;justify-self:stretch!important;width:100%!important}
+ :root body #libraryArea #inventory .book-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+ :root body #libraryArea #review .batch-book-content{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #review .review-edit-form{min-width:0;width:100%}
+ :root body #libraryArea :is(.circulation-form-modern,.spotlight-admin-fields){grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea :is(.circulation-form-modern,.spotlight-admin-fields)>*{grid-column:1/-1!important}
+ :root body #libraryArea .circulation-stepper{flex-wrap:wrap}
+}
+@media(min-width:1920px){
+ :root{--lm-page-max:min(94vw,1880px)}
+ :root body #mainContent .layout{grid-template-columns:minmax(0,310px) minmax(0,1fr)!important}
+ :root body.reading-guide-page .spotlight-container,:root body[data-public-spotlight=true] .spotlight-container{max-width:1480px!important}
+}
+@media(min-width:1024px) and (max-width:1279px){
+ :root body[data-account=in] #mainContent>.layout{grid-template-columns:minmax(0,238px) minmax(0,1fr)!important}
+ :root body[data-account=in] #accountCard{max-width:238px!important}
+ :root body[data-account=in] #accountCard .workspace-nav :is(.tab,.workspace-nav-action){font-size:.8rem!important;gap:7px!important}
+}
+@media(max-width:1023px){
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent{padding-bottom:var(--lm-nav-clearance)!important}
+ :root body[data-account=out] #mainContent{padding-bottom:24px!important}
+ :root body #libraryArea :is(button,summary,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select){max-width:100%}
+ :root body #libraryArea :is(.picker-actions,.notification-hero-actions,.hero-actions,.scan-auto-destinations,.review-card-footer,.brand-actions) button{min-height:44px}
+ :root body #libraryArea #shelfScan .responsive-camera-choice{display:flex!important;align-items:center;text-align:left;background:var(--surface-card);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--lm-radius-card,16px)}
+ :root body #libraryArea #shelfScan .responsive-camera-choice:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+ :root body[data-account=in] .bottomnav>button{min-height:50px!important}
+ :root body[data-account=in][data-role=user] .bottomnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ :root body[data-account=in][data-role=admin] .bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ :root body[data-account=in] #mobileNavSheet:not([hidden]){max-height:calc(var(--lm-visual-height,100dvh) - env(safe-area-inset-top,0px) - 12px)!important;overflow:auto!important;overscroll-behavior:contain;z-index:9000!important}
+ :root body[data-account=in] #mobileMenuBackdrop:not([hidden]){z-index:8999!important}
+ :root body[data-account=in] #mobileNavSheet button{min-height:44px}
+ :root[data-keyboard-open=true] body[data-account=in] :is(.bottomnav,.book-guide-fab,.reservation-fab,.scroll-controls){visibility:hidden!important;pointer-events:none!important}
+ :root[data-keyboard-open=true] body[data-account=in] #mainContent{padding-bottom:24px!important}
+}
+@media(min-width:900px) and (max-width:1023px){
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout>#libraryArea{grid-column:1!important;order:0!important}
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout>#accountCard{grid-column:1!important;order:1!important;position:static!important;max-width:none!important;max-height:none!important;width:100%!important;overflow:visible!important}
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard .workspace-nav{display:none!important}
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) .bottomnav{position:fixed!important;display:grid!important;left:max(12px,env(safe-area-inset-left,0px))!important;right:max(12px,env(safe-area-inset-right,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;max-width:620px!important;width:auto!important;margin-inline:auto!important;padding:6px!important;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;border-radius:18px!important;transform:none!important;z-index:80!important}
+ :root body[data-account=in] #mobileNavSheet:not([hidden]){display:flex!important;position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;width:min(620px,100%)!important;padding:18px!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border-radius:20px 20px 0 0!important;gap:14px!important;flex-direction:column!important}
+ :root body[data-account=in] #mobileNavSheet .mobile-sheet-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :root body[data-account=in] #mobileMenuBackdrop:not([hidden]){display:block!important;position:fixed!important;inset:0!important;background:color-mix(in srgb,var(--text-primary) 38%,transparent)!important}
+ :root body[data-account=in] .book-guide-root #bookGuideFab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:767px){
+ :root body :is(#accountCard,#libraryArea) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea){font-size:16px!important}
+ :root body #libraryArea #inventory .inventory-toolbar{display:flex!important;flex-wrap:wrap;gap:8px!important}
+ :root body #libraryArea #inventory .inventory-toolbar .search-wrap{flex:1 1 180px;min-width:0}
+ :root body #libraryArea #inventory .inventory-toolbar .column-filter-summary{flex:1 1 100%}
+ :root body #libraryArea #review .review-cover-column{max-width:min(180px,70%)!important}
+ :root body #libraryArea #review .review-card-footer .review-approve-button{flex:1 1 100%;min-height:48px}
+ :root body :is(.reservation-backdrop,.automation-backdrop,.admin-remove-backdrop,.book-editor-backdrop,.premium-delete-backdrop,.command-backdrop,.inventory-copies-backdrop):not([hidden]){align-items:flex-end!important;justify-content:center!important;padding:0!important}
+ :root body :is(.reservation-dialog,.automation-dialog,.admin-remove-dialog,.book-editor,.premium-delete-dialog,.command-dialog,.inventory-copies-dialog){width:100%!important;max-width:100%!important;max-height:calc(var(--lm-visual-height,100dvh) - env(safe-area-inset-top,0px))!important;margin:0!important;border-radius:18px 18px 0 0!important;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important}
+ :root body .book-guide-root .book-guide-compose textarea{font-size:16px!important}
+ :root body .book-guide-root .book-guide-panel:not([hidden]){top:var(--guide-vv-top,var(--lm-visual-top,0px))!important;height:var(--guide-vv-height,var(--lm-visual-height,100dvh))!important;max-height:var(--guide-vv-height,var(--lm-visual-height,100dvh))!important}
+ :root body .book-guide-root .book-guide-head{padding-top:max(8px,env(safe-area-inset-top,0px))!important}
+}
+@media(max-width:479px){
+ :root body #libraryArea #inventory .book-grid{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #shelfScan .scan-auto-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))!important}
+ :root body #libraryArea #review .review-cover-column{max-width:155px!important}
+ :root body #accountCard .auth-showcase{min-height:0!important}
+ :root body #accountCard .auth-content{padding:clamp(15px,4vw,22px)!important}
+ :root body #libraryArea #dashboard .dashboard-metric{padding:10px!important;min-height:0!important}
+ :root body #libraryArea #dashboard .dashboard-metric strong{font-size:clamp(1.3rem,6vw,2rem)!important}
+ :root body #libraryArea :is(.hero-actions,.scan-auto-destinations,.notification-hero-actions,.manual-form-actions,.brand-actions) button{flex:1 1 135px;min-width:0}
+}
+@media(max-width:1023px) and (max-height:520px) and (orientation:landscape){
+ :root body[data-account=in] .bottomnav{bottom:4px!important}
+ :root body[data-account=in] .bottomnav>button{min-height:44px!important}
+ :root body[data-account=in] #mobileNavSheet:not([hidden]){max-height:calc(var(--lm-visual-height,100dvh) - 8px)!important}
+ :root body #accountCard .auth-showcase{min-height:0!important}
+ :root body .book-guide-root .book-guide-chat-main .book-guide-prompts{max-height:42px!important}
+ :root body .book-guide-root .book-guide-head{padding-block:5px!important}
+}
+@media(prefers-reduced-motion:reduce){:root body :is(.bottomnav,.book-grid,.book-guide-panel,.mobile-menu-sheet){transition:none!important;animation:none!important}}
+
+/* Keep the desktop assistant docked at the trailing edge; the phone retains the full-screen sheet. */
+@media(min-width:1024px){
+ :root body .book-guide-root .book-guide-panel:not([hidden]){position:fixed!important;inset:auto max(20px,env(safe-area-inset-right,0px)) 80px auto!important;width:min(840px,calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;height:min(780px,calc(100dvh - 100px))!important;max-height:calc(100dvh - 100px)!important;transform:none!important}
+}

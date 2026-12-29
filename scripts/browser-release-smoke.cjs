@@ -140,8 +140,8 @@ async function run(){
     await page.goto(origin+pageName,{waitUntil:'load',timeout:30000});
     await page.waitForFunction(()=>document.documentElement.dataset.uiDensity==='compact'&&document.documentElement.style.getPropertyValue('--color-primary')==='#6246a5',{},{timeout:15000});
     if(pageName!=='/')await page.locator(pageName.includes('guide')?'#guideTitle':'#spotlightTitle').waitFor({state:'visible'});
-    for(const width of [320,360,390,768,1440]){
-     await page.setViewportSize({width,height:900});
+    for(const width of [320,360,390,480,540,768,820,896,1024,1280,1440,1920,2560,3840]){
+     await page.setViewportSize({width,height:width===320?568:width===360?640:width===896?414:width===768?1024:width>=1920?1080:900});
      const result=await page.evaluate(()=>{
       const root=document.documentElement,hero=document.querySelector('.auth-showcase,.guide-hero,.spotlight-intro');
       const header=document.querySelector('header'),r=header.getBoundingClientRect();
@@ -284,7 +284,8 @@ async function run(){
     await page.locator('#accountSettings .branding-settings > summary').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
-    await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+    await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#bookTable input[data-inventory-edit="title"]').first().inputValue(),'Validation Copy');
     await auditPage(page,'admin Inventory light');
     await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();
@@ -314,6 +315,34 @@ async function run(){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert(overflow<=3,role+' workspace overflows at '+width+': '+overflow);
    }
+   // V8.2: exercise every authorized workspace destination at representative phone, tablet, laptop and ultrawide sizes.
+   const responsiveWidths=[{width:320,height:568},{width:390,height:844},{width:768,height:1024},{width:896,height:414},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080},{width:2560,height:1440}];
+   const destinations=await page.locator('[data-tab]').evaluateAll(nodes=>[...new Set(nodes.filter(n=>!n.hidden).map(n=>n.dataset.tab))]);
+   for(const viewport of responsiveWidths){
+    await page.setViewportSize(viewport);
+    for(const destination of destinations){
+     const control=page.locator('[data-tab="'+destination+'"]').first();
+     await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible'});
+     const layout=await page.evaluate(({destination})=>{const el=document.getElementById(destination),r=el.getBoundingClientRect(),root=document.documentElement;return {document:root.scrollWidth-innerWidth,panel:r.right-innerWidth,left:r.left,width:r.width,viewport:innerWidth};},{destination});
+     assert(layout.document<=3&&layout.panel<=3&&layout.left>=-3&&layout.width>0,role+' '+destination+' '+JSON.stringify({viewport,layout}));
+    }
+    console.log('V82 WORKSPACE LAYOUT',JSON.stringify({role,viewport,destinations}));
+   }
+   if(role==='admin'){
+    await page.setViewportSize({width:390,height:844});await page.locator('[data-tab="inventory"]').first().evaluate(el=>el.click());
+    await page.locator('#viewAuto').click();await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='grid');
+    assert(await page.locator('#bookTable .book-card').count()>0,'mobile Auto displays cards');
+    await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='table');assert(await page.locator('#bookTable table').count()>0,'desktop Auto displays table');
+    await page.locator('#viewGrid').click();await page.setViewportSize({width:320,height:568});assert.equal(await page.locator('#inventoryCatalog').getAttribute('data-inventory-view'),'grid');
+    await page.setViewportSize({width:960,height:720});await page.locator('#mobileMenuToggle').click();assert(await page.locator('#mobileNavSheet').isVisible(),'tablet navigation sheet');await page.locator('#mobileMenuClose').click();
+    await page.locator('[data-tab="shelfScan"]').first().evaluate(el=>el.click());assert(await page.locator('#takeCoverPhoto').isVisible());assert.equal(await page.locator('#inventoryCamera').getAttribute('capture'),'environment');
+    await page.locator('#viewAuto').evaluate(el=>el.click());
+   }
+   await page.setViewportSize({width:390,height:844});await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});
+   const small=await assistant.boundingBox();assert(small&&small.width>=388&&small.height>=830,'mobile assistant fills screen');assert.equal(await assistant.getAttribute('aria-modal'),'true');
+   await page.setViewportSize({width:896,height:414});const landscape=await assistant.boundingBox();assert(landscape&&landscape.height<=420&&landscape.height>200,'landscape assistant fits viewport');
+   await page.locator('#bookGuideClose').click();await page.setViewportSize({width:1440,height:900});
+   console.log('V82 INTERACTIONS',JSON.stringify({role,autoInventory:role==='admin',tabletNavigation:role==='admin',mobileAssistant:true,landscapeAssistant:true}));
    assert.deepEqual(errors,[],role+' workspace errors');
    console.log('Authenticated fixture passed:',role);
    await context.close();

@@ -114,7 +114,8 @@
       "hotfix/v8-first-paint-theme": false,
       "feature/v81-access-branding": false,
       "hotfix/v81-auth-ai-visibility": false,
-      "hotfix/v81-mobile-branding": false
+      "hotfix/v81-mobile-branding": false,
+      "feature/v82-universal-responsive": false
     }
   },
   "buildCommand": "npm run build:css",
