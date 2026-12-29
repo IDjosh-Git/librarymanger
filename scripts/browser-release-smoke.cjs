@@ -13,11 +13,13 @@ const mockSupabase='('+function(settings,pick){
  const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
  const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
  const loans=[];window.__fixtureCalls=[];
+ const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
+  const filters={};
   const single=()=>Promise.resolve({data:table==='library_app_settings'?settings:null,error:null});
-  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):[],error:null});
+  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
-  p=new Proxy({maybeSingle:single,single,then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
+  p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
   return p;
  }
  function client(){
@@ -56,6 +58,7 @@ async function auditPage(page,label){
  console.log('ACCESSIBILITY',JSON.stringify({label,passes:result.passes.length,incomplete:result.incomplete.map(x=>x.id),violations}));
  if(violations.length)accessibilityFailures.push({label,violations});
 }
+async function switchTheme(page,mode){await page.evaluate(mode=>{if(document.documentElement.dataset.theme!==mode)document.getElementById('themeToggle').click();},mode);await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);}
 async function reviewContrast(page,label){
  const result=await page.evaluate(()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');
@@ -153,10 +156,7 @@ async function run(){
    if(role==='admin'){
     await page.locator('[data-tab="review"]:visible').first().click();
     await page.locator('#review.active').waitFor({state:'visible'});
-    await page.evaluate(()=>{
-     batchItems=[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}];
-     renderBatch();
-    });
+    await page.locator('#reviewCloudRefresh').click();
     await page.locator('#review .review-queue-item').first().waitFor({state:'visible'});
     assert.equal(await page.locator('#reviewReadyCount').textContent(),'1');
     assert.equal(await page.locator('#reviewIncompleteCount').textContent(),'1');
@@ -173,7 +173,7 @@ async function run(){
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===2);
     await page.locator('#review .review-queue-item').first().click();
     for(const mode of ['light','dark']){
-     await page.evaluate(mode=>applyTheme(mode),mode);
+     await switchTheme(page,mode);
      for(const width of [390,1440]){
       await page.setViewportSize({width,height:900});
       await auditPage(page,'admin Review '+mode+' '+width);
@@ -183,29 +183,29 @@ async function run(){
     // Exercise extreme and representative custom palettes on rendered controls.
     for(const [primary,secondary] of [['#ffffff','#000000'],['#000000','#ffffff'],['#70263d','#a04d65']]){
      await page.evaluate(([a,b])=>window.LibraryBranding.apply({app_name:'Validation Library',primary_color:a,secondary_color:b,contrast_color:b,button_style:'solid',ui_density:'compact',ui_corners:'soft'}),[primary,secondary]);
-     for(const mode of ['light','dark']){await page.evaluate(mode=>applyTheme(mode),mode);await reviewContrast(page,'Review '+primary+' '+mode);}
+     for(const mode of ['light','dark']){await switchTheme(page,mode);await reviewContrast(page,'Review '+primary+' '+mode);}
     }
-    await page.evaluate(settings=>{window.LibraryBranding.apply(settings);applyTheme('light');},settings);
-    await page.locator('#accountCard .account-tools > summary').click();
-    await page.locator('#accountCard .branding-settings > summary').click();
+    await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
+    if(!await page.locator('#accountCard .account-tools').evaluate(el=>el.open))await page.locator('#accountCard .account-tools > summary').click();
+    if(!await page.locator('#accountCard .branding-settings').evaluate(el=>el.open))await page.locator('#accountCard .branding-settings > summary').click();
     await page.locator('#appearanceTheme').selectOption('executive-navy');
     assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
     await page.locator('#appearanceTheme').selectOption('custom');
     assert(await page.locator('#appearanceCustomColors').isVisible());
     for(const mode of ['light','dark']){
-     await page.evaluate(mode=>applyTheme(mode),mode);
+     await switchTheme(page,mode);
      await page.locator('#appearancePreviewTheme').selectOption(mode);
      await auditPage(page,'admin Appearance '+mode);
     }
-    await page.evaluate(()=>applyTheme('light'));
+    await switchTheme(page,'light');
     await page.locator('#accountCard .branding-settings > summary').click();
     await page.locator('#accountCard .account-tools > summary').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
     await auditPage(page,'admin Inventory light');
-    await page.evaluate(()=>applyTheme('dark'));await auditPage(page,'admin Inventory dark');await page.evaluate(()=>applyTheme('light'));
+    await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();
     await page.locator('#lend.active').waitFor({state:'visible'});
    }
@@ -226,7 +226,7 @@ async function run(){
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
     await auditPage(page,role+' Return light');
-    await page.evaluate(()=>applyTheme('dark'));await auditPage(page,role+' Return dark');await page.evaluate(()=>applyTheme('light'));
+    await switchTheme(page,'dark');await auditPage(page,role+' Return dark');await switchTheme(page,'light');
    }
    for(const width of [390,768,1440]){
     await page.setViewportSize({width,height:900});

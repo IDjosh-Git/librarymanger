@@ -127,7 +127,8 @@
     ['#FFE6AA',blend(secondary,'#ffffff',.62)],['#EFB864',blend(primary,secondary,.48)],
     ['#D7ECFF',blend(primary,'#ffffff',.82)],['#C4E8F0',blend(secondary,'#ffffff',.70)],['#8AAEC8',blend(primary,'#ffffff',.43)]
    ];
-   const svg=replacements.reduce((source,[from,to])=>source.replace(new RegExp(from,'gi'),to),template);
+   const lookup=new Map(replacements.map(([from,to])=>[from.toLowerCase(),to]));
+   const svg=template.replace(/#[0-9a-f]{6}\b/gi,token=>lookup.get(token.toLowerCase())||token);
    const source='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
    if(logoCache.size>=12)logoCache.delete(logoCache.keys().next().value);
    logoCache.set(key,source);

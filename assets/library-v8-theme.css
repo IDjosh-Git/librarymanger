@@ -68,3 +68,15 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
  #libraryArea #review .review-search-input button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#libraryArea #review *{scroll-behavior:auto!important}}
+
+/* Contrast pairs for editorial labels, authentication and dashboard activity. */
+:root[data-theme] body .footer,
+:root[data-theme] body .footer :is(span,a){color:var(--text-muted)!important}
+:root[data-theme] body :is(.auth-form-eyebrow,#forgotPassword){color:var(--text-accent)!important}
+:root[data-theme] body .auth-form-eyebrow{opacity:1}
+:root[data-theme] body :is(.guide-eyebrow,.guide-step,.guide-aside-label,.weekly-eyebrow,.weekly-reason-label,.weekly-detail-symbol){color:var(--text-accent)!important;opacity:1}
+:root[data-theme] body :is(.guide-panel,.guide-aside-card,.guide-outro){background:var(--surface-card)!important;color:var(--text-primary)!important;border-color:var(--border-default)!important}
+:root[data-theme] body .guide-outro :is(h2,p){color:var(--text-primary)!important}
+:root[data-theme] body .dashboard-activity-item :is(p,time){color:var(--text-muted)!important;opacity:1}
+:root[data-theme] body .dashboard-card-heading .dashboard-link{background:var(--surface-brand-soft)!important;color:var(--text-on-brand-soft)!important;border-color:var(--border-strong)!important}
+:root[data-theme] body .dashboard-card-heading .dashboard-link:hover{background:var(--surface-selected)!important;color:var(--text-primary)!important}
