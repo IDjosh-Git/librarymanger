@@ -16,7 +16,7 @@ const mockSupabase='('+function(settings,pick){
  const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
-  const single=()=>Promise.resolve({data:table==='library_app_settings'?settings:null,error:null});
+  const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;return {data:table==='library_app_settings'?settings:null,error:null};};
   const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
@@ -87,6 +87,36 @@ async function run(){
  let browser;
  try{
   browser=await chromium.launch({channel:'chrome',headless:true});
+  // Hold the branding response to observe startup before the remote palette arrives.
+  for(const cached of [true,false])for(const mode of ['light','dark']){
+   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:390,height:844}});
+   await context.addInitScript(({mode,cached,settings})=>{
+    localStorage.setItem('library_manager_theme_v2',mode);
+    if(cached)localStorage.setItem('library_manager_published_branding_v1',JSON.stringify(settings));
+    else localStorage.removeItem('library_manager_published_branding_v1');
+    window.__fixtureBrandHold=new Promise(resolve=>{window.__releaseFixtureBrand=resolve;});
+   },{mode,cached,settings});
+   await context.route('**/*',async route=>{
+    const url=route.request().url();
+    if(url.startsWith(origin+'/'))return route.continue();
+    if(url.includes('/@supabase/supabase-js@'))return route.fulfill({contentType:'application/javascript',body:mockSupabase});
+    return route.abort();
+   });
+   for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
+    const page=await context.newPage();
+    await page.goto(origin+pageName,{waitUntil:'domcontentloaded'});
+    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
+    assert.equal(initial.theme,mode,pageName);
+    if(cached){assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
+    else {assert.equal(initial.pending,true,pageName);assert.equal(initial.visibility,'hidden');}
+    await page.evaluate(()=>window.__releaseFixtureBrand());
+    await page.waitForFunction(primary=>!document.documentElement.hasAttribute('data-brand-pending')&&document.documentElement.style.getPropertyValue('--color-primary')===primary,settings.primary_color);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.body).visibility),'visible');
+    console.log('FIRST PAINT',JSON.stringify({pageName,mode,cached,initial}));
+    await page.close();
+   }
+   await context.close();
+  }
   for(const mode of ['light','dark']){
    const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:1440,height:900},colorScheme:mode});
    await context.addInitScript(theme=>localStorage.setItem('library_manager_theme_v2',theme),mode);

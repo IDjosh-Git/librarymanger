@@ -221,7 +221,7 @@
  };
  return {semantic,darkLayerInk,action,a,b,c};
  }
- function apply(v){Object.assign(state,{...DEFAULT,...v});const root=document.documentElement;
+ function applyRoot(v){Object.assign(state,{...DEFAULT,...v});const root=document.documentElement;
  const dark=root.dataset.theme==='dark';
  const {semantic,a,b,c}=generatePalette(state,dark);
  for(const [key,value] of Object.entries(semantic))root.style.setProperty(key,value);
@@ -233,6 +233,22 @@
  if(a.toLowerCase()!==DEFAULT.primary_color||b.toLowerCase()!==DEFAULT.secondary_color||c.toLowerCase()!==DEFAULT.contrast_color){
   root.dataset.brandCustom='';
  }else delete root.dataset.brandCustom;
+ return {root,a,b};
+ }
+ let startupTimer;
+ function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}}
+ // Called synchronously in the head, before the stylesheets or any remote scripts.
+ function bootstrap(){
+  const root=document.documentElement;
+  try{root.dataset.theme=localStorage.getItem('library_manager_theme_v2')==='dark'?'dark':'light';}catch{root.dataset.theme='light';}
+  const cached=cachedBranding();
+  applyRoot(cached||DEFAULT);
+  if(cached){reveal();return;}
+  // A first visit cannot know the shared palette yet. Never paint the default branded UI while fetching it.
+  root.dataset.brandPending='';
+  startupTimer=setTimeout(reveal,5000);
+ }
+ function apply(v){const {root,a,b}=applyRoot(v);
  const name=safeName(state.app_name)||DEFAULT.app_name;
  document.querySelectorAll('[data-library-brand-name]').forEach(el=>el.textContent=name);
  document.querySelectorAll('[data-library-brand-logo]').forEach(img=>setLogoSource(img,safeLogo(state.logo_url),a,b));
@@ -347,7 +363,7 @@
    }
   }catch(error){
    if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Reload this page to retry.');
-  }
+  }finally{if(request===revision)reveal();}
  }
  function setContext(nextSession,nextRole){
   const changed=session?.user?.id!==nextSession?.user?.id||role!==nextRole;
@@ -478,5 +494,5 @@
   });
   void refresh();
  }
- window.LibraryBranding={init,setContext,refresh,apply,generatePalette,themeId};
+ window.LibraryBranding={bootstrap,init,setContext,refresh,apply,generatePalette,themeId};
 })();
