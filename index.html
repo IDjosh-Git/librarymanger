@@ -5363,10 +5363,10 @@ setInterval(()=>{if(session?.user&&!document.hidden&&document.querySelector('#sh
 $("exportLoans").onclick=()=>exportRows(loans.map(l=>({Book:l.book_title,Book_ID:l.book_id,Barcode:l.barcode,Borrower:l.borrower_name,Date_Borrowed:l.date_borrowed,Due_Date:l.due_date,Return_Date:l.return_date,Status:isOverdue(l)?"Overdue":l.status})),"Loan_History");
 document.addEventListener('DOMContentLoaded',()=>{
  const activeRole=session?.user&&(memberRole==='admin'||memberRole==='user')?memberRole:null;
+ window.LibraryBranding?.init(sb,activeRole?session:null,activeRole);
  // Deferred AI script can load after the initial session and role resolution.
  window.LibraryBookGuide?.setSession(activeRole?session:null);
  window.LibraryBookGuide?.setVisible(Boolean(activeRole));
- window.LibraryBranding?.init(sb,activeRole?session:null,activeRole);
 },{once:true});
 window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>memberRole,getBooks:()=>books,toast:msg});
 (async()=>{
