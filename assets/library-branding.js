@@ -171,6 +171,7 @@
  const darkSurfaces=dark?[...DARK_SURFACES,surface,tint,soft,softStrong,blend(surface,b,.1)]:DARK_SURFACES;
  const darkLayerInk=readableInk(c,darkSurfaces);
  const semantic={
+ '--palette-light':'#ffffff','--palette-dark':'#000000','--palette-success':statusBase.success,'--palette-warning':statusBase.warning,'--palette-error':statusBase.error,
  '--library-primary':a,'--library-secondary':b,
  '--text-accent':readableAccent,'--border-strong':strongBorder,'--surface-selected':softStrong,
  '--theme-brand-dark':readableAccent,'--theme-brand-on':gradient.foreground,

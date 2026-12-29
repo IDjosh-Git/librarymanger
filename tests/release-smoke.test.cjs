@@ -31,7 +31,7 @@ test('referenced local script, stylesheet and image paths exist',()=>{
 });
 test('service worker uses current caches and precaches shared theme',()=>{
  const sw=read('sw.js');
- assert.match(sw,/lm-app-shell-rc103-layout-alignment/);
+ assert.match(sw,/lm-app-shell-v8-appearance-review-/);
  assert.match(sw,/lm-libraries-rc103/);
  assert.match(sw,/\/assets\/library-theme-rc62\.css\?v=rc66/);
  assert.doesNotMatch(sw,/\?v=rc59|lm-app-shell-v59/);

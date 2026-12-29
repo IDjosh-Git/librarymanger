@@ -1,5 +1,10 @@
-/* Generated initial palette from LibraryBranding.generatePalette. Central first-paint fallback only. */
+/* Generated first-paint palette from LibraryBranding.generatePalette. */
 :root,:root[data-theme="light"]{
+ --palette-light:#ffffff;
+ --palette-dark:#000000;
+ --palette-success:#218052;
+ --palette-warning:#a85d12;
+ --palette-error:#b72f48;
  --library-primary:#144e58;
  --library-secondary:#1d727a;
  --text-accent:#144e58;
@@ -118,6 +123,11 @@
  --brand-dark-gradient:linear-gradient(125deg, #144e58, #1d727a);
 }
 :root[data-theme="dark"]{
+ --palette-light:#ffffff;
+ --palette-dark:#000000;
+ --palette-success:#218052;
+ --palette-warning:#a85d12;
+ --palette-error:#b72f48;
  --library-primary:#144e58;
  --library-secondary:#1d727a;
  --text-accent:#8aa7ac;

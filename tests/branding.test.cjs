@@ -196,22 +196,14 @@ test('review dark-mode states, fields and surfaces use explicit contrasting pair
  }
 });
 
-test('legacy brand tokens inherit the custom palette and semantic status colors stay fixed',()=>{
+test('tonal registry derives all colour families from shared Appearance',()=>{
  const css=read('assets/library-color-tokens.css');
- const names=section=>[...section.matchAll(/(--legacy-color-\d+):/g)].map(match=>match[1]);
- const palette=names(css.split('/* brand-or-info:')[1].split('/* status-success:')[0]);
- const statuses=names(css.split('/* status-success:')[1].split('/* RC57:')[0]);
- const dynamic=css.slice(css.indexOf(':root[data-brand-custom]'));
- const overrides=new Set(names(dynamic));
- assert(palette.length>1800);
- assert(statuses.length>400);
- assert.deepEqual(overrides,new Set(palette));
- assert(statuses.every(name=>!overrides.has(name)));
- assert.match(dynamic,/oklch\(from var\(--library-primary\)/);
- assert.match(dynamic,/oklch\(from var\(--library-secondary\)/);
- for(const page of ['index','reading-guide','book-of-the-week']){
-  assert(read(page+'.html').includes('library-color-tokens.css?v=rc79'));
- }
+ assert(!/--(?:legacy|component)-color-\d+/.test(css));
+ assert(!/#[\da-f]{3,8}\b|rgba?\(/i.test(css));
+ assert.match(css,/oklch\(from var\(--library-primary\)/);
+ assert.match(css,/oklch\(from var\(--library-secondary\)/);
+ for(const family of ['success','warning','error'])assert(css.includes('var(--palette-'+family+')'));
+ for(const page of ['index','reading-guide','book-of-the-week'])assert(read(page+'.html').includes('library-color-tokens.css?v=rc79'));
  assert(read('sw.js').includes('/assets/library-color-tokens.css?v=rc79'));
 });
 
