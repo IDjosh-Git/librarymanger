@@ -321,13 +321,6 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </div>
   <p id="authIntro" class="auth-intro">Sign in with your existing account. Staff access requires an approved staff account.</p>
   <form id="accountForm" autocomplete="on">
-    <div id="accessIdentity">
-    <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-    </div><div id="accessPassword"><label for="password">Password</label><div class="auth-password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="auth-reveal" type="button" id="passwordReveal" aria-label="Show password" aria-pressed="false">Show</button></div>
-    </div><div id="signupFields" hidden>
-      <p class="auth-hint" id="accessPasswordHint">Use at least 8 characters.</p>
-      <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat your password">
-    </div>
     <div class="access-role-control" id="accessRoleControl" hidden>
       <span id="accessRoleLabel" class="access-role-heading">Choose your account type</span>
       <div class="access-role-switch" role="group" aria-labelledby="accessRoleLabel" aria-describedby="signupRoleDescription">
@@ -338,6 +331,13 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       <select id="signupAccessRole" hidden aria-describedby="signupRoleDescription"><option value="user">Library user</option><option value="admin">Administrator</option></select>
       <p id="signupRoleDescription" class="auth-hint">Choose Reader for a regular account, or Staff for an authorized administrator account. Staff registration requires a private access code.</p>
     </div>
+    <div id="accessIdentity">
+    <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+    </div><div id="accessPassword"><label for="password">Password</label><div class="auth-password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="auth-reveal" type="button" id="passwordReveal" aria-label="Show password" aria-pressed="false">Show</button></div>
+    </div><div id="signupFields" hidden>
+      <p class="auth-hint" id="accessPasswordHint">Use at least 8 characters.</p>
+      <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat your password">
+    </div>
     <div id="signupAdminInvite" class="signup-admin-invite" hidden>
       <p id="signupInviteLinked" class="invite-link-status" hidden><span aria-hidden="true">✓</span> Secure invitation link detected.</p>
       <label id="signupInviteCodeLabel" for="signupInviteCode">Administrator access code</label>
@@ -346,7 +346,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     </div>
     <button id="authSubmit" type="submit">Sign in securely</button>
   </form>
-  <div id="accessVerification" class="access-verification" hidden><div class="access-state-symbol" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#check-circle"></use></svg></div><h3>Check your inbox</h3><p>Follow the confirmation link if your account is awaiting verification. Check spam or request another email below.</p><p id="accessVerificationEmail"></p></div>
+  <div id="accessVerification" class="access-verification" tabindex="-1" hidden><div class="access-state-symbol" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#check-circle"></use></svg></div><h3>Check your inbox</h3><p>Follow the confirmation link if your account is awaiting verification. Check spam or request another email below.</p><p id="accessVerificationEmail"></p></div>
   <div class="auth-links"><button type="button" id="forgotPassword" class="textbtn">Forgot password?</button><button type="button" id="resendConfirmation" class="textbtn" hidden>Resend confirmation email</button></div><p id="authEmailHelp" class="auth-hint auth-email-help" hidden>Already registered? Use Sign In or Forgot password. Confirmation emails are only for accounts awaiting verification.</p>
   <p class="access-switch-prompt"><span id="accessPrompt">New to the library?</span> <button type="button" class="textbtn" id="accessAlternate">Create an account</button></p><p class="access-trust"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Secure account access</p>
 </div>
@@ -5349,7 +5349,7 @@ function showAccessVerification(email){
  $('loggedOut').dataset.accessView='verification';$('accountForm').hidden=true;$('accessVerification').hidden=false;$('accessVerificationEmail').textContent=email;
  $('resendConfirmation').hidden=false;$('forgotPassword').hidden=true;$('accessPrompt').textContent='Confirmed your email?';$('accessAlternate').textContent='Back to sign in';
  document.querySelector('.auth-form-heading h2').textContent='Verify your email';
- document.querySelector('.auth-form-heading p').textContent='One more step to access your library.';
+ document.querySelector('.auth-form-heading p').textContent='One more step to access your library.';$('accessVerification').focus();
 }
 $('accessAlternate').onclick=()=>{if(authBusy)return;setAuthMode($('loggedOut').dataset.accessView==='signin'?'signup':'signin');};
 

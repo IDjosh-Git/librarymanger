@@ -125,7 +125,7 @@
  }
  function syncFavicon(a,b){
   const favicon=document.querySelector?.('link[rel="icon"]');
-  if(!favicon)return;
+  if(!favicon||document.documentElement.hasAttribute?.('data-brand-pending'))return;
   const custom=safeLogo(state.logo_url);
   const source=custom||brandedLogoSource(a,b);
   if(favicon.getAttribute('href')!==source)favicon.href=source;
@@ -223,13 +223,13 @@
  return {root,a,b};
  }
  let startupTimer;
- function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}}
+ function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}syncFavicon(validHex(state.primary_color)?state.primary_color:DEFAULT.primary_color,validHex(state.secondary_color)?state.secondary_color:DEFAULT.secondary_color);}
  // Called synchronously in the head, before the stylesheets or any remote scripts.
  function bootstrap(){
   const root=document.documentElement;
   try{root.dataset.theme=localStorage.getItem('library_manager_theme_v2')==='dark'?'dark':'light';}catch{root.dataset.theme='light';}
   const cached=cachedBranding();
-  const {a,b}=applyRoot(cached||DEFAULT);syncFavicon(a,b);
+  applyRoot(cached||DEFAULT);
   if(cached){reveal();return;}
   // A first visit cannot know the shared palette yet. Never paint the default branded UI while fetching it.
   root.dataset.brandPending='';

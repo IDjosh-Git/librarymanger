@@ -38,7 +38,6 @@
 :root[data-theme] body[data-account=out] #accountCard input::placeholder{color:var(--text-muted)!important;opacity:1}
 :root[data-theme] body[data-account=out] #accountCard :is(input,button,a):focus-visible{outline:2px solid var(--focus-ring)!important;outline-offset:3px!important}
 :root[data-theme] body[data-account=out] #accountCard .auth-reveal{color:var(--text-accent)!important;background:transparent!important;min-height:44px;box-shadow:none!important}
-:root body[data-account=out] #accountCard .access-role-control{grid-row:1}
 :root body[data-account=out] #accountCard .access-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 :root[data-theme] body[data-account=out] #accountCard .access-role-choice{background:var(--surface-raised)!important;color:var(--text-primary)!important;border:1px solid var(--border-strong)!important;box-shadow:none!important;min-height:82px;padding:12px!important;border-radius:12px!important;text-align:left}
 :root[data-theme] body[data-account=out] #accountCard .access-role-choice[aria-pressed=true]{background:var(--surface-selected)!important;color:var(--text-primary)!important;border:2px solid var(--border-strong)!important}

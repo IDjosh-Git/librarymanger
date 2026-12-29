@@ -23,7 +23,7 @@ const mockSupabase='('+function(settings,pick){
   return p;
  }
  function client(){
-  return {auth:{signInWithPassword:async()=>({data:{session:null},error:{status:402,message:'Service for this project is restricted due to the following violations: exceed_cached_egress_quota.'}}),getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+  return {auth:{signUp:async({email})=>{window.__fixtureCalls.push({name:'signup',email});return {data:{user:{id:uid},session:null},error:null};},resend:async({email})=>{window.__fixtureCalls.push({name:'resend',email});return {error:null};},resetPasswordForEmail:async email=>{window.__fixtureCalls.push({name:'recovery',email});return {error:null};},signInWithPassword:async()=>({data:{session:null},error:{status:402,message:'Service for this project is restricted due to the following violations: exceed_cached_egress_quota.'}}),getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
     from:query,rpc:async(name,args)=>{
       window.__fixtureCalls.push({name,args});
       if(name==='library_resolve_my_role')return {data:role,error:null};
@@ -158,11 +158,23 @@ async function run(){
    await quotaPage.locator('[data-select-role="user"]').click();
    assert(!await quotaPage.locator('#signupAdminInvite').isVisible());
    for(const width of [390,1440]){await quotaPage.setViewportSize({width,height:900});await auditPage(quotaPage,'signup '+mode+' '+width);assert(await quotaPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));}
-   await quotaPage.locator('#showSignIn').click();
+   await quotaPage.locator('#email').fill('fixture@example.invalid');
+   await quotaPage.locator('#password').fill('synthetic-password');
+   await quotaPage.locator('#confirmPassword').fill('synthetic-password');
+   await quotaPage.locator('#authSubmit').click();
+   await quotaPage.locator('#accessVerification').waitFor({state:'visible'});
+   assert.equal(await quotaPage.locator('#accessVerificationEmail').textContent(),'fixture@example.invalid');
+   assert(!await quotaPage.locator('#libraryArea').isVisible());
+   await quotaPage.locator('#resendConfirmation').click();
+   await quotaPage.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='resend'));
+   await auditPage(quotaPage,'email verification '+mode);
+   await quotaPage.locator('#accessAlternate').click();
    await quotaPage.locator('#forgotPassword').click();
    assert.equal(await quotaPage.locator('#authSubmit').textContent(),'Send reset link');
    assert(!await quotaPage.locator('#password').isVisible());
    await auditPage(quotaPage,'password recovery '+mode);
+   await quotaPage.locator('#authSubmit').click();
+   await quotaPage.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='recovery'));
    await quotaPage.locator('#accessAlternate').click();
    await quotaPage.locator('#email').fill('fixture@example.invalid');
    await quotaPage.locator('#password').fill('synthetic-password');
@@ -199,6 +211,12 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   const fab=page.locator('#bookGuideFab');await fab.waitFor({state:'visible'});
+   const launcher=await fab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,inner:getComputedStyle(el.querySelector('.book-guide-fab-symbol')).borderTopWidth}));
+   assert.equal(launcher.border,'0px');assert.equal(launcher.inner,'0px');
+   await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
+   await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
+   console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
    if(role==='admin'){
     await page.locator('[data-tab="review"]:visible').first().click();
     await page.locator('#review.active').waitFor({state:'visible'});
