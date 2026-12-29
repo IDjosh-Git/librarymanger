@@ -42,5 +42,5 @@ test('manifest retains verified release branding on a restricted live API and ac
   global.fetch=async()=>({ok:true,json:async()=>[{app_name:'Updated Library',primary_color:'#4338a0',secondary_color:'#6366b5'}]});
   const live=await send();assert.equal(live.headers['X-Library-Branding-Source'],'live-published');assert.equal(live.manifest.theme_color,'#4338a0');
  }finally{global.fetch=original}
- for(const p of ['index.html','reading-guide.html','book-of-the-week.html']){const h=fs.readFileSync(p,'utf8');assert(h.includes('rel="apple-touch-icon"'));assert(h.indexOf('library-published-fallback.js')<h.indexOf('library-branding.js'))}
+ for(const p of ['index.html','reading-guide.html','book-of-the-week.html']){const h=fs.readFileSync(p,'utf8');assert.equal((h.match(/rel="apple-touch-icon"/g)||[]).length,1);assert(!h.includes('rel="apple-touch-icon" href="/assets/pwa-icon-192.png"'));assert(h.indexOf('library-published-fallback.js')<h.indexOf('library-branding.js'))}
 });
