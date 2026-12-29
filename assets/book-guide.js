@@ -11,7 +11,7 @@ function safeBook(b){return {title:norm(b?.title),authors:norm(b?.authors),isbn:
 function init(){if(ready)return;ready=true;
  const node=document.createElement('div');node.className='book-guide-root';node.innerHTML=`
  <div class="book-guide-backdrop" id="bookGuideBackdrop" hidden aria-hidden="true"></div>
- <button type="button" class="book-guide-fab" id="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-label="Open the Library Assistant" title="Chat with Library Assistant"><span class="book-guide-fab-symbol" aria-hidden="true"><span class="book-guide-icon-closed"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><span class="book-guide-icon-open"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span><span class="book-guide-fab-glow" aria-hidden="true"></span></button>
+ <button type="button" hidden class="book-guide-fab" id="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-label="Open the Library Assistant" title="Chat with Library Assistant"><span class="book-guide-fab-symbol" aria-hidden="true"><span class="book-guide-icon-closed"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><span class="book-guide-icon-open"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span><span class="book-guide-fab-glow" aria-hidden="true"></span></button>
  <section class="book-guide-panel" id="bookGuidePanel" aria-labelledby="bookGuideTitle" role="dialog" aria-modal="false" hidden>
   <header class="book-guide-head"><button type="button" id="bookGuideMenu" class="book-guide-menu" aria-label="Open Tools and conversation history" aria-controls="bookGuideSidebar" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><div class="book-guide-icon" aria-hidden="true"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></div><div class="book-guide-title-wrap"><h2 id="bookGuideTitle">Library Assistant <span id="bookGuideCloudStatus" class="book-guide-cloud-status" data-connected="false" role="status" aria-label="Account disconnected" title="Account disconnected"><span class="book-guide-cloud-dot" aria-hidden="true"></span></span></h2><p id="bookGuideProvider">Private library assistant · Live catalogue</p></div><div class="book-guide-head-actions"><button class="book-guide-new-chat" type="button" id="bookGuideNewChat" aria-label="New chat" title="Start a new conversation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg><span>New chat</span></button><button class="book-guide-close" type="button" id="bookGuideClose" aria-label="Close the Library Assistant" title="Close assistant"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header>
   <div class="book-guide-workspace" id="bookGuideWorkspace">
@@ -339,8 +339,9 @@ function startBlankConversation(){
  $('bookGuideBookResults').hidden=true;
  $('bookGuideSend').disabled=true;
 }
+function portalAllowsGuide(){return !document.getElementById('accountCard')||Boolean(activeSession?.user&&document.body.dataset.account==='in'&&['admin','user'].includes(document.body.dataset.role));}
 function open(){
- if(!ready)init();if(!visible)return;
+ if(!ready)init();if(!visible||!portalAllowsGuide())return;
  if(!$('bookGuidePanel').hidden)return;
  startBlankConversation();
  returnFocus=document.activeElement;
@@ -358,7 +359,7 @@ function close(){
  const target=returnFocus?.isConnected?returnFocus:$('bookGuideFab');returnFocus=null;
  if(!target.hidden)target.focus({preventScroll:true});
 }
-function setVisible(value){visible=!!value;document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible;if(!visible)close();}
+function setVisible(value){visible=!!value&&portalAllowsGuide();document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible;if(!visible)close();}
 function setBooks(list){
  books=Array.isArray(list)?list.filter(b=>b&&String(b.title||'').trim()).map(safeBook)
   .filter((b,i,a)=>a.findIndex(v=>v.title===b.title&&v.isbn===b.isbn&&v.authors===b.authors)===i)

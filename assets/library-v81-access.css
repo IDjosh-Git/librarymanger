@@ -71,3 +71,7 @@
  :root body[data-account=out] #accountCard .auth-content{padding:22px!important}
 }
 @media(max-width:360px){:root body[data-account=out] #accountCard .access-role-switch{grid-template-columns:1fr}}
+
+/* Authentication portal: never render the launcher or panel until account access is verified. */
+:root[data-theme] body[data-account=out] .book-guide-root,:root[data-theme] body[data-account=in][data-role=pending] .book-guide-root{display:none!important}
+:root[data-theme] body .book-guide-root #bookGuideFab[hidden]{display:none!important}

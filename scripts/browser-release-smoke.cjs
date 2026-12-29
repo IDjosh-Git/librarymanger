@@ -107,6 +107,7 @@ async function run(){
     await page.goto(origin+pageName,{waitUntil:'domcontentloaded'});
     const initial=await page.evaluate(()=>({logoFill:getComputedStyle(document.querySelector('.lm-logo-base')).fill,oldLogo:!!document.querySelector('img[data-library-brand-logo][src="assets/book-logo.svg"]'),theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
     assert.equal(initial.theme,mode,pageName);
+    if(pageName==='/')assert(!await page.locator('#bookGuideFab').isVisible(),'AI must not appear on the sign-in page');
     assert.equal(initial.oldLogo,false,pageName);if(cached){assert.equal(initial.logoFill,'rgb(98, 70, 165)',pageName);assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
     else {assert.equal(initial.pending,true,pageName);assert.equal(initial.visibility,'hidden');}
     await page.evaluate(()=>window.__releaseFixtureBrand());
@@ -151,7 +152,9 @@ async function run(){
    }
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible());
    await quotaPage.locator('#showSignUp').click();
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible());
    assert(await quotaPage.locator('#signupFields').isVisible());
    await quotaPage.locator('[data-select-role="admin"]').click();
    assert(await quotaPage.locator('#signupAdminInvite').isVisible());
@@ -163,6 +166,7 @@ async function run(){
    await quotaPage.locator('#confirmPassword').fill('synthetic-password');
    await quotaPage.locator('#authSubmit').click();
    await quotaPage.locator('#accessVerification').waitFor({state:'visible'});
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible());
    assert.equal(await quotaPage.locator('#accessVerificationEmail').textContent(),'fixture@example.invalid');
    assert(!await quotaPage.locator('#libraryArea').isVisible());
    await quotaPage.locator('#resendConfirmation').click();
@@ -171,6 +175,9 @@ async function run(){
    await quotaPage.locator('#accessAlternate').click();
    await quotaPage.locator('#forgotPassword').click();
    assert.equal(await quotaPage.locator('#authSubmit').textContent(),'Send reset link');
+   assert(!await quotaPage.locator('#bookGuideFab').isVisible());
+   await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
+   assert(!await quotaPage.locator('#bookGuidePanel').isVisible());
    assert(!await quotaPage.locator('#password').isVisible());
    await auditPage(quotaPage,'password recovery '+mode);
    await quotaPage.locator('#authSubmit').click();
