@@ -105,3 +105,7 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
 #accountSettings .appearance-preview-dark :is(strong,svg){color:var(--text-dark-sample)!important}
 #accountSettings #appearancePreview .appearance-preview-primary{background:var(--preview-action)!important;color:var(--preview-on-brand)!important}
 #accountSettings #appearancePreview .appearance-preview-primary :is(span,strong){color:inherit!important}
+
+/* Inventory count labels and pagination follow the same accessible surface pair. */
+:root[data-theme] #libraryArea #inventory .inventory-quantity > div{background:var(--surface-brand-soft)!important;color:var(--text-on-brand-soft)!important;border-color:var(--border-default)!important}
+:root[data-theme] #libraryArea #inventory .inventory-quantity > div :is(span,strong,b){color:var(--text-on-brand-soft)!important;opacity:1}
