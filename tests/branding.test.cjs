@@ -85,9 +85,10 @@ function studio({readOnly=false, storage=new Map()}={}) {
  return {ids,documentElement,brandLabel,brandLogo,preset,server,controller,admin,sb,themeChanged:()=>themeChanged()};
 }
 
-test('branding controls start after the deferred script and lookup uses a native disclosure',()=>{
+test('branding palette starts before styles and controls initialize after parsing and lookup uses a native disclosure',()=>{
  const html=read('index.html');
- assert.match(html,/<script defer src="assets\/library-branding.js\?v=v8-theme2">/);
+ for(const page of ['index','reading-guide','book-of-the-week']){const source=read(page+'.html');assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('rel="stylesheet"'));assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('@supabase/supabase-js'));}
+ assert.match(html,/<script src="assets\/library-branding.js\?v=v8-first-paint1">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -107,7 +108,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=v8-theme2')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=v8-first-paint1')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -326,4 +327,14 @@ test('extreme pale palettes keep all dark soft surfaces readable',()=>{
   for(const surface of ['--app-brand-soft','--app-brand-soft-strong','--library-brand-tint'])assert(ratio(get(surface),get('--app-on-dark-layer'))>=4.5,primary+' '+secondary+' '+surface);
   assert(ratio(get('--app-brand-soft-strong'),get('--library-brand-ink'))>=4.5);
  }
+});
+
+test('cached published palette is available before the branding controller initializes',()=>{
+ const storage=new Map([['library_manager_published_branding_v1',JSON.stringify({primary_color:'#4338a0',secondary_color:'#6366b5',contrast_color:'#e3e2ff',button_style:'solid',ui_density:'compact',ui_corners:'soft'})],['library_manager_theme_v2','dark']]);
+ const {controller,documentElement}=studio({storage});
+ controller.bootstrap();
+ assert.equal(documentElement.dataset.theme,'dark');
+ assert.equal(documentElement.style.get('--color-primary'),'#4338a0');
+ assert.equal(documentElement.dataset.uiDensity,'compact');
+ assert(!('brandPending' in documentElement.dataset));
 });
