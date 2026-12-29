@@ -13,11 +13,13 @@ const mockSupabase='('+function(settings,pick){
  const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
  const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
  const loans=[];window.__fixtureCalls=[];
+ const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
+  const filters={};
   const single=()=>Promise.resolve({data:table==='library_app_settings'?settings:null,error:null});
-  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):[],error:null});
+  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
-  p=new Proxy({maybeSingle:single,single,then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
+  p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
   return p;
  }
  function client(){
@@ -46,6 +48,32 @@ const mockSupabase='('+function(settings,pick){
  }
  window.supabase={createClient:client};
 }.toString()+')('+JSON.stringify(settings)+','+JSON.stringify(pick)+');';
+// Run the accessibility engine against actual rendered pages, never just CSS source.
+const axeSource=require.resolve('axe-core/axe.min.js');
+const accessibilityFailures=[];
+async function auditPage(page,label){
+ await page.waitForTimeout(250);
+ if(!await page.evaluate(()=>Boolean(window.axe)))await page.addScriptTag({path:axeSource});
+ const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+ const violations=result.violations.map(v=>({rule:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
+ console.log('ACCESSIBILITY',JSON.stringify({label,passes:result.passes.length,incomplete:result.incomplete.map(x=>x.id),violations}));
+ if(violations.length)accessibilityFailures.push({label,violations});
+}
+async function switchTheme(page,mode){await page.evaluate(mode=>{if(document.documentElement.dataset.theme!==mode)document.getElementById('themeToggle').click();},mode);await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);await page.waitForTimeout(350);}
+async function reviewContrast(page,label){
+ await page.waitForTimeout(250);
+ const result=await page.evaluate(()=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');
+  function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);}
+  const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+  const pairs=['.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
+  return pairs.flatMap(selector=>{const el=[...document.querySelectorAll('#review '+selector)].find(x=>x.getClientRects().length);if(!el)return [];const foreground=rgb(getComputedStyle(el).color);let current=el,background=null;while(current){const css=getComputedStyle(current);if(css.backgroundImage!=='none')return [];const candidate=rgb(css.backgroundColor);if(candidate[3]===255){background=candidate;break;}current=current.parentElement;}if(!background)return [];return [{selector,ratio:ratio(foreground,background),foreground,background}];});
+ });
+ assert(result.length>=5,label+' missing rendered contrast checks');
+ for(const pair of result)assert(pair.ratio>=4.5,label+' '+JSON.stringify(pair));
+ console.log('RENDERED REVIEW CONTRAST',JSON.stringify({label,checks:result}));
+}
 async function run(){
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
@@ -60,7 +88,7 @@ async function run(){
  try{
   browser=await chromium.launch({channel:'chrome',headless:true});
   for(const mode of ['light','dark']){
-   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:900},colorScheme:mode});
+   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:1440,height:900},colorScheme:mode});
    await context.addInitScript(theme=>localStorage.setItem('library_manager_theme_v2',theme),mode);
    await context.route('**/*',async route=>{
     const url=route.request().url();
@@ -85,6 +113,7 @@ async function run(){
      assert(result.headerWidth>0,pageName+' header not visible');
      assert(result.overflow<=3,JSON.stringify({pageName,width,mode,...result}));
      console.log('Browser layout passed',pageName,mode,width);
+     if(width===390||width===1440)await auditPage(page,'public '+pageName+' '+mode+' '+width);
     }
     assert.deepEqual(errors,[],pageName+' JavaScript errors');
     await page.close();
@@ -109,7 +138,7 @@ async function run(){
    await context.close();
   }
   for(const role of ['admin','user']){
-   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:900}});
+   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:1440,height:900}});
    await context.addInitScript(r=>{window.__fixtureRole=r;localStorage.setItem('library_manager_theme_v2','light')},role);
    await context.route('**/*',async route=>{
     const url=route.request().url();
@@ -125,10 +154,60 @@ async function run(){
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
+   await auditPage(page,role+' initial light');
    if(role==='admin'){
+    await page.locator('[data-tab="review"]:visible').first().click();
+    await page.locator('#review.active').waitFor({state:'visible'});
+    await page.locator('#reviewCloudRefresh').click();
+    await page.locator('#review .review-queue-item').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#reviewReadyCount').textContent(),'1');
+    assert.equal(await page.locator('#reviewIncompleteCount').textContent(),'1');
+    await page.locator('#review .review-queue-item').nth(1).click();
+    assert(await page.locator('#review .scan-title-review-card:not(.review-card-inactive) .review-approve-button').isDisabled());
+    await page.locator('#review .review-queue-item').first().click();
+    assert(!await page.locator('#review .scan-title-review-card:not(.review-card-inactive) .review-approve-button').isDisabled());
+    await page.locator('#review [data-review-view]').click();
+    assert.equal(await page.locator('#review .scan-title-review-card:visible').count(),2);
+    await page.locator('#review [data-review-view]').click();
+    await page.locator('#scanReviewSearch').fill('unknown-cover');
+    await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===1);
+    await page.locator('#scanReviewSearchClear').click();
+    await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===2);
+    await page.locator('#review .review-queue-item').first().click();
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     for(const width of [390,1440]){
+      await page.setViewportSize({width,height:900});
+      await auditPage(page,'admin Review '+mode+' '+width);
+      await reviewContrast(page,'Review '+mode+' '+width);
+     }
+    }
+    // Exercise extreme and representative custom palettes on rendered controls.
+    for(const [primary,secondary] of [['#ffffff','#000000'],['#000000','#ffffff'],['#70263d','#a04d65']]){
+     await page.evaluate(([a,b])=>window.LibraryBranding.apply({app_name:'Validation Library',primary_color:a,secondary_color:b,contrast_color:b,button_style:'solid',ui_density:'compact',ui_corners:'soft'}),[primary,secondary]);
+     for(const mode of ['light','dark']){await switchTheme(page,mode);await reviewContrast(page,'Review '+primary+' '+mode);}
+    }
+    await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
+    await page.locator('[data-tab="accountSettings"]:visible').first().click();
+    await page.locator('#accountSettings.active').waitFor({state:'visible'});
+    if(!await page.locator('#accountSettings .branding-settings').evaluate(el=>el.open))await page.locator('#accountSettings .branding-settings > summary').click();
+    await page.locator('#appearanceTheme').selectOption('executive-navy');
+    assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
+    assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
+    await page.locator('#appearanceTheme').selectOption('custom');
+    assert(await page.locator('#appearanceCustomColors').isVisible());
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     await page.locator('#appearancePreviewTheme').selectOption(mode);
+     await auditPage(page,'admin Appearance '+mode);
+    }
+    await switchTheme(page,'light');
+    await page.locator('#accountSettings .branding-settings > summary').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+    await auditPage(page,'admin Inventory light');
+    await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();
     await page.locator('#lend.active').waitFor({state:'visible'});
    }
@@ -148,6 +227,8 @@ async function run(){
     await page.locator('#confirmReturn').click();
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
+    await auditPage(page,role+' Return light');
+    await switchTheme(page,'dark');await auditPage(page,role+' Return dark');await switchTheme(page,'light');
    }
    for(const width of [390,768,1440]){
     await page.setViewportSize({width,height:900});
@@ -159,6 +240,7 @@ async function run(){
    await context.close();
   }
   console.log('Browser theme, responsive overflow, role access, circulation and connection recovery checks passed.');
+  assert.equal(accessibilityFailures.length,0,JSON.stringify(accessibilityFailures));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

@@ -59,7 +59,7 @@
   transition:border-color .16s ease,box-shadow .16s ease;
 }
 #review .review-edit-form :is(input,select):focus {
-  border-color:var(--library-action,var(--app-brand));
+  border-color:var(--text-accent);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--app-brand) 16%,transparent);
 }
 #review .multi-photo-review,
@@ -96,7 +96,7 @@
   border:1px solid var(--app-brand-border,var(--lm65-border,var(--line)));
   border-radius:9px;
   background:var(--card,var(--lm65-surface));
-  color:var(--library-action,var(--app-brand));
+  color:var(--text-accent);
   font-size:1.1rem;
   font-weight:700;
   line-height:1;
@@ -140,10 +140,10 @@
   background:var(--app-brand-soft,var(--theme-surface-soft,var(--lm65-surface)));
 }
 #review .review-save-instructions {min-width:0;line-height:1.45;}
-#review .review-save-instructions strong {color:var(--library-action,var(--app-brand));}
+#review .review-save-instructions strong {color:var(--text-accent);}
 #review .review-approve-button,
 #review #reviewSaveCorrected {
-  border:1px solid var(--library-action,var(--app-brand))!important;
+  border:1px solid var(--border-strong)!important;
   border-radius:12px!important;
   background:var(--library-action,var(--app-brand))!important;
   color:var(--library-action-text,var(--app-on-brand,var(--lm65-surface)))!important;
@@ -189,7 +189,7 @@
   border:1px solid var(--app-brand-border,var(--lm65-border,var(--line)));
   border-radius:9px;
   background:var(--card,var(--lm65-surface));
-  color:var(--library-action,var(--app-brand));
+  color:var(--text-accent);
   font-size:0;
   font-weight:750;
 }
@@ -204,13 +204,13 @@
 #libraryArea #review :is(.review-approve-button,#reviewSaveCorrected) {
   background:var(--library-action,var(--app-brand))!important;
   color:var(--library-action-text,var(--app-on-brand,var(--lm65-surface)))!important;
-  border-color:var(--library-action,var(--app-brand))!important;
-  box-shadow:0 8px 20px color-mix(in srgb,var(--library-action,var(--app-brand)) 28%,transparent);
+  border-color:var(--text-accent)!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--app-brand) 28%,transparent);
 }
 :root[data-theme="dark"] #libraryArea #review :is(.review-approve-button,#reviewSaveCorrected) {
   background:var(--library-action,var(--app-brand))!important;
   color:var(--library-action-text,var(--app-on-brand,var(--lm65-surface)))!important;
-  border-color:var(--library-action,var(--app-brand))!important;
+  border-color:var(--text-accent)!important;
 }
 
 
@@ -222,17 +222,17 @@
   padding:0!important;
 }
 #review .review-save-instructions {padding:0!important;background:transparent!important;box-shadow:none!important;}
-#review .review-save-instructions strong {color:var(--library-action,var(--app-brand));}
+#review .review-save-instructions strong {color:var(--text-accent);}
 #libraryArea #review :is(.review-primary-lookup .review-smart-primary,.review-approve-button,#reviewSaveCorrected) {
   background:var(--library-action,var(--app-brand))!important;
   color:var(--library-action-text,var(--app-on-brand,var(--lm65-surface)))!important;
-  border-color:var(--library-action,var(--app-brand))!important;
-  box-shadow:0 8px 20px color-mix(in srgb,var(--library-action,var(--app-brand)) 28%,transparent);
+  border-color:var(--text-accent)!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--app-brand) 28%,transparent);
 }
 :root[data-theme="dark"] #libraryArea #review :is(.review-primary-lookup .review-smart-primary,.review-approve-button,#reviewSaveCorrected) {
   background:var(--library-action,var(--app-brand))!important;
   color:var(--library-action-text,var(--app-on-brand,var(--lm65-surface)))!important;
-  border-color:var(--library-action,var(--app-brand))!important;
+  border-color:var(--text-accent)!important;
 }
 
 
@@ -242,7 +242,7 @@
   align-items:center;
   gap:8px;
   min-height:24px;
-  color:var(--library-action,var(--app-brand));
+  color:var(--text-accent);
   font-size:.84rem;
   font-weight:700;
   line-height:1.35;

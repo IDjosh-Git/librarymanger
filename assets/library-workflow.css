@@ -32,7 +32,7 @@
   border-radius: .75rem;
   background: var(--theme-surface, var(--surface, Canvas));
   color: var(--theme-ink, var(--ink, CanvasText));
-  box-shadow: 0 8px 20px #0002;
+  box-shadow: 0 8px 20px var(--shadow-color);
 }
 [data-inventory-display-choices] label { display: flex; gap: .5rem; align-items: center; }
 [data-inventory-display-choices] input { width: auto; margin: 0; }
