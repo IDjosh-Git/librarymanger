@@ -284,7 +284,8 @@ async function run(){
     await page.locator('#accountSettings .branding-settings > summary').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
-    await page.locator('#inventory').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+    await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#bookTable input[data-inventory-edit="title"]').first().inputValue(),'Validation Copy');
     await auditPage(page,'admin Inventory light');
     await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();

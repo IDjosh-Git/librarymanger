@@ -123,3 +123,8 @@
  :root body .book-guide-root .book-guide-head{padding-block:5px!important}
 }
 @media(prefers-reduced-motion:reduce){:root body :is(.bottomnav,.book-grid,.book-guide-panel,.mobile-menu-sheet){transition:none!important;animation:none!important}}
+
+/* Keep the desktop assistant docked at the trailing edge; the phone retains the full-screen sheet. */
+@media(min-width:1024px){
+ :root body .book-guide-root .book-guide-panel:not([hidden]){position:fixed!important;inset:auto max(20px,env(safe-area-inset-right,0px)) 80px auto!important;width:min(840px,calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;height:min(780px,calc(100dvh - 100px))!important;max-height:calc(100dvh - 100px)!important;transform:none!important}
+}
