@@ -103,7 +103,8 @@
     "deploymentEnabled": {
       "library-manager-v7-validation": false,
       "feature/v8-appearance-review-studio": false,
-      "hotfix/v8-first-paint-theme": false
+      "hotfix/v8-first-paint-theme": false,
+      "feature/v81-access-branding": false
     }
   },
   "buildCommand": "npm run build:css",

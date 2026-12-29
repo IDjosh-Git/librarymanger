@@ -109,40 +109,27 @@
   }
   return {background:`linear-gradient(125deg, ${a}, ${end})`,foreground,adjusted:end!==b};
  }
- let logoTemplatePromise;
- const logoCache=new Map();
+ // The default mark is inline. The same synchronous artwork supplies the favicon.
  function brandedLogoSource(primary,secondary){
-  const key=primary.toLowerCase()+'|'+secondary.toLowerCase();
-  if(logoCache.has(key))return Promise.resolve(logoCache.get(key));
-  if(!logoTemplatePromise)logoTemplatePromise=fetch('assets/book-logo.svg').then(response=>{
-   if(!response.ok)throw new Error('Unable to load the default library logo.');
-   return response.text();
-  }).catch(error=>{logoTemplatePromise=null;throw error;});
-  return logoTemplatePromise.then(template=>{
-   const replacements=[
-    ['#144E58',primary],['#1D727A',secondary],['#49A6A3',blend(primary,secondary,.55)],
-    ['#9AE7D9',blend(secondary,'#ffffff',.52)],['#43BDBA',secondary],
-    ['#174B6B',blend(primary,'#000000',.24)],['#0D6C7F',blend(secondary,primary,.35)],
-    ['#DDF5F2',blend(primary,'#ffffff',.90)],['#FFFFFF',ink(primary)],
-    ['#FFE6AA',blend(secondary,'#ffffff',.62)],['#EFB864',blend(primary,secondary,.48)],
-    ['#D7ECFF',blend(primary,'#ffffff',.82)],['#C4E8F0',blend(secondary,'#ffffff',.70)],['#8AAEC8',blend(primary,'#ffffff',.43)]
-   ];
-   const lookup=new Map(replacements.map(([from,to])=>[from.toLowerCase(),to]));
-   const svg=template.replace(/#[0-9a-f]{6}\b/gi,token=>lookup.get(token.toLowerCase())||token);
-   const source='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-   if(logoCache.size>=12)logoCache.delete(logoCache.keys().next().value);
-   logoCache.set(key,source);
-   return source;
-  });
+  const markup=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="${primary}"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="${ink(primary)}" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="${ink(primary)}" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="${secondary}" stroke="${ink(primary)}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup);
  }
  function setLogoSource(img,url,primary,secondary){
-  const request=String((Number(img.dataset.brandLogoRequest)||0)+1);
-  img.dataset.brandLogoRequest=request;
-  if(url){img.src=url;return;}
-  img.src='assets/book-logo.svg';
-  brandedLogoSource(primary,secondary).then(source=>{
-   if(img.dataset.brandLogoRequest===request)img.src=source;
-  }).catch(error=>console.error('Unable to apply the selected palette to the default library logo.',error));
+  if(!img)return;
+  const parent=img.parentElement;
+  const source=url||brandedLogoSource(primary,secondary);
+  if(img.getAttribute?.('src')!==source&&img.src!==source)img.src=source;
+  img.hidden=!url;
+  if(parent)parent.dataset.brandImage=url?'custom':'default';
+  img.onerror=url?()=>{if(img.src===source){img.hidden=true;if(parent)parent.dataset.brandImage='default';}}:null;
+ }
+ function syncFavicon(a,b){
+  const favicon=document.querySelector?.('link[rel="icon"]');
+  if(!favicon||document.documentElement.hasAttribute?.('data-brand-pending'))return;
+  const custom=safeLogo(state.logo_url);
+  const source=custom||brandedLogoSource(a,b);
+  if(favicon.getAttribute('href')!==source)favicon.href=source;
+  if(custom)favicon.removeAttribute('type');else favicon.type='image/svg+xml';
  }
  function generatePalette(settings,dark){
  const a=validHex(settings.primary_color)?settings.primary_color:DEFAULT.primary_color,b=validHex(settings.secondary_color)?settings.secondary_color:DEFAULT.secondary_color,c=validHex(settings.contrast_color)?settings.contrast_color:DEFAULT.contrast_color;
@@ -236,7 +223,7 @@
  return {root,a,b};
  }
  let startupTimer;
- function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}}
+ function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}syncFavicon(validHex(state.primary_color)?state.primary_color:DEFAULT.primary_color,validHex(state.secondary_color)?state.secondary_color:DEFAULT.secondary_color);}
  // Called synchronously in the head, before the stylesheets or any remote scripts.
  function bootstrap(){
   const root=document.documentElement;
@@ -252,14 +239,7 @@
  const name=safeName(state.app_name)||DEFAULT.app_name;
  document.querySelectorAll('[data-library-brand-name]').forEach(el=>el.textContent=name);
  document.querySelectorAll('[data-library-brand-logo]').forEach(img=>setLogoSource(img,safeLogo(state.logo_url),a,b));
- const favicon=document.querySelector?.('link[rel="icon"]');
- if(favicon){
-  const revision=String((Number(favicon.dataset.brandRevision)||0)+1);
-  favicon.dataset.brandRevision=revision;
-  const custom=safeLogo(state.logo_url);
-  if(custom){favicon.href=custom;favicon.removeAttribute('type');}
-  else brandedLogoSource(a,b).then(source=>{if(favicon.dataset.brandRevision===revision){favicon.href=source;favicon.type='image/svg+xml';}}).catch(()=>{});
- }
+ syncFavicon(a,b);
  document.querySelectorAll('[data-library-brand-home]').forEach(el=>el.setAttribute('aria-label',name+' home'));
  document.title=root.dataset.libraryPageTitle?root.dataset.libraryPageTitle+' | '+name:name+' | Library Workspace';
  }

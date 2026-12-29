@@ -23,7 +23,7 @@ const mockSupabase='('+function(settings,pick){
   return p;
  }
  function client(){
-  return {auth:{signInWithPassword:async()=>({data:{session:null},error:{status:402,message:'Service for this project is restricted due to the following violations: exceed_cached_egress_quota.'}}),getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+  return {auth:{signUp:async({email})=>{window.__fixtureCalls.push({name:'signup',email});return {data:{user:{id:uid},session:null},error:null};},resend:async({email})=>{window.__fixtureCalls.push({name:'resend',email});return {error:null};},resetPasswordForEmail:async email=>{window.__fixtureCalls.push({name:'recovery',email});return {error:null};},signInWithPassword:async()=>({data:{session:null},error:{status:402,message:'Service for this project is restricted due to the following violations: exceed_cached_egress_quota.'}}),getSession:async()=>({data:{session},error:null}),getUser:async()=>({data:{user:session?.user||null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
     from:query,rpc:async(name,args)=>{
       window.__fixtureCalls.push({name,args});
       if(name==='library_resolve_my_role')return {data:role,error:null};
@@ -105,13 +105,14 @@ async function run(){
    for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
     const page=await context.newPage();
     await page.goto(origin+pageName,{waitUntil:'domcontentloaded'});
-    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
+    const initial=await page.evaluate(()=>({logoFill:getComputedStyle(document.querySelector('.lm-logo-base')).fill,oldLogo:!!document.querySelector('img[data-library-brand-logo][src="assets/book-logo.svg"]'),theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
     assert.equal(initial.theme,mode,pageName);
-    if(cached){assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
+    assert.equal(initial.oldLogo,false,pageName);if(cached){assert.equal(initial.logoFill,'rgb(98, 70, 165)',pageName);assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
     else {assert.equal(initial.pending,true,pageName);assert.equal(initial.visibility,'hidden');}
     await page.evaluate(()=>window.__releaseFixtureBrand());
     await page.waitForFunction(primary=>!document.documentElement.hasAttribute('data-brand-pending')&&document.documentElement.style.getPropertyValue('--color-primary')===primary,settings.primary_color);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).visibility),'visible');
+    assert.equal(await page.locator('.lm-logo-base').first().evaluate(el=>getComputedStyle(el).fill),'rgb(98, 70, 165)');
     console.log('FIRST PAINT',JSON.stringify({pageName,mode,cached,initial}));
     await page.close();
    }
@@ -150,6 +151,31 @@ async function run(){
    }
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   await quotaPage.locator('#showSignUp').click();
+   assert(await quotaPage.locator('#signupFields').isVisible());
+   await quotaPage.locator('[data-select-role="admin"]').click();
+   assert(await quotaPage.locator('#signupAdminInvite').isVisible());
+   await quotaPage.locator('[data-select-role="user"]').click();
+   assert(!await quotaPage.locator('#signupAdminInvite').isVisible());
+   for(const width of [390,1440]){await quotaPage.setViewportSize({width,height:900});await auditPage(quotaPage,'signup '+mode+' '+width);assert(await quotaPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));}
+   await quotaPage.locator('#email').fill('fixture@example.invalid');
+   await quotaPage.locator('#password').fill('synthetic-password');
+   await quotaPage.locator('#confirmPassword').fill('synthetic-password');
+   await quotaPage.locator('#authSubmit').click();
+   await quotaPage.locator('#accessVerification').waitFor({state:'visible'});
+   assert.equal(await quotaPage.locator('#accessVerificationEmail').textContent(),'fixture@example.invalid');
+   assert(!await quotaPage.locator('#libraryArea').isVisible());
+   await quotaPage.locator('#resendConfirmation').click();
+   await quotaPage.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='resend'));
+   await auditPage(quotaPage,'email verification '+mode);
+   await quotaPage.locator('#accessAlternate').click();
+   await quotaPage.locator('#forgotPassword').click();
+   assert.equal(await quotaPage.locator('#authSubmit').textContent(),'Send reset link');
+   assert(!await quotaPage.locator('#password').isVisible());
+   await auditPage(quotaPage,'password recovery '+mode);
+   await quotaPage.locator('#authSubmit').click();
+   await quotaPage.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='recovery'));
+   await quotaPage.locator('#accessAlternate').click();
    await quotaPage.locator('#email').fill('fixture@example.invalid');
    await quotaPage.locator('#password').fill('synthetic-password');
    await quotaPage.locator('#authSubmit').click();
@@ -185,6 +211,12 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   const fab=page.locator('#bookGuideFab');await fab.waitFor({state:'visible'});
+   const launcher=await fab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,inner:getComputedStyle(el.querySelector('.book-guide-fab-symbol')).borderTopWidth}));
+   assert.equal(launcher.border,'0px');assert.equal(launcher.inner,'0px');
+   await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
+   await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
+   console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
    if(role==='admin'){
     await page.locator('[data-tab="review"]:visible').first().click();
     await page.locator('#review.active').waitFor({state:'visible'});
