@@ -6,15 +6,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="">
+<link rel="icon" type="image/svg+xml">
 <style>html[data-brand-pending]{background:Canvas!important;color:CanvasText!important}html[data-brand-pending] body{visibility:hidden!important}</style>
-<script src="assets/library-branding.js?v=v8-first-paint1"></script>
+<script src="assets/library-branding.js?v=v81-access1"></script>
 <script>window.LibraryBranding?.bootstrap()</script>
 <link rel="stylesheet" href="assets/library-color-tokens.css?v=rc79">
 <meta name="description" content="Library Manager: shared book inventory, scanning, shelf imports, lending, returns and overdue tracking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
 <title>Library Manager | Modern Library Workspace</title>
 <script src="assets/feature-scripts.js?v=1"></script>
 <script src="assets/book-identifiers.js?v=5.36.0"></script>
@@ -288,21 +289,23 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="/assets/connection-state.css">
 <link rel="stylesheet" href="assets/library-v8-defaults.css?v=1">
 <link rel="stylesheet" href="assets/library-v8-theme.css?v=2">
+<link rel="stylesheet" href="assets/library-v81-access.css?v=1">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
 <script>document.addEventListener("DOMContentLoaded",()=>{const bar=document.getElementById("pageProgress");if(bar)requestAnimationFrame(()=>bar.classList.add("is-complete"));},{once:true})</script>
-<header><div class="head"><div class="brand"><div class="logo" aria-hidden="true"><img src="assets/book-logo.svg" alt="" class="brand-logo-image" data-library-brand-logo></div><div class="brand-wordmark"><span class="brand-overline">COLLECTION &amp; CIRCULATION</span><h1><span data-library-brand-name>Library Manager</span><span class="sr-only"> · Your library workspace</span></h1><p>Every book in its place. Every loan in view.</p></div></div><div class="header-context" aria-hidden="true"><span>LIBRARY WORKSPACE</span><strong id="headerContextName">Overview</strong></div><div class="head-actions"><button type="button" id="notificationBell" class="notification-bell" hidden aria-label="View overdue notifications" aria-controls="notifications" title="Overdue notifications"><svg class="app-icon header-action-glyph" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span id="notificationCount" class="notification-count" hidden>0</span></button><button type="button" id="themeToggle" class="theme-switch" aria-label="Switch to dark mode" aria-pressed="false" title="Switch color theme"><svg class="mode-symbol mode-moon app-icon" aria-hidden="true"><use href="assets/icons.svg#moon"></use></svg><svg class="mode-symbol mode-sun app-icon" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg><span id="themeLabel" class="sr-only">Dark mode</span></button><button type="button" id="commandOpen" class="header-icon-button" aria-label="Search pages and open quick actions" aria-haspopup="dialog" aria-controls="commandBackdrop" title="Search and quick actions (Ctrl+K)"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span class="header-shortcut" aria-hidden="true">K</span></button></div></div></header>
+<header><div class="head"><div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden alt="" class="brand-logo-image" data-library-brand-logo></div><div class="brand-wordmark"><span class="brand-overline">COLLECTION &amp; CIRCULATION</span><h1><span data-library-brand-name>Library Manager</span><span class="sr-only"> · Your library workspace</span></h1><p>Every book in its place. Every loan in view.</p></div></div><div class="header-context" aria-hidden="true"><span>LIBRARY WORKSPACE</span><strong id="headerContextName">Overview</strong></div><div class="head-actions"><button type="button" id="notificationBell" class="notification-bell" hidden aria-label="View overdue notifications" aria-controls="notifications" title="Overdue notifications"><svg class="app-icon header-action-glyph" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span id="notificationCount" class="notification-count" hidden>0</span></button><button type="button" id="themeToggle" class="theme-switch" aria-label="Switch to dark mode" aria-pressed="false" title="Switch color theme"><svg class="mode-symbol mode-moon app-icon" aria-hidden="true"><use href="assets/icons.svg#moon"></use></svg><svg class="mode-symbol mode-sun app-icon" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg><span id="themeLabel" class="sr-only">Dark mode</span></button><button type="button" id="commandOpen" class="header-icon-button" aria-label="Search pages and open quick actions" aria-haspopup="dialog" aria-controls="commandBackdrop" title="Search and quick actions (Ctrl+K)"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span class="header-shortcut" aria-hidden="true">K</span></button></div></div></header>
 <main id="mainContent"><div class="layout">
 
 <section class="card auth" id="accountCard" aria-label="Library account and navigation">
   <div class="auth-showcase">
     <div class="auth-showcase-inner">
-      <div class="auth-showcase-brand"><span class="auth-brand-symbol" aria-hidden="true"><img src="assets/book-logo.svg" alt="" class="brand-logo-image auth-logo-image" data-library-brand-logo></span><span data-library-brand-name>Library Manager</span></div>
+      <div class="auth-showcase-brand"><span class="auth-brand-symbol" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden alt="" class="brand-logo-image auth-logo-image" data-library-brand-logo></span><span data-library-brand-name>Library Manager</span></div>
       <div class="auth-showcase-copy">
-        <h2>Your library<br><em>in one place.</em></h2>
-        <p>Discover this week’s featured book or sign in to your library account.</p>
+        <span class="access-kicker">YOUR DIGITAL LIBRARY</span><h2>Discover more.<br><em>Read without limits.</em></h2>
+        <p>A smarter way to explore, borrow and manage your library collection.</p>
+        <div class="access-art" aria-hidden="true"><svg viewBox="0 0 320 112" fill="none"><path d="M18 102h284" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/><g fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-opacity=".65" stroke-width="1.4"><rect x="35" y="30" width="27" height="72" rx="3"/><rect x="67" y="14" width="31" height="88" rx="3"/><rect x="103" y="40" width="24" height="62" rx="3"/><rect x="132" y="8" width="35" height="94" rx="3"/><rect x="172" y="24" width="28" height="78" rx="3"/><rect x="205" y="38" width="26" height="64" rx="3"/><rect x="236" y="19" width="37" height="83" rx="3"/></g><path d="M42 42h13m19-16h17m19 26h10m19-32h21m19 16h14m19 14h12m20-19h23M42 89h13m19 0h17m19 0h10m19 0h21m19 0h14m19 0h12m20 0h23" stroke="currentColor" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/></svg></div>
       </div>
       <div class="ux-public-paths"><a class="ux-explore" href="book-of-the-week.html">Book of the Week <span aria-hidden="true">→</span></a><button type="button" class="ux-staff" id="uxStaffSignIn">Sign in <span aria-hidden="true">→</span></button></div>
       <a class="showcase-contact-link" hidden href="#publicContactArea">Contact the library <span aria-hidden="true">↗</span></a>
@@ -310,7 +313,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </div>
   <div class="pad auth-content">
 <div class="sidebar-title"><strong><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg> &nbsp; Your workspace</strong><span id="authBadge" class="badge">Sign in</span></div>
-<div class="auth-form-heading"><span class="auth-form-eyebrow">SECURE ACCOUNT ACCESS</span><h2>Access your account<span class="auth-heading-dot">.</span></h2><p>Readers can access their library account. Staff can sign in to manage library operations.</p></div><p class="sidebar-lead">Secure access to shared library tasks and records.</p>
+<div class="auth-form-heading"><span class="auth-form-eyebrow">SECURE ACCOUNT ACCESS</span><h2>Welcome back<span class="auth-heading-dot">.</span></h2><p>Sign in to continue to your library.</p></div><p class="sidebar-lead">Secure access to shared library tasks and records.</p>
 <div id="loggedOut" class="auth-form">
   <div class="auth-switch" role="group" aria-label="Account access">
     <button type="button" id="showSignIn" class="active" aria-pressed="true">Sign In</button>
@@ -318,9 +321,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </div>
   <p id="authIntro" class="auth-intro">Sign in with your existing account. Staff access requires an approved staff account.</p>
   <form id="accountForm" autocomplete="on">
+    <div id="accessIdentity">
     <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-    <label for="password">Password</label><div class="auth-password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="auth-reveal" type="button" id="passwordReveal" aria-label="Show password" aria-pressed="false">Show</button></div>
-    <div id="signupFields" hidden>
+    </div><div id="accessPassword"><label for="password">Password</label><div class="auth-password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="auth-reveal" type="button" id="passwordReveal" aria-label="Show password" aria-pressed="false">Show</button></div>
+    </div><div id="signupFields" hidden>
+      <p class="auth-hint" id="accessPasswordHint">Use at least 8 characters.</p>
       <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat your password">
     </div>
     <div class="access-role-control" id="accessRoleControl" hidden>
@@ -339,11 +344,13 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       <input id="signupInviteCode" type="password" spellcheck="false" autocomplete="off" maxlength="160" placeholder="Enter the private code from your administrator">
       <p class="auth-hint">Admin access requires a valid invitation and a verified email.</p>
     </div>
-    <button id="authSubmit" type="submit">Sign In</button>
+    <button id="authSubmit" type="submit">Sign in securely</button>
   </form>
+  <div id="accessVerification" class="access-verification" hidden><div class="access-state-symbol" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#check-circle"></use></svg></div><h3>Check your inbox</h3><p>Follow the confirmation link if your account is awaiting verification. Check spam or request another email below.</p><p id="accessVerificationEmail"></p></div>
   <div class="auth-links"><button type="button" id="forgotPassword" class="textbtn">Forgot password?</button><button type="button" id="resendConfirmation" class="textbtn" hidden>Resend confirmation email</button></div><p id="authEmailHelp" class="auth-hint auth-email-help" hidden>Already registered? Use Sign In or Forgot password. Confirmation emails are only for accounts awaiting verification.</p>
+  <p class="access-switch-prompt"><span id="accessPrompt">New to the library?</span> <button type="button" class="textbtn" id="accessAlternate">Create an account</button></p><p class="access-trust"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Secure account access</p>
 </div>
-<div id="recoveryPanel" hidden class="recovery-panel"><strong>Set a new password</strong><p class="auth-hint">Enter a new password for your account.</p><input id="newPassword" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)"><button id="updatePassword" type="button" class="green" style="width:100%;margin-top:8px">Update Password</button></div>
+<div id="recoveryPanel" hidden class="recovery-panel"><h3>Set a new password</h3><p class="auth-hint">Choose a new password of at least 8 characters.</p><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)"><button id="updatePassword" type="button" class="green" style="width:100%;margin-top:8px">Update Password</button></div>
 <div id="roleGate" class="role-gate" role="status" aria-live="polite" hidden><p id="roleGateText">Checking account permissions…</p><button id="roleGateRetry" type="button" class="green">Retry permissions</button> <button id="roleGateSignOut" type="button" class="light">Sign out / change account</button></div>
 <div id="loggedIn" hidden>
 <div class="workspace-account" aria-label="Current account">
@@ -438,7 +445,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       </div>
       <div class="appearance-preview" id="appearancePreview" data-preview-theme="light">
         <div class="appearance-preview-nav">
-          <span class="appearance-preview-mark"><img id="appearancePreviewLogo" src="assets/book-logo.svg" alt="" width="36" height="36"></span>
+          <span class="appearance-preview-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden id="appearancePreviewLogo" alt="" width="36" height="36"></span>
           <strong id="appearancePreviewName">Library Manager</strong>
         </div>
         <div class="appearance-preview-actions"><span class="appearance-preview-primary">Add new book</span><span class="appearance-preview-secondary">View catalogue</span></div>
@@ -1032,6 +1039,7 @@ async function ensureMemberRole(){
 }
 
 function setAuthMode(mode){
+ if(authBusy)return;
  // If an existing user entered a valid-looking admin code in Create Account before
  // switching to Sign In, retain it only for this browser session. The database
  // still verifies the code and user's confirmed email before granting access.
@@ -1040,17 +1048,18 @@ function setAuthMode(mode){
    if(/^\S+@\S+\.\S+$/.test(email)&&code)savePendingAdminAccess(email,code);
  }
  authMode=mode;const creating=mode==="signup";
- document.querySelector(".auth-form-heading h2").innerHTML=creating?'Create an account<span class="auth-heading-dot">.</span>':'Welcome back<span class="auth-heading-dot">.</span>';
+ $('loggedOut').dataset.accessView=creating?'signup':'signin';$('accountForm').hidden=false;$('accessVerification').hidden=true;$('accessPassword').hidden=false;$('password').required=true;$('authSubmit').disabled=authBusy;$('forgotPassword').hidden=creating;$('accessPrompt').textContent=creating?'Already have an account?':'New to the library?';$('accessAlternate').textContent=creating?'Sign in':'Create an account';
+ document.querySelector(".auth-form-heading h2").innerHTML=creating?'Start your next chapter<span class="auth-heading-dot">.</span>':'Welcome back<span class="auth-heading-dot">.</span>';
  document.querySelector('.auth-form-heading p').textContent=creating?'Create your library account in minutes.':'Sign in to your library workspace.';
  $('signupFields').hidden=!creating;$('confirmPassword').required=creating;
  // Roles are chosen only at registration. Sign-in uses the verified Supabase role.
  $('accessRoleControl').hidden=!creating;
  $('password').autocomplete=creating?'new-password':'current-password';$('password').minLength=creating?8:1;
- $('authSubmit').textContent=creating?'Create My Account':'Sign In';
+ $('authSubmit').textContent=creating?'Create account':'Sign in securely';
  $('showSignIn').classList.toggle('active',!creating);$('showSignUp').classList.toggle('active',creating);
  $('showSignIn').setAttribute('aria-pressed',String(!creating));$('showSignUp').setAttribute('aria-pressed',String(creating));
- $('authIntro').textContent=creating?'Choose User or Admin below. Admin registration requires a private access code.':'Enter your email and password. We will open your account’s assigned workspace automatically.';
- $('resendConfirmation').hidden=!creating;
+ $('authIntro').textContent=creating?'Choose Reader or Staff. Staff accounts require a private invitation.':'Use your email and password. Your assigned workspace opens automatically.';
+ $('resendConfirmation').hidden=true;
  $('authEmailHelp').hidden=!creating;
  updateSignupRole();
 }
@@ -1207,7 +1216,7 @@ async function signIn(){
  if(!email||!password)return msg("Enter your email and password.","warn");
  // No workspace choice on sign-in: the database role determines navigation.
  // Pending registration codes (from a previous sign-up) are verified server-side by ensureMemberRole().
- authBusy=true;$("authSubmit").disabled=true;msg("Signing in...");
+ authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Signing in...");
  try{
   let {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
   if(!data?.session)throw new Error("No session was created. Confirm your email if required.");
@@ -1216,7 +1225,7 @@ async function signIn(){
     msg('Signed in. Your '+(isAdmin()?'administrator':'Library Member')+' workspace is ready.','ok');
   }
  }catch(e){msg(authError(e),"err");if(e?.code==="email_not_confirmed"||/confirm/i.test(String(e?.message||""))){$("resendConfirmation").hidden=false;$("authEmailHelp").hidden=false}}
- finally{authBusy=false;$("authSubmit").disabled=false}
+ finally{authBusy=false;$("authSubmit").disabled=false;$("authSubmit").removeAttribute("aria-busy")}
 }
 async function signUp(){
  if(authBusy)return;let email=$("email").value.trim(),password=$("password").value,confirm=$("confirmPassword").value;
@@ -1226,7 +1235,7 @@ async function signUp(){
  const creatingAdmin=$('signupAccessRole').value==='admin',inviteCode=$('signupInviteCode').value.trim();
  if(!creatingAdmin)clearPendingAdminAccess();
  if(creatingAdmin&&!inviteCode)return msg('Enter the private administrator access code before creating an admin account.','warn');
- authBusy=true;$("authSubmit").disabled=true;msg("Creating your personal account...");
+ authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Creating your personal account...");
  try{
   if(creatingAdmin){
     const linked=readPendingAdminInvite();
@@ -1236,12 +1245,12 @@ async function signUp(){
   const options=authRedirectOptions();let {data,error}=await sb.auth.signUp({email,password,options});if(error)throw error;
   if(data?.session){session=data.session;authUI();await reloadAll();if(memberRole)msg(isAdmin()?"Administrator account activated.":"Account is ready. No confirmation email is needed; you are signed in.","ok")}
   else{
-   $("resendConfirmation").hidden=false;
+   showAccessVerification(email);
    $("authEmailHelp").hidden=false;
    msg("If this is a new account, check "+email+" for a confirmation link (including spam). If you registered previously, use Sign In instead; an already-confirmed account will not receive another signup email. "+(creatingAdmin?"After confirmation, sign in to activate your administrator access code.":"If the message does not arrive, try Resend confirmation below."),"ok");
   }
  }catch(e){if(creatingAdmin){clearPendingAdminInvite();clearPendingAdminAccess()}$("resendConfirmation").hidden=false;$("authEmailHelp").hidden=false;msg(authError(e),"err")}
- finally{authBusy=false;$("authSubmit").disabled=false}
+ finally{authBusy=false;$("authSubmit").disabled=false;$("authSubmit").removeAttribute("aria-busy")}
 }
 let resendConfirmationBusy=false,lastConfirmationRequest=0;
 async function resendConfirmation(){
@@ -5321,8 +5330,30 @@ $('createAdminInvite').onclick=createAdminInvite;
 $('copyAdminAccessCode').onclick=async()=>{const code=$('adminAccessCodeResult').textContent;try{await navigator.clipboard.writeText(code);msg('Administrator code copied. Share it privately.','ok')}catch{msg('Clipboard unavailable. Select and copy the displayed code.','warn')}};
 
 $("passwordReveal").onclick=()=>{const field=$("password"),revealed=field.type==="text";field.type=revealed?"password":"text";$("passwordReveal").textContent=revealed?"Show":"Hide";$("passwordReveal").setAttribute("aria-label",revealed?"Show password":"Hide password");$("passwordReveal").setAttribute("aria-pressed",String(!revealed));};
-$("accountForm").onsubmit=e=>{e.preventDefault();authMode==="signup"?signUp():signIn()};
-$("forgotPassword").onclick=forgotPassword;$("resendConfirmation").onclick=resendConfirmation;$("updatePassword").onclick=updatePassword;
+$("accountForm").onsubmit=e=>{e.preventDefault();if($('loggedOut').dataset.accessView==='recovery')void requestAccessRecovery();else authMode==="signup"?signUp():signIn()};
+function showAccessRecovery(){
+ if(authBusy)return;
+ setAuthMode('signin');$('loggedOut').dataset.accessView='recovery';
+ $('accessPassword').hidden=true;$('password').required=false;$('authSubmit').textContent='Send reset link';$('forgotPassword').hidden=true;
+ document.querySelector('.auth-form-heading h2').textContent='Reset your password';
+ document.querySelector('.auth-form-heading p').textContent='We will email a secure reset link.';
+ $('authIntro').textContent='Enter the email address associated with your account.';
+ $('accessPrompt').textContent='Remember your password?';$('accessAlternate').textContent='Back to sign in';$('email').focus();
+}
+async function requestAccessRecovery(){
+ if(authBusy)return;authBusy=true;$('authSubmit').disabled=true;$('authSubmit').setAttribute('aria-busy','true');
+ try{await forgotPassword();}catch(error){msg(authError(error),'err');}
+ finally{authBusy=false;$('authSubmit').disabled=false;$('authSubmit').removeAttribute('aria-busy');}
+}
+function showAccessVerification(email){
+ $('loggedOut').dataset.accessView='verification';$('accountForm').hidden=true;$('accessVerification').hidden=false;$('accessVerificationEmail').textContent=email;
+ $('resendConfirmation').hidden=false;$('forgotPassword').hidden=true;$('accessPrompt').textContent='Confirmed your email?';$('accessAlternate').textContent='Back to sign in';
+ document.querySelector('.auth-form-heading h2').textContent='Verify your email';
+ document.querySelector('.auth-form-heading p').textContent='One more step to access your library.';
+}
+$('accessAlternate').onclick=()=>{if(authBusy)return;setAuthMode($('loggedOut').dataset.accessView==='signin'?'signup':'signin');};
+
+$("forgotPassword").onclick=showAccessRecovery;$("resendConfirmation").onclick=resendConfirmation;$("updatePassword").onclick=updatePassword;
 $("signOut").onclick=signOut;$("roleGateSignOut").onclick=signOut;$('roleGateRetry').onclick=async()=>{if(await ensureMemberRole())await reloadAll()};$("reload").onclick=reloadAll;$("reloadLoans").onclick=reloadAll;
 $("bookTable").addEventListener("focusout",async e=>{let c=e.target.closest('[contenteditable][data-field="shelf_location"]');if(!c||!session?.user)return;let val=c.innerText.trim();let upd={shelf_location:val||null,updated_at:new Date().toISOString()};let {data,error}=await sb.from(BOOKS).update(upd).eq("record_id",c.dataset.book).select("*").single();if(error)msg(error.message,"err");else{let b=books.find(x=>x.record_id===c.dataset.book);if(b)books=books.map(x=>x.record_id===b.record_id?{...x,[c.dataset.field]:val}:x);msg("Book updated.","ok")}});
 setInterval(()=>{if(session?.user&&!document.hidden)renderNotifications()},60_000);

@@ -1,7 +1,7 @@
 name: Library Manager release validation
 on:
   push:
-    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme]
+    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding]
   workflow_dispatch:
 permissions:
   contents: read

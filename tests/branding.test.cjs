@@ -88,7 +88,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 test('branding palette starts before styles and controls initialize after parsing and lookup uses a native disclosure',()=>{
  const html=read('index.html');
  for(const page of ['index','reading-guide','book-of-the-week']){const source=read(page+'.html');assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('rel="stylesheet"'));assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('@supabase/supabase-js'));}
- assert.match(html,/<script src="assets\/library-branding.js\?v=v8-first-paint1">/);
+ assert.match(html,/<script src="assets\/library-branding.js\?v=v81-access1">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -108,7 +108,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=v8-first-paint1')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=v81-access1')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -160,9 +160,9 @@ test('default library logo colors follow the saved brand palette',async()=>{
  await tick();
  assert.match(brandLogo.src,/^data:image\/svg\+xml;charset=utf-8,/);
  const svg=decodeURIComponent(brandLogo.src.split(',')[1]);
- assert(svg.includes('stop-color="#6246a5"'));
- assert(svg.includes('stop-color="#9c79d6"'));
- assert(!svg.includes('stop-color="#144E58"'));
+ assert(svg.includes('fill="#6246a5"'));
+ assert(svg.includes('fill="#9c79d6"'));
+ assert(!svg.toLowerCase().includes('#144e58'));
 });
 
 test('inventory table uses content-based columns and the shared theme tokens',()=>{
@@ -273,7 +273,7 @@ test('logo removal is staged, failed saves retain drafts, and members cannot pub
  const previous=brandLogo.src;
  ids.brandRemoveLogo.fire('click');
  assert.equal(brandLogo.src,previous);
- assert.equal(ids.appearancePreviewLogo.src,'assets/book-logo.svg');
+ assert.match(ids.appearancePreviewLogo.src,/^data:image\/svg\+xml;charset=utf-8,/);
  ids.brandDiscard.fire('click');
  assert.equal(ids.appearancePreviewLogo.src,previous);
  ids.brandRemoveLogo.fire('click');

@@ -105,13 +105,14 @@ async function run(){
    for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
     const page=await context.newPage();
     await page.goto(origin+pageName,{waitUntil:'domcontentloaded'});
-    const initial=await page.evaluate(()=>({theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
+    const initial=await page.evaluate(()=>({logoFill:getComputedStyle(document.querySelector('.lm-logo-base')).fill,oldLogo:!!document.querySelector('img[data-library-brand-logo][src="assets/book-logo.svg"]'),theme:document.documentElement.dataset.theme,primary:getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),pending:document.documentElement.hasAttribute('data-brand-pending'),visibility:getComputedStyle(document.body).visibility}));
     assert.equal(initial.theme,mode,pageName);
-    if(cached){assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
+    assert.equal(initial.oldLogo,false,pageName);if(cached){assert.equal(initial.logoFill,'rgb(98, 70, 165)',pageName);assert.equal(initial.primary,settings.primary_color,pageName);assert.equal(initial.pending,false);assert.equal(initial.visibility,'visible');}
     else {assert.equal(initial.pending,true,pageName);assert.equal(initial.visibility,'hidden');}
     await page.evaluate(()=>window.__releaseFixtureBrand());
     await page.waitForFunction(primary=>!document.documentElement.hasAttribute('data-brand-pending')&&document.documentElement.style.getPropertyValue('--color-primary')===primary,settings.primary_color);
     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).visibility),'visible');
+    assert.equal(await page.locator('.lm-logo-base').first().evaluate(el=>getComputedStyle(el).fill),'rgb(98, 70, 165)');
     console.log('FIRST PAINT',JSON.stringify({pageName,mode,cached,initial}));
     await page.close();
    }
@@ -150,6 +151,19 @@ async function run(){
    }
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   await quotaPage.locator('#showSignUp').click();
+   assert(await quotaPage.locator('#signupFields').isVisible());
+   await quotaPage.locator('[data-select-role="admin"]').click();
+   assert(await quotaPage.locator('#signupAdminInvite').isVisible());
+   await quotaPage.locator('[data-select-role="user"]').click();
+   assert(!await quotaPage.locator('#signupAdminInvite').isVisible());
+   for(const width of [390,1440]){await quotaPage.setViewportSize({width,height:900});await auditPage(quotaPage,'signup '+mode+' '+width);assert(await quotaPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));}
+   await quotaPage.locator('#showSignIn').click();
+   await quotaPage.locator('#forgotPassword').click();
+   assert.equal(await quotaPage.locator('#authSubmit').textContent(),'Send reset link');
+   assert(!await quotaPage.locator('#password').isVisible());
+   await auditPage(quotaPage,'password recovery '+mode);
+   await quotaPage.locator('#accessAlternate').click();
    await quotaPage.locator('#email').fill('fixture@example.invalid');
    await quotaPage.locator('#password').fill('synthetic-password');
    await quotaPage.locator('#authSubmit').click();
