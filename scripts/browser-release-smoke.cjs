@@ -75,8 +75,11 @@ async function reviewContrast(page,label){
  console.log('RENDERED REVIEW CONTRAST',JSON.stringify({label,checks:result}));
 }
 async function run(){
+ const mobile=require('../lib/endpoint-mobile-branding.cjs');
  const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname==='/manifest.webmanifest'){res.writeHead(200,{'Content-Type':'application/manifest+json','Cache-Control':'no-store'});res.end(JSON.stringify(mobile.manifest(settings)));return;}
+  if(url.pathname==='/api/mobile-icon'){const size=url.searchParams.get('size')==='192'?192:512;res.writeHead(200,{'Content-Type':'image/png'});res.end(mobile.png(size,settings.primary_color,settings.secondary_color,url.searchParams.get('mask')==='1'));return;}
   if(url.pathname.startsWith('/api/')){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({status:'fixture'}));return;}
   const file=path.resolve(dist,'.'+(url.pathname==='/'?'/index.html':url.pathname));
   if(!file.startsWith(dist+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
@@ -87,6 +90,10 @@ async function run(){
  let browser;
  try{
   browser=await chromium.launch({channel:'chrome',headless:true});
+  const install=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  const manifestResponse=await install.request.get(origin+'/manifest.webmanifest');const installManifest=await manifestResponse.json();assert.equal(installManifest.theme_color,settings.primary_color);assert.equal(installManifest.background_color,settings.primary_color);
+  for(const icon of installManifest.icons){const response=await install.request.get(origin+icon.src);assert.equal(response.status(),200);const bytes=await response.body();assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
+  console.log('Mobile installation manifest and all themed PNG icons passed.');await install.close();
   // Hold the branding response to observe startup before the remote palette arrives.
   for(const cached of [true,false])for(const mode of ['light','dark']){
    const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:390,height:844}});
