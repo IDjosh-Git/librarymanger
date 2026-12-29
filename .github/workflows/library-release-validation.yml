@@ -1,7 +1,7 @@
 name: Library Manager release validation
 on:
   push:
-    branches: [library-manager-v7-validation, main]
+    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,8 @@ jobs:
         run: node --version
       - name: Unit and release build checks
         run: npm run test:release
+      - name: Report remaining colour migration candidates
+        run: node scripts/audit-colours.cjs
       - name: Install pinned browser test dependency
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
       - name: Browser theme and layout smoke checks
