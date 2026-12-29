@@ -122,7 +122,10 @@
    const replacements=[
     ['#144E58',primary],['#1D727A',secondary],['#49A6A3',blend(primary,secondary,.55)],
     ['#9AE7D9',blend(secondary,'#ffffff',.52)],['#43BDBA',secondary],
-    ['#174B6B',blend(primary,'#000000',.24)],['#0D6C7F',blend(secondary,primary,.35)]
+    ['#174B6B',blend(primary,'#000000',.24)],['#0D6C7F',blend(secondary,primary,.35)],
+    ['#DDF5F2',blend(primary,'#ffffff',.90)],['#FFFFFF',ink(primary)],
+    ['#FFE6AA',blend(secondary,'#ffffff',.62)],['#EFB864',blend(primary,secondary,.48)],
+    ['#D7ECFF',blend(primary,'#ffffff',.82)],['#C4E8F0',blend(secondary,'#ffffff',.70)],['#8AAEC8',blend(primary,'#ffffff',.43)]
    ];
    const svg=replacements.reduce((source,[from,to])=>source.replace(new RegExp(from,'gi'),to),template);
    const source='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -232,6 +235,14 @@
  const name=safeName(state.app_name)||DEFAULT.app_name;
  document.querySelectorAll('[data-library-brand-name]').forEach(el=>el.textContent=name);
  document.querySelectorAll('[data-library-brand-logo]').forEach(img=>setLogoSource(img,safeLogo(state.logo_url),a,b));
+ const favicon=document.querySelector?.('link[rel="icon"]');
+ if(favicon){
+  const revision=String((Number(favicon.dataset.brandRevision)||0)+1);
+  favicon.dataset.brandRevision=revision;
+  const custom=safeLogo(state.logo_url);
+  if(custom){favicon.href=custom;favicon.removeAttribute('type');}
+  else brandedLogoSource(a,b).then(source=>{if(favicon.dataset.brandRevision===revision){favicon.href=source;favicon.type='image/svg+xml';}}).catch(()=>{});
+ }
  document.querySelectorAll('[data-library-brand-home]').forEach(el=>el.setAttribute('aria-label',name+' home'));
  document.title=root.dataset.libraryPageTitle?root.dataset.libraryPageTitle+' | '+name:name+' | Library Workspace';
  }

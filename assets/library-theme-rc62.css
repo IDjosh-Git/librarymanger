@@ -1,24 +1,5 @@
-/* RC62 — unified brand palette and accessible interaction layer.
-   Retains RC59 teal (#144e58 / #1d727a); adds only sea-glass #49a6a3.
-   Status colours are deliberately left independent of brand colours. */
-:root{
- --library-primary:var(--tone-secondary-l3923-c597-a10000);
- --library-secondary:var(--tone-secondary-l5073-c778-a10000);
- --library-gradient-accent:var(--tone-secondary-l6687-c878-a10000);
- --app-brand:var(--library-primary);
- --app-brand-secondary:var(--library-secondary);
- --theme-brand-dark:var(--tone-secondary-l3376-c506-a10000);
- --theme-brand-on:var(--palette-light);
- --theme-ink:var(--tone-secondary-l3045-c358-a10000);
- --theme-muted:var(--tone-secondary-l4797-c379-a10000);
- --theme-surface:var(--palette-light);
- --theme-surface-soft:var(--tone-neutral-l9739-c74-a10000);
- --theme-border:var(--tone-secondary-l8461-c272-a10000);
- --theme-focus:var(--tone-secondary-l5417-c909-a10000);
- --theme-gradient:linear-gradient(115deg,var(--library-primary) 0%,var(--library-secondary) 58%,var(--library-gradient-accent) 100%);
- --theme-gradient-subtle:linear-gradient(125deg,var(--tone-neutral-l9687-c106-a10000) 0%,var(--tone-neutral-l9486-c180-a10000) 65%,var(--tone-secondary-l9302-c273-a10000) 100%);
- color-scheme:light;
-}
+/* Shared theme aliases are generated centrally. */
+:root{color-scheme:light;}
 /* Make the approved palette the sole source for branded, non-status actions. */
 :where(.head,.app-header,.workspace-nav-header) :is(.brand-wordmark,.brand-overline){color:inherit}
 :where(button,a,input,select,textarea,[role="button"]):focus-visible{
@@ -29,8 +10,8 @@
 :where(input,select,textarea):not([disabled]):focus{border-color:var(--library-secondary)}
 :where(.card,.inventory-workspace-card,.history-data-surface) :is(th,[role="columnheader"]){border-bottom-color:var(--theme-border)}
 #inventory :is(table,[role="table"]) :is(td,th){vertical-align:middle}
-#inventory :is(table,[role="table"]) tbody tr:hover{background-color:var(--tone-secondary-l6687-c878-a750)}
-#inventory :is(table,[role="table"]) tbody tr:focus-within{background-color:var(--tone-secondary-l6687-c878-a1200)}
+#inventory :is(table,[role="table"]) tbody tr:hover{background-color:var(--surface-hover)}
+#inventory :is(table,[role="table"]) tbody tr:focus-within{background-color:var(--surface-selected)}
 #inventory :is(input,select,textarea):focus-visible{outline-color:var(--theme-focus)!important}
 /* Consistent branded gradients on branded hero panels; no blanket override of warning/danger/status elements. */
 :where(.auth-showcase,.hero-library,.review-workspace-hero,.shelf-page-hero){
@@ -43,15 +24,7 @@
  :where(button,a,input,select,textarea){scroll-behavior:auto;transition-duration:.01ms!important}
 }
 /* Dark theme: keep text legible without forcing light surfaces. */
-:is([data-theme="dark"],.dark-mode,.theme-dark){
- --theme-ink:var(--tone-neutral-l9570-c149-a10000);
- --theme-muted:var(--tone-secondary-l8575-c240-a10000);
- --theme-surface:var(--tone-secondary-l2719-c358-a10000);
- --theme-surface-soft:var(--tone-secondary-l3126-c429-a10000);
- --theme-border:var(--tone-secondary-l5307-c492-a10000);
- --theme-focus:var(--tone-secondary-l8095-c875-a10000);
- color-scheme:dark;
-}
+:is([data-theme="dark"],.dark-mode,.theme-dark){color-scheme:dark;}
 
 /* Component palette now comes from the shared tonal registry. */
 
