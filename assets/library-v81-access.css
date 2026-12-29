@@ -71,3 +71,7 @@
  :root body[data-account=out] #accountCard .auth-content{padding:22px!important}
 }
 @media(max-width:360px){:root body[data-account=out] #accountCard .access-role-switch{grid-template-columns:1fr}}
+
+/* Fail closed from the first frame, including registration, verification and recovery. */
+:root body[data-account=out] .book-guide-root,:root body[data-account=in]:not([data-role=admin]):not([data-role=user]) .book-guide-root{display:none!important}
+:root body .book-guide-root #bookGuideFab[hidden]{display:none!important}

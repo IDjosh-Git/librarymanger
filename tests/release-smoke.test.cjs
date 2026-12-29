@@ -148,3 +148,11 @@ test('RC76 chat options styling and blank-by-default history behavior',()=>{
  for(const page of pages)assert.ok(read(page).includes('assets/library-theme-rc76-ai-chat-options.css?v=rc76'));
  assert.ok(read('sw.js').includes('/assets/library-theme-rc76-ai-chat-options.css?v=rc76'));
 });
+
+test('floating AI is gated by verified workspace role and hidden on authentication pages',()=>{
+ const js=read('assets/book-guide.js'),html=read('index.html'),css=read('assets/library-v81-access.css');
+ assert.match(js,/function workspaceAllowed\(\)/);
+ assert.match(js,/visible=!!value&&workspaceAllowed\(\)/);
+ assert.match(html,/LibraryBookGuide\?\.setVisible\(ready\)/);
+ assert.match(css,/body\[data-account=out\] \.book-guide-root/);
+});
