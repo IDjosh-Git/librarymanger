@@ -101,7 +101,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "library-manager-v7-validation": false
+      "library-manager-v7-validation": false,
+      "feature/v8-appearance-review-studio": false
     }
   },
   "buildCommand": "npm run build:css",
