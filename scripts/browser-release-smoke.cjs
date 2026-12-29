@@ -52,21 +52,23 @@ const mockSupabase='('+function(settings,pick){
 const axeSource=require.resolve('axe-core/axe.min.js');
 const accessibilityFailures=[];
 async function auditPage(page,label){
+ await page.waitForTimeout(250);
  if(!await page.evaluate(()=>Boolean(window.axe)))await page.addScriptTag({path:axeSource});
  const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
  const violations=result.violations.map(v=>({rule:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
  console.log('ACCESSIBILITY',JSON.stringify({label,passes:result.passes.length,incomplete:result.incomplete.map(x=>x.id),violations}));
  if(violations.length)accessibilityFailures.push({label,violations});
 }
-async function switchTheme(page,mode){await page.evaluate(mode=>{if(document.documentElement.dataset.theme!==mode)document.getElementById('themeToggle').click();},mode);await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);}
+async function switchTheme(page,mode){await page.evaluate(mode=>{if(document.documentElement.dataset.theme!==mode)document.getElementById('themeToggle').click();},mode);await page.waitForFunction(mode=>document.documentElement.dataset.theme===mode,mode);await page.waitForTimeout(350);}
 async function reviewContrast(page,label){
+ await page.waitForTimeout(250);
  const result=await page.evaluate(()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');
   function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);}
   const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
   const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
   const pairs=['.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
-  return pairs.flatMap(selector=>{const el=[...document.querySelectorAll('#review '+selector)].find(x=>x.getClientRects().length);if(!el)return [];const foreground=rgb(getComputedStyle(el).color);let current=el,background=null;while(current){const css=getComputedStyle(current);if(css.backgroundImage!=='none')return [];const candidate=rgb(css.backgroundColor);if(candidate[3]===255){background=candidate;break;}current=current.parentElement;}if(!background)return [];return [{selector,ratio:ratio(foreground,background)}];});
+  return pairs.flatMap(selector=>{const el=[...document.querySelectorAll('#review '+selector)].find(x=>x.getClientRects().length);if(!el)return [];const foreground=rgb(getComputedStyle(el).color);let current=el,background=null;while(current){const css=getComputedStyle(current);if(css.backgroundImage!=='none')return [];const candidate=rgb(css.backgroundColor);if(candidate[3]===255){background=candidate;break;}current=current.parentElement;}if(!background)return [];return [{selector,ratio:ratio(foreground,background),foreground,background}];});
  });
  assert(result.length>=5,label+' missing rendered contrast checks');
  for(const pair of result)assert(pair.ratio>=4.5,label+' '+JSON.stringify(pair));
@@ -86,7 +88,7 @@ async function run(){
  try{
   browser=await chromium.launch({channel:'chrome',headless:true});
   for(const mode of ['light','dark']){
-   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:900},colorScheme:mode});
+   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:1440,height:900},colorScheme:mode});
    await context.addInitScript(theme=>localStorage.setItem('library_manager_theme_v2',theme),mode);
    await context.route('**/*',async route=>{
     const url=route.request().url();
@@ -136,7 +138,7 @@ async function run(){
    await context.close();
   }
   for(const role of ['admin','user']){
-   const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:900}});
+   const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:1440,height:900}});
    await context.addInitScript(r=>{window.__fixtureRole=r;localStorage.setItem('library_manager_theme_v2','light')},role);
    await context.route('**/*',async route=>{
     const url=route.request().url();

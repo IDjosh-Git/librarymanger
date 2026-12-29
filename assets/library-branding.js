@@ -153,11 +153,11 @@
  const page=dark?blend('#101923',a,.07):blend('#f5f7f8',a,.025);
  const input=dark?blend('#182736',b,.07):'#ffffff';
  const raised=blend(surface,b,dark?.10:.035);
- const text=readableInk(dark?c:'#19242f',[surface,page,input,raised]);
- const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input,raised]);
  const tint=dark?darkBlend(surface,b,.20):blend(surface,b,.10);
  const soft=dark?darkBlend(surface,a,.24):blend(surface,a,.08);
  const softStrong=dark?darkBlend(surface,a,.32):blend(surface,a,.16);
+ const text=readableInk(dark?c:'#19242f',[surface,page,input,raised,tint,soft,softStrong]);
+ const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input,raised,tint,soft,softStrong]);
  const border=blend(surface,a,dark?.44:.25);
  const hover=blend(a,dark?'#ffffff':'#000000',dark?.18:.13);
  const readableAccent=readableInk(a,[surface,page,input,raised,soft,softStrong,tint]);

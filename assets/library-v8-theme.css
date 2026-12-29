@@ -80,3 +80,17 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
 :root[data-theme] body .dashboard-activity-item :is(p,time){color:var(--text-muted)!important;opacity:1}
 :root[data-theme] body .dashboard-card-heading .dashboard-link{background:var(--surface-brand-soft)!important;color:var(--text-on-brand-soft)!important;border-color:var(--border-strong)!important}
 :root[data-theme] body .dashboard-card-heading .dashboard-link:hover{background:var(--surface-selected)!important;color:var(--text-primary)!important}
+
+/* Consistent secondary control and sidebar foregrounds. */
+:root[data-theme] body :is(.sidebar-lead,#overviewInsights>summary small){color:var(--text-muted)!important;opacity:1}
+:root[data-theme] body .workspace-nav-header strong{color:inherit!important;opacity:1}
+:root[data-theme] body #accountCard .workspace-nav-header{color:var(--text-primary)!important}
+:root[data-theme] #libraryArea #review :is(.scan-advanced-optional,.compact-inline-help>summary,.batch-book-field>span>em){color:var(--text-accent)!important;opacity:1}
+:root[data-theme] #libraryArea #review :is(.light,.smallbtn.light,.review-hero-actions button.light){background:var(--surface-brand-soft)!important;color:var(--text-on-brand-soft)!important;border-color:var(--border-strong)!important;filter:none}
+:root[data-theme] #libraryArea #review :is(.light,.smallbtn.light,.review-hero-actions button.light):hover:not(:disabled){background:var(--surface-selected)!important;color:var(--text-primary)!important;filter:none}
+:root[data-theme] #libraryArea #review .review-queue-item{transition:none!important;filter:none!important}
+:root[data-theme] #libraryArea #review .review-queue-item[aria-pressed=true]{color:var(--text-primary)!important}
+:root[data-theme] #libraryArea #review .review-queue-item[aria-pressed=true] small{color:var(--text-muted)!important}
+:root[data-theme] #libraryArea #review .review-delete-image{background:var(--state-error-bg)!important;color:var(--state-error-ink)!important;border-color:var(--state-error-border)!important}
+:root[data-theme] #libraryArea #review .review-delete-image :is(span,svg){color:inherit!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
