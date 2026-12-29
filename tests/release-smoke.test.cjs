@@ -93,7 +93,7 @@ test('RC70 notification hero fix loads after responsive styles and is scoped',()
 test('RC71 AI icon contrast and SVG controls are included',()=>{
  const js=read('assets/book-guide.js'),css=read('assets/library-theme-rc71-ai-icons.css'),html=read('index.html');
  assert.match(js,/book-guide-icon-closed/);assert.match(js,/book-guide-icon-open/);
- assert.match(css,/#144E58/);assert.match(css,/:focus-visible/);
+ assert.match(css,/var\(--action-primary/);assert.match(css,/var\(--action-primary-text/);assert.match(css,/:focus-visible/);
  assert.ok(html.indexOf('library-theme-rc71-ai-icons.css?v=rc71')>html.indexOf('library-theme-rc70-notification-hero.css?v=rc70'));
  assert.ok(read('sw.js').includes('/assets/library-theme-rc71-ai-icons.css?v=rc71'));
 });

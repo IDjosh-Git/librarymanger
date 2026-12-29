@@ -20,8 +20,8 @@ jobs:
       - name: Report remaining colour migration candidates
         run: node scripts/audit-colours.cjs
       - name: Install pinned browser test dependency
-        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
-      - name: Browser theme and layout smoke checks
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3
+      - name: Browser accessibility, theme and layout checks
         run: node scripts/browser-release-smoke.cjs
   database:
     runs-on: ubuntu-latest
