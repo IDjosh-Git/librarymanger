@@ -1,5 +1,13 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
-test('install metadata and correctly sized icons',()=>{const m=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));assert.equal(m.display,'standalone');assert.equal(m.start_url,'/');for(const page of ['index.html','book-of-the-week.html','reading-guide.html'])assert.match(fs.readFileSync(page,'utf8'),/rel="manifest" href="\/manifest\.webmanifest"/);for(const icon of m.icons){const data=fs.readFileSync('.'+icon.src);if(icon.type==='image/png'){const [w,h]=icon.sizes.split('x').map(Number);assert.equal(data.readUInt32BE(16),w);assert.equal(data.readUInt32BE(20),h);}}});
+test('install metadata preserves identity and follows the published Appearance',()=>{
+ const {manifest,png}=require('../lib/endpoint-mobile-branding.cjs');
+ const m=manifest({app_name:'Test Library',primary_color:'#03267c',secondary_color:'#1669f8'});
+ assert.equal(m.display,'standalone');assert.equal(m.id,'/');assert.equal(m.start_url,'/');assert.equal(m.theme_color,'#03267c');assert.equal(m.background_color,'#03267c');
+ for(const page of ['index.html','book-of-the-week.html','reading-guide.html'])assert.match(fs.readFileSync(page,'utf8'),/rel="manifest" href="\/manifest\.webmanifest"/);
+ for(const icon of m.icons){const u=new URL(icon.src,'https://app.test'),size=Number(u.searchParams.get('size'));assert.equal(u.searchParams.get('p'),'03267c');assert.equal(u.searchParams.get('s'),'1669f8');const data=png(size,'#03267c','#1669f8',icon.purpose==='maskable');assert.equal(data.readUInt32BE(16),size);assert.equal(data.readUInt32BE(20),size);assert.equal(data.subarray(1,4).toString(),'PNG');}
+ assert.notEqual(manifest({primary_color:'#4338a0'}).icons[0].src,m.icons[0].src);
+ assert.notEqual(manifest({}).theme_color,'#144e58');
+});
 test('worker does not intercept account, API, authentication or arbitrary resource requests',()=>{const events={};vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{URL, self:{location:{origin:'https://app.test'},addEventListener:(name,fn)=>events[name]=fn}});for(const path of ['/api/book-chat','/auth','/rest','/private-record.json','/index.html?code=secret','/assets/pwa-icon-192.png?token=secret','https://other.test/']){let called=false;events.fetch({request:{url:new URL(path,'https://app.test').href,method:'GET',mode:'navigate',headers:new Headers()},respondWith:()=>called=true});assert.equal(called,false,path);}});
 
 

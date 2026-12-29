@@ -87,6 +87,14 @@
   ],
   "rewrites": [
     {
+      "source": "/manifest.webmanifest",
+      "destination": "/api/catalog-router?route=mobile-manifest"
+    },
+    {
+      "source": "/api/mobile-icon",
+      "destination": "/api/catalog-router?route=mobile-icon"
+    },
+    {
       "source": "/api/title-search",
       "destination": "/api/catalog-router?route=title"
     },
@@ -105,7 +113,8 @@
       "feature/v8-appearance-review-studio": false,
       "hotfix/v8-first-paint-theme": false,
       "feature/v81-access-branding": false,
-      "hotfix/v81-auth-ai-visibility": false
+      "hotfix/v81-auth-ai-visibility": false,
+      "hotfix/v81-mobile-branding": false
     }
   },
   "buildCommand": "npm run build:css",

@@ -3,9 +3,9 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-v8-appearance-review-8',SHELL='lm-app-shell-v8-appearance-review-8',LIBRARIES='lm-libraries-rc103-pwa1';
+const VERSION='lm-app-shell-v81-mobile-branding-9',SHELL='lm-app-shell-v81-mobile-branding-9',LIBRARIES='lm-libraries-rc103-pwa1';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
-const LOCAL=['/assets/library-v81-access.css?v=2','/assets/library-v8-defaults.css?v=1','/assets/library-v8-theme.css?v=2','/assets/feature-scripts.js?v=1','/assets/pwa-install.js','/assets/connection-state.css','/assets/pwa-icon-192.png','/assets/pwa-icon-512.png','/assets/pwa-maskable-512.png','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
+const LOCAL=['/assets/library-v81-access.css?v=2','/assets/library-v8-defaults.css?v=1','/assets/library-v8-theme.css?v=2','/assets/feature-scripts.js?v=1','/assets/pwa-install.js','/assets/connection-state.css','/assets/library-workflow.css?v=3','/assets/inventory-display.js?v=2','/assets/public-contact.js?v=rc95','/assets/account-settings-rc89.js?v=rc96','/assets/account-settings-rc89.css?v=rc92',
  '/assets/library-dark-rc81.css?v=rc81',
  '/assets/library-sidebar-rc77.css?v=rc77','/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
@@ -21,7 +21,7 @@ const LOCAL=['/assets/library-v81-access.css?v=2','/assets/library-v8-defaults.c
  '/assets/scan-progress.js?v=5.32.0','/assets/scan-extraction.js?v=6.0.0-rc101',
  '/assets/scan-auto-route.js?v=6.0.0-rc100','/assets/book-identifiers.js?v=5.36.0',
  '/assets/premium-progress-upload.js?v=5.54.0','/assets/library-shelves-fallback.jpg',
- '/assets/library-reading-fallback.jpg','/assets/book-logo.svg','/assets/icons.svg'
+ '/assets/library-reading-fallback.jpg','/assets/icons.svg'
 ];
 const EXTERNAL=[
  'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
