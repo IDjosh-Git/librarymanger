@@ -2,7 +2,9 @@
 // Browser-level smoke checks against the actual generated distribution. No production
 // database or external service is contacted; all Supabase responses are synthetic.
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-const {chromium}=require('playwright');
+const {chromium,firefox,webkit}=require('playwright');
+const engine=process.env.LM_BROWSER_ENGINE||'chromium';
+assert(['chromium','firefox','webkit'].includes(engine),'Unknown browser engine');
 const dist=path.resolve(__dirname,'../dist');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const settings={app_name:'Validation Library',primary_color:'#6246a5',secondary_color:'#9c79d6',contrast_color:'#ece0ff',button_style:'solid',logo_url:null,ui_density:'compact',ui_corners:'soft'};
@@ -16,7 +18,7 @@ const mockSupabase='('+function(settings,pick){
  const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
-  const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;return {data:table==='library_app_settings'?settings:null,error:null};};
+  const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;if(table==='library_app_settings'&&window.__fixtureBrandRestricted)return {data:null,error:{status:402,message:'Project restricted'}};return {data:table==='library_app_settings'?settings:null,error:null};};
   const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
@@ -89,11 +91,27 @@ async function run(){
  const origin='http://127.0.0.1:'+server.address().port;
  let browser;
  try{
-  browser=await chromium.launch({channel:'chrome',headless:true});
-  const install=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  console.log('BROWSER ENGINE',engine);
+  browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
+  const install=await browser.newContext({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,serviceWorkers:'block'});
   const manifestResponse=await install.request.get(origin+'/manifest.webmanifest');const installManifest=await manifestResponse.json();assert.equal(installManifest.theme_color,settings.primary_color);assert.equal(installManifest.background_color,settings.primary_color);
   for(const icon of installManifest.icons){const response=await install.request.get(origin+icon.src);assert.equal(response.status(),200);const bytes=await response.body();assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
   console.log('Mobile installation manifest and all themed PNG icons passed.');await install.close();
+  // Fresh devices under an upstream service restriction retain the public release palette without authenticating.
+  const restricted=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
+  await restricted.addInitScript(()=>{window.__fixtureBrandRestricted=true});
+  await restricted.route('**/*',async route=>{const url=route.request().url();if(url.startsWith(origin+'/'))return route.continue();if(url.includes('/@supabase/supabase-js@'))return route.fulfill({contentType:'application/javascript',body:mockSupabase});return route.abort()});
+  for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
+   const page=await restricted.newPage();await page.goto(origin+pageName,{waitUntil:'load'});
+   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-brand-pending'));
+   assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--color-primary')),'#03267c');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.brandingSource),'release-snapshot');
+   assert.match(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),/p=03267c&s=1669f8/);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('library_manager_published_branding_v1')),null);
+   if(pageName==='/')assert(!await page.locator('#libraryArea').isVisible(),'restriction cannot unlock workspace');
+   await page.close();console.log('RESTRICTED BRANDING',engine,pageName);
+  }
+  await restricted.close();
   // Hold the branding response to observe startup before the remote palette arrives.
   for(const cached of [true,false])for(const mode of ['light','dark']){
    const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:390,height:844}});

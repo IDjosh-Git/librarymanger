@@ -30,3 +30,17 @@ test('all app pages load shared connection-state assets',()=>{
  }
  const sw=fs.readFileSync('sw.js','utf8');assert.match(sw,/\/assets\/connection-state\.css/);
 });
+
+test('manifest retains verified release branding on a restricted live API and accepts later published changes',async()=>{
+ const handler=require('../lib/endpoint-mobile-branding.cjs'),snapshot=require('../assets/library-published-fallback.js');
+ const original=global.fetch;
+ const send=async()=>{const headers={};let body;const response={setHeader:(k,v)=>headers[k]=v,status(n){assert.equal(n,200);return this},send(v){body=v;return this}};await handler({method:'GET',query:{route:'mobile-manifest'}},response);return {headers,manifest:JSON.parse(body)}};
+ try{
+  global.fetch=async()=>({ok:false,status:402});
+  const restricted=await send();assert.equal(restricted.headers['X-Library-Branding-Source'],'release-snapshot');assert.equal(restricted.manifest.theme_color,snapshot.primary_color);
+  assert.deepEqual(restricted.manifest,JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')));
+  global.fetch=async()=>({ok:true,json:async()=>[{app_name:'Updated Library',primary_color:'#4338a0',secondary_color:'#6366b5'}]});
+  const live=await send();assert.equal(live.headers['X-Library-Branding-Source'],'live-published');assert.equal(live.manifest.theme_color,'#4338a0');
+ }finally{global.fetch=original}
+ for(const p of ['index.html','reading-guide.html','book-of-the-week.html']){const h=fs.readFileSync(p,'utf8');assert(h.includes('rel="apple-touch-icon"'));assert(h.indexOf('library-published-fallback.js')<h.indexOf('library-branding.js'))}
+});

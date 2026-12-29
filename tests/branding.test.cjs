@@ -61,7 +61,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
    const query={
     select(){return query;},eq(){return query;},
     update(payload){query.payload=payload;server.writes++;return query;},
-    async maybeSingle(){return {data:{...server.settings}};},
+    async maybeSingle(){return server.restricted?{data:null,error:{status:402,message:'Project restricted'}}:{data:{...server.settings}};},
     async single(){
      if(server.fail)return {error:Error('Database unavailable')};
      server.settings={...query.payload};
@@ -71,7 +71,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
    return query;
   }
  };
- const window={addEventListener(){}};
+ const window={addEventListener(){},LibraryPublishedFallback:require('../assets/library-published-fallback.js')};
  let themeChanged;
  vm.runInNewContext(read('assets/library-branding.js'),{
   window,document,
@@ -88,7 +88,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 test('branding palette starts before styles and controls initialize after parsing and lookup uses a native disclosure',()=>{
  const html=read('index.html');
  for(const page of ['index','reading-guide','book-of-the-week']){const source=read(page+'.html');assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('rel="stylesheet"'));assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('@supabase/supabase-js'));}
- assert.match(html,/<script src="assets\/library-branding.js\?v=v81-access1">/);
+ assert.match(html,/<script src="assets\/library-branding.js\?v=v82-fallback1">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -108,7 +108,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=v81-access1')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=v82-fallback1')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -337,4 +337,16 @@ test('cached published palette is available before the branding controller initi
  assert.equal(documentElement.style.get('--color-primary'),'#4338a0');
  assert.equal(documentElement.dataset.uiDensity,'compact');
  assert(!('brandPending' in documentElement.dataset));
+});
+
+test('restricted Appearance keeps a release snapshot without caching it as live published data',async()=>{
+ const storage=new Map();const {controller,server,sb,documentElement}=studio({readOnly:true,storage});
+ server.restricted=true;controller.init(sb);await tick();
+ assert.equal(documentElement.style.get('--color-primary'),'#03267c');
+ assert.equal(documentElement.dataset.brandingSource,'release-snapshot');
+ assert.equal(storage.has('library_manager_published_branding_v1'),false);
+ server.restricted=false;await controller.refresh();
+ assert.equal(documentElement.dataset.brandingSource,'live-published');
+ assert.equal(documentElement.style.get('--color-primary'),server.settings.primary_color);
+ assert(storage.has('library_manager_published_branding_v1'));
 });

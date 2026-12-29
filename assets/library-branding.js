@@ -1,6 +1,7 @@
 /* Shared library branding. The database is the source of truth; browser defaults are fallbacks. */
 (()=>{'use strict';
  const DEFAULT={app_name:'Library Manager',primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient',logo_url:null,ui_density:'comfortable',ui_corners:'rounded'};
+ const RELEASE_FALLBACK={...DEFAULT,...window.LibraryPublishedFallback};
  // Presets are centrally defined; their three saved colours identify the preset without a schema migration.
  const THEMES=[
   ['classic-teal','Classic Teal','#144e58','#1d727a','#c7f5ec'],
@@ -56,7 +57,8 @@
    &&/(column|schema cache|field)/i.test(String(error?.message||error)));
  }
  const migrationMessage='The shared contrast colour is unavailable. Contact your library administrator.';
- function publish(settings,{cache=true}={}){
+ function publish(settings,{cache=true,source=cache?'live-published':'cached-published'}={}){
+  document.documentElement.dataset.brandingSource=source;
   published={...DEFAULT,...settings};
   published.ui_density=densityValue(published.ui_density);published.ui_corners=cornerValue(published.ui_corners);
   if(!validHex(published.contrast_color))published.contrast_color=DEFAULT.contrast_color;
@@ -124,8 +126,11 @@
   img.onerror=url?()=>{if(img.src===source){img.hidden=true;if(parent)parent.dataset.brandImage='default';}}:null;
  }
  function syncFavicon(a,b){
+  if(document.documentElement.hasAttribute?.('data-brand-pending'))return;
+  const touchIcon=document.querySelector?.('link[rel="apple-touch-icon"]');
+  if(touchIcon){const url='/api/mobile-icon?size=192&p='+a.slice(1).toLowerCase()+'&s='+b.slice(1).toLowerCase();if(touchIcon.getAttribute('href')!==url)touchIcon.href=url;}
   const favicon=document.querySelector?.('link[rel="icon"]');
-  if(!favicon||document.documentElement.hasAttribute?.('data-brand-pending'))return;
+  if(!favicon)return;
   const custom=safeLogo(state.logo_url);
   const source=custom||brandedLogoSource(a,b);
   if(favicon.getAttribute('href')!==source)favicon.href=source;
@@ -229,7 +234,8 @@
   const root=document.documentElement;
   try{root.dataset.theme=localStorage.getItem('library_manager_theme_v2')==='dark'?'dark':'light';}catch{root.dataset.theme='light';}
   const cached=cachedBranding();
-  applyRoot(cached||DEFAULT);
+  root.dataset.brandingSource=cached?'cached-published':'release-snapshot';
+  applyRoot(cached||RELEASE_FALLBACK);
   if(cached){reveal();return;}
   // A first visit cannot know the shared palette yet. Never paint the default branded UI while fetching it.
   root.dataset.brandPending='';
@@ -342,7 +348,7 @@
     setStatus(sharedLayoutAvailable?'Appearance is shared across accounts.':'Shared layout settings require the appearance database upgrade. Existing branding remains available.');
    }
   }catch(error){
-   if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Reload this page to retry.');
+   if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Showing last known or release appearance. Reload to retry.');
   }finally{if(request===revision)reveal();}
  }
  function setContext(nextSession,nextRole){
@@ -402,7 +408,8 @@
  function init(sb,currentSession=null,currentRole=null){
   if(client)return;
   client=sb;session=currentSession;role=currentRole;
-  publish(cachedBranding()||DEFAULT,{cache:false});
+  const cached=cachedBranding();
+  publish(cached||RELEASE_FALLBACK,{cache:false,source:cached?'cached-published':'release-snapshot'});
   new MutationObserver(()=>apply(state)).observe(document.documentElement,{attributeFilter:['data-theme']});
   window.addEventListener('storage',event=>{
    if(event.key!==cacheKey||busy)return;
