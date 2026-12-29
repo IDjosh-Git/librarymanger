@@ -63,7 +63,7 @@
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
-<script defer src="assets/book-guide.js?v=v81-auth-visibility"></script>
+<script defer src="assets/book-guide.js?v=v81-auth-visibility2"></script>
 <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=rc65-theme5">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
@@ -5364,6 +5364,9 @@ $("exportLoans").onclick=()=>exportRows(loans.map(l=>({Book:l.book_title,Book_ID
 document.addEventListener('DOMContentLoaded',()=>{
  const activeRole=session?.user&&(memberRole==='admin'||memberRole==='user')?memberRole:null;
  window.LibraryBranding?.init(sb,activeRole?session:null,activeRole);
+ // Role resolution can finish before the deferred assistant script loads.
+ window.LibraryBookGuide?.setSession(activeRole?session:null);
+ window.LibraryBookGuide?.setVisible(Boolean(activeRole));
 },{once:true});
 window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>memberRole,getBooks:()=>books,toast:msg});
 (async()=>{

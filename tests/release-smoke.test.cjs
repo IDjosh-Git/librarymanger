@@ -154,5 +154,7 @@ test('floating AI is gated by verified workspace role and hidden on authenticati
  assert.match(js,/function workspaceAllowed\(\)/);
  assert.match(js,/visible=!!value&&workspaceAllowed\(\)/);
  assert.match(html,/LibraryBookGuide\?\.setVisible\(ready\)/);
+ assert.match(html,/LibraryBookGuide\?\.setSession\(activeRole\?session:null\)/);
+ assert.match(html,/LibraryBookGuide\?\.setVisible\(Boolean\(activeRole\)\)/);
  assert.match(css,/body\[data-account=out\] \.book-guide-root/);
 });

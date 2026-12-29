@@ -221,6 +221,7 @@ async function run(){
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
    const fab=page.locator('#bookGuideFab');await fab.waitFor({state:'visible'});
+   assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
    const launcher=await fab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,inner:getComputedStyle(el.querySelector('.book-guide-fab-symbol')).borderTopWidth}));
    assert.equal(launcher.border,'0px');assert.equal(launcher.inner,'0px');
    await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
