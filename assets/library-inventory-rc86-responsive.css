@@ -117,20 +117,20 @@
 }
 
 #inventory #bookTable::-webkit-scrollbar-thumb {
-  border: 3px solid var(--surface, #fff);
+  border: 3px solid var(--surface, var(--palette-light));
   border-radius: 999px;
-  background: var(--app-brand, var(--accent, #144e58));
+  background: var(--app-brand, var(--accent, oklch(from var(--library-secondary) 0.3923 min(c, 0.0597) h / 1)));
 }
 
 #inventory #bookTable:focus-visible {
-  outline: 3px solid var(--app-brand, var(--accent, #144e58));
+  outline: 3px solid var(--app-brand, var(--accent, oklch(from var(--library-secondary) 0.3923 min(c, 0.0597) h / 1)));
   outline-offset: 3px;
 }
 
 #inventory #inventoryTableScrollHelp {
   margin: 8px 0;
   padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--app-brand, var(--accent, #144e58));
+  border-inline-start: 3px solid var(--app-brand, var(--accent, oklch(from var(--library-secondary) 0.3923 min(c, 0.0597) h / 1)));
   font-size: .8rem;
   line-height: 1.45;
 }

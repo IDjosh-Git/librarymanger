@@ -4,7 +4,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
 body { min-width: 320px; }
 img,svg,video,canvas,iframe { max-width: 100%; }
 button,input,select,textarea { font: inherit; }
-:where(button,a,input,select,textarea,[tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary,#315a7d) 48%, transparent); outline-offset: 2px; }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary,oklch(from var(--library-secondary) 0.4538 min(c, 0.0739) h / 1)) 48%, transparent); outline-offset: 2px; }
 @media (max-width: 760px) {
   body { overflow-x: hidden; }
   :where(main,header,footer,section,article,form,fieldset,nav,aside,.container,.app,.app-shell,.main-content,.content,.page-content,.dashboard,.workspace,.spotlight-container) { min-width: 0; max-width: 100%; box-sizing: border-box; }
