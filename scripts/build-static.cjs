@@ -37,7 +37,7 @@ function build(root,output){
  fs.rmSync(out,{recursive:true,force:true});
  fs.mkdirSync(out,{recursive:true});
  fs.cpSync(path.join(root,'assets'),path.join(out,'assets'),{recursive:true});
- for(const file of ['manifest.webmanifest'])fs.copyFileSync(path.join(root,file),path.join(out,file));
+ fs.copyFileSync(path.join(root,'manifest.webmanifest'),path.join(out,'manifest-fallback.webmanifest'));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');

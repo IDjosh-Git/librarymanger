@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const register=()=>{if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(error=>console.info('Service worker unavailable:',error?.message||error));};
+ const register=()=>{if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.info('Service worker unavailable:',error?.message||error));};
  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
  function init(){
   if(document.getElementById('lm-connection-dialog'))return;

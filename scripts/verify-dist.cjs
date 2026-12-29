@@ -17,5 +17,6 @@ const sw=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
 const local=JSON.parse(sw.match(/const LOCAL=(\[[\s\S]*?\]);/)[1]);
 for(const file of local)assert(fs.existsSync(path.join(dist,file.split('?')[0].replace(/^\//,''))),file+' missing in generated cache');
 assert.match(sw,/lm-app-shell-[^']+-build-[a-f0-9]{16}/);
-assert(fs.existsSync(path.join(dist,'manifest.webmanifest')));
+assert(fs.existsSync(path.join(dist,'manifest-fallback.webmanifest')));
+assert(!fs.existsSync(path.join(dist,'manifest.webmanifest')),'dynamic manifest must not be shadowed by static output');
 console.log('Static output, source order and cache assets verified.');
