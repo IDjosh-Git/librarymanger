@@ -1,17 +1,5 @@
 /* Dark-mode pairs for workspace content, review states, and menu controls. */
-:root[data-theme="dark"] {
-  --workspace-panel:var(--lm65-surface,#142e36);
-  --workspace-raised:color-mix(in srgb,var(--workspace-panel) 90%,var(--library-secondary,#1d727a));
-  --workspace-field:var(--lm65-input,#193842);
-  --workspace-ink:var(--lm65-ink,#edf2f7);
-  --workspace-muted:var(--lm65-muted,#c9d2de);
-  --workspace-focus:var(--app-focus-ring,#8de2de);
-  --workspace-line:color-mix(in srgb,var(--workspace-panel) 58%,var(--workspace-muted));
-  --state-success-bg:#163a30;--state-success-ink:#b1f2cb;
-  --state-warning-bg:#412c16;--state-warning-ink:#ffe0a5;
-  --state-error-bg:#492633;--state-error-ink:#ffd4db;
-  --state-info-bg:#23384d;--state-info-ink:#d5eaff;
-}
+/* Surface and state pairs supplied by the shared palette in both modes. */
 :root[data-theme="dark"] #libraryArea,
 :root[data-theme="dark"] #libraryArea #review {
   --ink:var(--workspace-ink);
@@ -60,13 +48,13 @@
   .dashboard-hero,.hero-library,.shelf-page-hero,.review-workspace-hero,.scanned-hero,
   .circulation-hero,.notification-hero,.public-settings-hero,.admin-directory-hero,.vl-hero
 ) {
-  background:var(--library-action,#1d727a)!important;
-  color:var(--library-action-text,#fff)!important;
+  background:var(--library-action)!important;
+  color:var(--library-action-text)!important;
 }
 :root[data-theme="dark"] #libraryArea :is(
   .dashboard-hero,.hero-library,.shelf-page-hero,.review-workspace-hero,.scanned-hero,
   .circulation-hero,.notification-hero,.public-settings-hero,.admin-directory-hero,.vl-hero
-) :is(h1,h2,p,.eyebrow,.vl-kicker,.shelf-kicker) {color:var(--library-action-text,#fff)!important;}
+) :is(h1,h2,p,.eyebrow,.vl-kicker,.shelf-kicker) {color:var(--library-action-text)!important;}
 :root[data-theme="dark"] #libraryArea #shelfScan .shelf-page-copy,
 :root[data-theme="dark"] #libraryArea #review .review-workspace-hero > div:first-child {
   background:none!important;
@@ -112,8 +100,8 @@
   color:var(--workspace-muted)!important;opacity:1;
 }
 :root[data-theme="dark"] #libraryArea #review :is(.review-simple-steps b,.scan-title-review-number,.review-assist-symbol,.scan-advanced-emblem,.scan-tool-symbol) {
-  background:var(--app-brand-soft,#1b3c45)!important;
-  color:var(--app-on-soft,#fff)!important;
+  background:var(--app-brand-soft)!important;
+  color:var(--app-on-soft)!important;
 }
 :root[data-theme="dark"] #libraryArea #review :is(summary > .app-icon,summary .review-search-icon,button .app-icon) {
   color:inherit!important;stroke:currentColor!important;
@@ -124,8 +112,8 @@
   border-color:var(--workspace-line)!important;
 }
 :root[data-theme="dark"] #libraryArea #review :is(.review-auto-fill,.review-smart-primary) {
-  background:var(--library-action,#1d727a)!important;
-  color:var(--library-action-text,#fff)!important;
+  background:var(--library-action)!important;
+  color:var(--library-action-text)!important;
 }
 :root[data-theme="dark"] #libraryArea #review :is(.review-approve-button,#reviewSaveCorrected) {
   background:var(--state-success-bg)!important;

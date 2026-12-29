@@ -54,7 +54,7 @@
 
 
 
-<script defer src="assets/library-branding.js?v=rc99-theme6"></script>
+<script defer src="assets/library-branding.js?v=v8-theme2"></script>
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
@@ -282,7 +282,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/assets/connection-state.css">
-<link rel="stylesheet" href="assets/library-v8-theme.css?v=1">
+<link rel="stylesheet" href="assets/library-v8-defaults.css?v=1">
+<link rel="stylesheet" href="assets/library-v8-theme.css?v=2">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -2455,7 +2456,7 @@ document.addEventListener('error',event=>{
  placeholder.textContent=image.classList.contains('scan-stage-photo')?'▤':'Cannot display this photo. Use Replace photo (JPEG or PNG).';
  image.replaceWith(placeholder);
 },true);
-let activeReviewKey=null,reviewListMode=false;
+let activeReviewKey=null,activeReviewPosition=0,reviewListMode=false;
 let reviewPage=1,scanReadyPage=1,batchAttentionOnly=false,batchItems=[],batchQueue=[],batchActive=false,batchSaving=false,batchStopRequested=false,batchCounter=0,batchZipLoading=false,batchExcelLoading=false;
 const scanResumeStore=globalThis.LibraryScanResume;
 let scanJournalPreparing=false,scanJournalOwner=null,scanJobId=null,scanResumeInitial=null,scanResumeJob=null,scanResumeRestoring=null,scanRetryTimer=null,scanRetryAttempts=0;
@@ -3010,6 +3011,10 @@ function updateReviewFormState(form,row){
  const badge=form.closest('.scan-title-review-card')?.querySelector('.batch-book-state');
  const ready=hasBookTitle(row.title);
  if(badge){badge.textContent=ready?'Ready to approve':'Title needed';badge.className='batch-book-state '+(ready?'ready':'incomplete')}
+ const item=[...$('batchResults').querySelectorAll('[data-review-select-key]')].find(button=>button.dataset.reviewSelectKey===String(row.saveRecordId));
+ if(item){item.querySelector('strong').textContent=ready?row.title:row.fileName||'Uploaded cover';item.querySelector('small').textContent=(row.authors||'Author not identified')+' · '+(ready?'Ready':'Needs review');}
+ const queue=batchItems.filter(x=>!x.saved&&(x.reviewStaged||!hasBookTitle(x.title)));const readyCount=queue.filter(batchValid).length;
+ $('reviewReadyCount').textContent=String(readyCount);$('reviewIncompleteCount').textContent=String(queue.length-readyCount);
  const hint=form.querySelector('[data-review-readiness]');
  if(hint)hint.textContent=ready?'Ready for Inventory · ISBN not required':'Enter a book title to enable approval';
  const approve=form.querySelector('.review-approve-button');
@@ -3188,14 +3193,23 @@ function reviewHasActiveEditor(){
  const active=document.activeElement;
  return !!(active?.matches?.('[data-batch-field]')&&active.closest('#batchResults [data-review-form]'));
 }
+function openFocusedReview(row){
+ $('reviewPrioritySort').value='original';$('scanReviewSearch').value='';
+ const idx=batchItems.filter(x=>!x.saved&&(x.reviewStaged||!hasBookTitle(x.title))).indexOf(row);
+ reviewPage=idx<0?1:Math.floor(idx/4)+1;activeReviewKey=String(row.saveRecordId);activeReviewPosition=0;reviewListMode=false;
+ renderBatch();
+}
 function selectReviewCard(key){
  activeReviewKey=String(key);
  const root=$('batchResults');if(!root)return;
  const cards=[...root.querySelectorAll('.scan-title-review-card')];
- if(!cards.some(card=>card.dataset.reviewKey===activeReviewKey))activeReviewKey=cards[0]?.dataset.reviewKey||null;
+ const matched=cards.findIndex(card=>card.dataset.reviewKey===activeReviewKey);
+ if(matched>=0)activeReviewPosition=matched;
+ else {activeReviewPosition=Math.min(activeReviewPosition,Math.max(0,cards.length-1));activeReviewKey=cards[activeReviewPosition]?.dataset.reviewKey||null;}
  root.classList.toggle('review-list-mode',reviewListMode);
  for(const card of cards)card.classList.toggle('review-card-inactive',!reviewListMode&&card.dataset.reviewKey!==activeReviewKey);
  root.querySelectorAll('[data-review-select-key]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.reviewSelectKey===activeReviewKey)));
+ for(const card of cards){const button=card.querySelector('.review-approve-button');if(button&&!button.textContent.includes('Saving'))button.textContent=reviewListMode?'Approve & save':'Approve & next';}
  const toggle=root.querySelector('[data-review-view]');if(toggle){toggle.textContent=reviewListMode?'Focus view':'List view';toggle.setAttribute('aria-pressed',String(reviewListMode));}
 }
 function renderBatch(){
@@ -4445,7 +4459,7 @@ for(const [buttonId,panelId,key] of [
 $('scanReviewCandidates').addEventListener('click',e=>{
  const btn=e.target.closest('[data-open-review]');if(!btn)return;
  const row=batchItems[Number(btn.dataset.openReview)];if(!row||row.saved)return;
- row.reviewStaged=true;reviewPage=1;renderBatch();tab('review');
+ row.reviewStaged=true;openFocusedReview(row);tab('review');
 });
 $('reviewBackToScan').onclick=()=>tab('shelfScan');
 $('reviewCloudRefresh').onclick=refreshScanFromCloud;
@@ -4894,7 +4908,7 @@ $("batchResults").addEventListener('click',e=>{
 
  const view=e.target.closest('[data-review-view]');if(view){reviewListMode=!reviewListMode;selectReviewCard(activeReviewKey);return;}
  const selected=e.target.closest('[data-review-select-key]');if(selected){reviewListMode=false;selectReviewCard(selected.dataset.reviewSelectKey);return;}
- const reviewPageButton=e.target.closest('[data-review-page]');if(reviewPageButton){reviewPage=Number(reviewPageButton.dataset.reviewPage);renderBatch();return}
+ const reviewPageButton=e.target.closest('[data-review-page]');if(reviewPageButton){reviewPage=Number(reviewPageButton.dataset.reviewPage);activeReviewPosition=0;activeReviewKey=null;renderBatch();return}
  const smart=e.target.closest('[data-review-smart]');if(smart)return runSingleReviewAutofill(reviewStableIndex(smart,smart.dataset.reviewSmart),'smart');
  const button=e.target.closest('[data-batch-lookup]');
  if(button)return batchLookupInCard(reviewStableIndex(button,button.dataset.batchLookup));
@@ -4917,7 +4931,7 @@ $('batchReadyResults').addEventListener('click',e=>{
  const edit=e.target.closest('[data-edit-ready]');if(edit){
   const row=batchItems[Number(edit.dataset.editReady)];if(!row||row.saved||batchActive||batchSaving)return;
   row.reviewStaged=true;row.selected=false;row.reviewUpdatedAt=Date.now();
-  renderBatch();tab('review');return;
+  openFocusedReview(row);tab('review');return;
  }
  const btn=e.target.closest('[data-save-ready]');if(!btn)return;
  const row=batchItems[Number(btn.dataset.saveReady)];if(!row||!batchValid(row))return;
@@ -4925,7 +4939,7 @@ $('batchReadyResults').addEventListener('click',e=>{
 });
 $('batchReadyResults').addEventListener('change',e=>{const field=e.target.closest('[data-ready-select]');if(!field||batchActive||batchSaving)return;const row=batchItems[Number(field.dataset.readySelect)];if(!row||!batchValid(row))return;row.selected=field.checked;batchSummary()});
 let reviewSearchTimer=null;
-$('reviewPrioritySort').addEventListener('change',()=>{reviewPage=1;renderBatch()});
+$('reviewPrioritySort').addEventListener('change',()=>{reviewPage=1;activeReviewKey=null;activeReviewPosition=0;renderBatch()});
 $('exportReviewAudit').addEventListener('click',exportReviewReconciliation);
 // v5.61 optional cloud-backed administrator work allocation.
 let myReviewAssignment=null;
@@ -4960,8 +4974,8 @@ void refreshMyReviewAssignment();
 window.LibraryAutomationCentre?.init({supabase:sb,isAdmin:()=>isAdmin(),getBooks:()=>books,getLoans:()=>loans,getReviewItems:()=>batchItems});
 window.LibraryOperationsIntegration?.init({supabase:sb,isAdmin:()=>isAdmin()});
 window.LibraryMemberReservations?.init({supabase:sb});
-$('scanReviewSearch').addEventListener('input',()=>{reviewPage=1;savedAttentionPage=1;clearTimeout(reviewSearchTimer);reviewSearchTimer=setTimeout(renderBatch,100)});
-$('scanReviewSearchClear').onclick=()=>{$('scanReviewSearch').value='';reviewPage=1;savedAttentionPage=1;clearTimeout(reviewSearchTimer);renderBatch();$('scanReviewSearch').focus()};
+$('scanReviewSearch').addEventListener('input',()=>{reviewPage=1;savedAttentionPage=1;activeReviewKey=null;activeReviewPosition=0;clearTimeout(reviewSearchTimer);reviewSearchTimer=setTimeout(renderBatch,100)});
+$('scanReviewSearchClear').onclick=()=>{$('scanReviewSearch').value='';reviewPage=1;savedAttentionPage=1;activeReviewKey=null;activeReviewPosition=0;clearTimeout(reviewSearchTimer);renderBatch();$('scanReviewSearch').focus()};
 $("batchResults").addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.matches('[data-batch-field="barcode"]')){e.preventDefault();batchLookupInCard(reviewStableIndex(e.target,e.target.dataset.batchIndex))}
 });

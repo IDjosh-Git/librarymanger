@@ -13,8 +13,11 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
 #accountCard #appearanceTheme{background:var(--surface-input);color:var(--text-primary);border-color:var(--border-strong);min-height:44px}
 #accountCard #appearancePreview{background:var(--surface-page)!important;color:var(--text-primary)!important;border-color:var(--border-default)!important}
 #accountCard #appearancePreview .appearance-preview-nav{background:var(--surface-card)!important;color:var(--text-primary)!important}
-#accountCard #appearancePreview .appearance-preview-dark{background:var(--surface-raised)!important;color:var(--text-primary)!important}
-#accountCard #appearancePreview .appearance-preview-dark small{color:var(--text-muted)!important}
+#accountCard #appearancePreview .appearance-preview-dark{background:var(--surface-dark-sample)!important;color:var(--text-dark-sample)!important}
+#accountCard #appearancePreview .appearance-preview-dark small{color:var(--text-muted-on-dark)!important;opacity:1}
+#accountCard #appearancePreview .appearance-preview-nav strong{color:var(--text-primary)!important}
+#accountCard #appearancePreview .appearance-preview-secondary{background:var(--preview-soft)!important;color:var(--preview-on-soft)!important;border-color:var(--preview-border)!important}
+#accountCard #appearancePreview .appearance-contrast{color:var(--text-primary)!important}
 #libraryArea #review .review-workspace-hero{display:block!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;padding:var(--lm-card-padding,20px)!important;box-shadow:none!important}
 :root[data-theme] #libraryArea #review .review-workspace-hero :is(h2,p,.eyebrow){color:var(--text-primary)!important}
 #libraryArea #review .review-workspace-hero h2{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.035em;margin-block:5px}
@@ -51,7 +54,8 @@ body{background:var(--surface-page)!important;color:var(--text-primary)!importan
 #libraryArea #review .batch-book-state.incomplete{background:var(--state-warning-bg)!important;color:var(--state-warning-ink)!important;border-color:var(--state-warning-border)!important}
 #libraryArea #review .review-duplicate-warning{background:var(--state-warning-bg)!important;color:var(--state-warning-ink)!important;border-color:var(--state-warning-border)!important}
 #libraryArea #review .review-save-feedback[data-status=error]{background:var(--state-error-bg)!important;color:var(--state-error-ink)!important}
-#libraryArea #review .review-smart-status[data-state=error]{color:var(--text-primary)!important}
+#libraryArea #review .review-smart-status[data-state=error]{background:var(--state-error-bg)!important;color:var(--state-error-ink)!important}
+#libraryArea #review .review-smart-status[data-state=done]{background:var(--state-success-bg)!important;color:var(--state-success-ink)!important}
 #libraryArea #review .review-card-footer{position:sticky;bottom:0;background:var(--surface-card)!important;border-top:1px solid var(--border-default)!important;padding:10px 0!important;z-index:2}
 @media(max-width:900px){
  #libraryArea #review .review-studio-grid{grid-template-columns:minmax(0,1fr)}

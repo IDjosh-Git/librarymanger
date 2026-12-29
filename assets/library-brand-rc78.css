@@ -87,22 +87,7 @@
 }
 
 /* Derive the existing soft surfaces and borders from the published palette. */
-:root[data-brand-custom] {
-  --lm65-ink:#19242f;
-  --lm65-muted:#475569;
-  --lm65-surface:#fff;
-  --lm65-input:#fff;
-  --lm65-soft:var(--app-brand-soft);
-  --lm65-border:var(--app-brand-border);
-}
-:root[data-brand-custom][data-theme="dark"] {
-  --lm65-ink:#edf2f7;
-  --lm65-muted:#c9d2de;
-  --lm65-surface:color-mix(in srgb,#14212e 88%,var(--library-primary));
-  --lm65-input:color-mix(in srgb,#182736 90%,var(--library-secondary));
-  --lm65-soft:var(--app-brand-soft);
-  --lm65-border:var(--app-brand-border);
-}
+/* Shared palette provides all lm65 aliases in both modes. */
 :root[data-brand-custom] {
   --theme-ink:var(--lm65-ink);
   --theme-muted:var(--lm65-muted);

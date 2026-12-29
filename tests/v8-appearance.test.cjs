@@ -19,8 +19,8 @@ test('presets and custom palettes derive readable surfaces and status pairs',()=
 test('new shared stylesheet uses no literal interface colours and is loaded on all pages',()=>{
  const css=read('assets/library-v8-theme.css');
  assert(!/(?:#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\()/i.test(css.replace(/#[\w-]+/g,m=>/^#[0-9a-f]{3,8}$/i.test(m)?m:'')));
- for(const page of ['index.html','reading-guide.html','book-of-the-week.html'])assert(read(page).includes('library-v8-theme.css?v=1'));
- assert(read('sw.js').includes('/assets/library-v8-theme.css?v=1'));
+ for(const page of ['index.html','reading-guide.html','book-of-the-week.html'])assert(read(page).includes('library-v8-theme.css?v=2'));
+ assert(read('sw.js').includes('/assets/library-v8-theme.css?v=2'));
 });
 test('review retains existing handlers and adds focus, list and search',()=>{
  const html=read('index.html');
@@ -28,4 +28,10 @@ test('review retains existing handlers and adds focus, list and search',()=>{
  assert(html.includes('function selectReviewCard(key)'));
  assert(html.includes("String($('scanReviewSearch')?.value||'').trim().toLocaleLowerCase()"));
  assert(html.includes('data-review-form')&&html.includes('data-save-title')&&html.includes('data-review-select-key'));
+});
+
+test('first-paint palette is generated from the same default theme engine',()=>{
+ const settings={primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient'};
+ const css=read('assets/library-v8-defaults.css');
+ for(const dark of [false,true])for(const [key,value] of Object.entries(generatePalette(settings,dark).semantic))assert(css.includes(key+':'+value+';'),key);
 });

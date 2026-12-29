@@ -20,7 +20,7 @@ function node(value = '') {
  const style = new Map();
  style.removeProperty = key => style.delete(key);
  return {
-  value, textContent:'', hidden:false, disabled:false, dataset:{}, attributes:{},
+  value, textContent:'', hidden:false, disabled:false, dataset:{}, attributes:{}, children:[], append(el){this.children.push(el);},
   style, files:[], focus(){},
   setAttribute(name,value){this.attributes[name]=value;},
   addEventListener(name,listener){handlers.set(name,listener);},
@@ -31,18 +31,19 @@ function node(value = '') {
 function studio({readOnly=false, storage=new Map()}={}) {
  const ids = Object.fromEntries(('brandStatus brandAppName brandPrimary brandSecondary brandContrast brandButtonStyle brandLogoFile '+
  'appearancePreview appearanceCorners appearanceDensity appearancePreviewTheme appearancePreviewLogo appearancePreviewName appearanceContrast '+
- 'brandDiscard brandFields brandForm brandRemoveLogo brandReset').split(' ').map(id=>[id,node()]));
+ 'brandDiscard brandFields brandForm brandRemoveLogo brandReset appearanceTheme appearanceCustomColors appearanceThemeSwatches').split(' ').map(id=>[id,node()]));
  ids.appearanceCorners.value='rounded';
  const documentElement=node();
  if(readOnly){
   delete ids.brandForm;
   documentElement.dataset.libraryPageTitle='Reading Guide';
  }
- for(const el of [documentElement,ids.appearancePreview])el.style.setProperty=el.style.set.bind(el.style);
+ for(const el of [documentElement,ids.appearancePreview,ids.appearanceThemeSwatches])el.style.setProperty=el.style.set.bind(el.style);
  const brandLabel=node(), brandLogo=node(), preset=node();
  preset.dataset={primary:'#6246a5',secondary:'#9c79d6',contrast:'#ece0ff'};
  const document={
   documentElement,
+  createElement:()=>node(),
   getElementById:id=>ids[id],
   querySelectorAll:selector=>({
    '.appearance-preset':[preset],
@@ -86,7 +87,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 
 test('branding controls start after the deferred script and lookup uses a native disclosure',()=>{
  const html=read('index.html');
- assert.match(html,/<script defer src="assets\/library-branding.js\?v=rc99-theme6">/);
+ assert.match(html,/<script defer src="assets\/library-branding.js\?v=v8-theme2">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -106,7 +107,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=rc99-theme6')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=v8-theme2')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -182,7 +183,7 @@ test('inventory table uses content-based columns and the shared theme tokens',()
 
 test('review dark-mode states, fields and surfaces use explicit contrasting pairs',()=>{
  const css=read('assets/library-dark-rc81.css');
- const palette=new Map([...css.matchAll(/(--state-[a-z-]+):(#[\da-f]{6})/gi)].map(match=>match.slice(1)));
+ const palette=new Map(Object.entries(studio().controller.generatePalette({primary_color:'#6246a5',secondary_color:'#9c79d6',contrast_color:'#ece0ff',button_style:'solid'},true).semantic));
  for(const state of ['success','warning','error','info']){
   assert(ratio(palette.get('--state-'+state+'-bg'),palette.get('--state-'+state+'-ink'))>=4.5,state);
  }
@@ -240,7 +241,10 @@ test('name, presets, surface style and preview theme stay local until saved',asy
  assert(!('brandCustom' in documentElement.dataset));
  ids.brandAppName.value='New name';
  ids.brandAppName.fire('input');
- preset.fire('click');
+ assert.equal(ids.appearanceTheme.value,'classic-teal');
+ assert.equal(ids.appearanceTheme.children.length,9);
+ ids.appearanceTheme.value='royal-indigo';ids.appearanceTheme.fire('change');
+ assert.equal(ids.appearanceCustomColors.hidden,true);
  ids.brandButtonStyle.value='solid';
  ids.brandButtonStyle.fire('input');
  ids.appearancePreviewTheme.value='dark';
@@ -248,25 +252,25 @@ test('name, presets, surface style and preview theme stay local until saved',asy
  ids.appearanceCorners.value='soft';
  ids.appearanceCorners.fire('change');
  assert.equal(ids.appearancePreviewName.textContent,'New name');
- assert.equal(ids.appearancePreview.style.get('--preview-action'),'#6246a5');
- assert.equal(ids.appearancePreview.style.get('--preview-on-dark'),'#ece0ff');
+ assert.equal(ids.appearancePreview.style.get('--preview-action'),'#4338a0');
+ assert.equal(ids.appearancePreview.style.get('--preview-on-dark'),'#e3e2ff');
  assert.equal(ids.appearancePreview.dataset.previewTheme,'dark');
  assert.equal(ids.appearancePreview.dataset.corners,'soft');
- assert.equal(preset.attributes['aria-pressed'],'true');
+ assert.equal(ids.appearanceTheme.value,'royal-indigo');
  assert.equal(brandLabel.textContent,'Library One');
  assert.equal(server.writes,0);
  await controller.refresh();
  assert.equal(ids.brandAppName.value,'New name');
  await ids.brandForm.fire('submit');
  assert.equal(brandLabel.textContent,'New name');
- assert.equal(server.settings.primary_color,'#6246a5');
- assert.equal(server.settings.contrast_color,'#ece0ff');
+ assert.equal(server.settings.primary_color,'#4338a0');
+ assert.equal(server.settings.contrast_color,'#e3e2ff');
  assert.equal(documentElement.dataset.brandCustom,'');
  assert.equal(server.writes,1);
  documentElement.dataset.theme='dark';
  themeChanged();
  assert.equal(brandLabel.textContent,'New name');
- assert.equal(documentElement.style.get('--library-action'),'#6246a5');
+ assert.equal(documentElement.style.get('--library-action'),'#4338a0');
 });
 
 test('logo removal is staged, failed saves retain drafts, and members cannot publish',async()=>{

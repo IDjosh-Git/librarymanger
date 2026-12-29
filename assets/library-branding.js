@@ -173,6 +173,15 @@
  const semantic={
  '--library-primary':a,'--library-secondary':b,
  '--text-accent':readableAccent,'--border-strong':strongBorder,'--surface-selected':softStrong,
+ '--theme-brand-dark':readableAccent,'--theme-brand-on':gradient.foreground,
+ '--theme-ink':dark?darkLayerInk:text,'--theme-muted':muted,'--theme-surface':surface,'--theme-surface-soft':soft,
+ '--theme-border':border,'--theme-focus':readableAccent,'--theme-gradient':gradient.background,
+ '--theme-gradient-subtle':`linear-gradient(125deg,${soft},${softStrong})`,
+ '--library-gradient-accent':b,'--lm65-ink':dark?darkLayerInk:text,'--lm65-muted':muted,'--lm65-surface':surface,
+ '--lm65-input':input,'--lm65-soft':soft,'--lm65-border':border,
+ '--rc67-deep':a,'--rc67-mid':b,'--rc67-sea':readableAccent,'--rc67-paper':surface,'--rc67-ink':text,'--rc67-border':border,'--rc67-muted':muted,
+ '--surface-dark-sample':DARK_SURFACES[0],'--text-dark-sample':darkLayerInk,
+ '--text-muted-on-dark':readableInk(c,[DARK_SURFACES[0]]),
  '--action-primary-hover':actionHover.background,'--action-primary-hover-text':actionHover.foreground,
  '--surface-hover':soft,'--surface-overlay':blend(page,text,.42),
  '--chart-complete':chartColors[0],'--chart-partial':chartColors[1],'--chart-missing':chartColors[2],
@@ -209,15 +218,9 @@
  }
  function apply(v){Object.assign(state,{...DEFAULT,...v});const root=document.documentElement;
  const dark=root.dataset.theme==='dark';
- const {semantic,darkLayerInk,a,b,c}=generatePalette(state,dark);
+ const {semantic,a,b,c}=generatePalette(state,dark);
  for(const [key,value] of Object.entries(semantic))root.style.setProperty(key,value);
- if(dark){
-  root.style.setProperty('--lm65-ink',darkLayerInk);
-  root.style.setProperty('--theme-ink',darkLayerInk);
- }else{
-  root.style.removeProperty('--lm65-ink');
-  root.style.removeProperty('--theme-ink');
- }
+
  root.dataset.brandButtons=state.button_style==='solid'?'solid':'gradient';
  root.dataset.uiDensity=densityValue(state.ui_density);
  root.dataset.uiCorners=cornerValue(state.ui_corners);
