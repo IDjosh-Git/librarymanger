@@ -297,6 +297,18 @@ async function run(){
     await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
     await page.locator('[data-tab="accountSettings"]:visible').first().click();
     await page.locator('#accountSettings.active').waitFor({state:'visible'});
+    assert.equal(await page.locator('#accountSettings [data-settings-view]').count(),5);
+    assert.equal(await page.locator('#accountSettings [data-settings-route]').count(),0);
+    assert.equal(await page.locator('#accountCard [data-tab="adminDirectory"]').count(),1);
+    assert.equal(await page.locator('#accountCard [data-tab="contactSettings"]').count(),1);
+    await page.evaluate(()=>window.LibraryBranding.apply({app_name:'Library Manager',primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#f6f7f9',button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}));
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     const geometry=await page.evaluate(()=>{const tab=document.querySelector('#accountCard [data-tab="accountSettings"]'),label=tab.querySelector('span'),head=document.querySelector('#accountSettings .v83-settings-header'),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const rgb=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};const lum=a=>a.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);const fg=rgb(getComputedStyle(label).color),bg=rgb(getComputedStyle(tab).backgroundColor),a=lum(fg),b=lum(bg);return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),backgroundAlpha:bg[3],labelWidth:label.getBoundingClientRect().width,opacity:getComputedStyle(label).opacity,headerHeight:head.getBoundingClientRect().height,tabHeight:tab.getBoundingClientRect().height};});
+     assert(geometry.ratio>=4.5&&geometry.backgroundAlpha===255&&geometry.labelWidth>0&&geometry.opacity==='1'&&geometry.headerHeight<=110&&geometry.tabHeight>=44,'V831 sidebar/header '+JSON.stringify({mode,geometry}));
+     console.log('V831 SIDEBAR HEADER',JSON.stringify({engine,mode,geometry}));
+    }
+    await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
     await page.locator('#accountSettings [data-settings-view="appearance"]').click();
     await page.locator('#brandForm').waitFor({state:'visible'});
     await page.locator('#appearanceTheme').selectOption('executive-navy');
