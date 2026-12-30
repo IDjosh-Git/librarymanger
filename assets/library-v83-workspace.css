@@ -326,3 +326,16 @@
  :root[data-theme][data-brand-buttons] body[data-account=in] #accountSettings [data-settings-section=appearance] .appearance-studio{gap:8px!important}
  :root[data-theme][data-brand-buttons] body[data-account=in] #accountSettings [data-settings-section=appearance] .v83-settings-section-head{margin-bottom:8px!important}
 }
+
+/* Personal text size affects all pages; pixel-based legacy typography is scaled by the release build. */
+:root{--lm-text-scale:1;font-size:100%}
+:root[data-text-size=small]{font-size:90%}
+:root[data-text-size=large]{font-size:112.5%}
+:root[data-text-size=xlarge]{font-size:125%}
+:root body #accountSettings .v834-text-size{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,12rem);gap:8px;align-items:center;padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid var(--border-default);min-width:0}
+:root body #accountSettings .v834-text-size label{display:grid;gap:3px;min-width:0;color:var(--text-primary)}
+:root body #accountSettings .v834-text-size small{font-size:.78rem;line-height:1.4;color:var(--text-muted)}
+:root body #accountSettings .v834-text-size select{min-height:44px!important;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:767px){:root body #accountSettings .v834-text-size{grid-template-columns:minmax(0,1fr)}}
+:root[data-text-size=large] :is(button,a,label),:root[data-text-size=xlarge] :is(button,a,label){overflow-wrap:anywhere}
+:root[data-text-size=xlarge] body #libraryArea :is(.mobile-bottom-nav,.mobile-tab,.workspace-nav) :is(span,strong,small){white-space:normal}

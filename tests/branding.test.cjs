@@ -352,3 +352,5 @@ test('restricted Appearance keeps a release snapshot without caching it as live 
 });
 
 test('Appearance uses one native theme dropdown with all curated options and a visual swatch',()=>{const html=read('index.html');assert.equal((html.match(/<select id="appearanceTheme"/g)||[]).length,1);assert(!html.includes('appearanceThemeGallery'));assert(!read('assets/library-branding.js').includes('appearanceThemeGallery'));assert(html.includes('id="appearanceThemeSwatches"'));});
+
+test('personal site text size is persisted independently of shared branding',()=>{const storage=new Map();const {controller,documentElement,server}=studio({storage});assert.equal(controller.getTextSize(),'standard');assert.equal(controller.setTextSize('xlarge'),'xlarge');assert.equal(documentElement.dataset.textSize,'xlarge');assert.equal(documentElement.style.get('--lm-text-scale'),'1.25');assert.equal(storage.get('library_manager_text_size_v1'),'xlarge');assert.equal(server.writes,0);assert.equal(controller.setTextSize('invalid'),'standard');});

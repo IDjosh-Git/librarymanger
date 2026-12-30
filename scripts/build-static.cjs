@@ -7,6 +7,26 @@ const pages=['index.html','reading-guide.html','book-of-the-week.html'];
 const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
 const pathFromUrl=url=>url.split('?')[0].replace(/^\//,'');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16);
+// Scale fixed pixel/viewport typography as well as root-relative rem values. Do not
+// change spacing, dimensions, breakpoints, SVG geometry, or relative em/% values.
+function scaleTypography(source){
+ return source.replace(/(^|[;{])(\s*(?:font-size|font)\s*:\s*)([^;{}]+)/gi,(whole,boundary,property,value)=>{
+  if(/var\(--lm-text-scale/.test(value))return whole;
+  const scaled=value.replace(/(?<![\w.-])(\d*\.?\d+)(px|vw|vh|vmin|vmax)\b/gi,'calc($1$2 * var(--lm-text-scale,1))');
+  return boundary+property+scaled;
+ });
+}
+function scaleHtmlTypography(html){
+ return html.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,(_,a,b,c)=>a+scaleTypography(b)+c)
+  .replace(/(\sstyle=")([^"]*)(")/gi,(_,a,b,c)=>a+scaleTypography(b)+c);
+}
+function scaleCopiedStyles(dir){
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+  const file=path.join(dir,entry.name);
+  if(entry.isDirectory())scaleCopiedStyles(file);
+  else if(entry.name.endsWith('.css'))fs.writeFileSync(file,scaleTypography(fs.readFileSync(file,'utf8')));
+ }
+}
 // Exclude files with ordering-sensitive directives rather than rewriting them.
 function eligible(css){return !/@(?:import|charset|namespace)\b/i.test(css);}
 function bundlePage(html,readCss,emit){
@@ -37,11 +57,12 @@ function build(root,output){
  fs.rmSync(out,{recursive:true,force:true});
  fs.mkdirSync(out,{recursive:true});
  fs.cpSync(path.join(root,'assets'),path.join(out,'assets'),{recursive:true});
+ scaleCopiedStyles(path.join(out,'assets'));
  fs.copyFileSync(path.join(root,'manifest.webmanifest'),path.join(out,'manifest-fallback.webmanifest'));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');
-  const result=bundlePage(html,p=>fs.readFileSync(path.join(root,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
+  const result=bundlePage(scaleHtmlTypography(html),p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
   for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
   for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
   fs.writeFileSync(path.join(out,page),result.html);
@@ -59,4 +80,4 @@ function build(root,output){
  return report;
 }
 if(require.main===module){const root=path.resolve(__dirname,'..');console.log(JSON.stringify(build(root,path.join(root,'dist')),null,2));}
-module.exports={bundlePage,eligible,build};
+module.exports={bundlePage,eligible,build,scaleTypography,scaleHtmlTypography};

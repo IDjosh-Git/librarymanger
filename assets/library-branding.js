@@ -28,6 +28,20 @@
  const missingAppearanceColumns=error=>/ui_density|ui_corners/i.test(String(error?.message||''))&&/(column|schema cache|field)/i.test(String(error?.message||''));
  let sharedLayoutAvailable=true;
  const cacheKey='library_manager_published_branding_v1';
+ const textSizeKey='library_manager_text_size_v1';
+ const textSizes=Object.freeze({small:90,standard:100,large:112.5,xlarge:125});
+ const normalizeTextSize=value=>Object.hasOwn(textSizes,value)?value:'standard';
+ function getTextSize(){return normalizeTextSize(document.documentElement.dataset.textSize);}
+ function applyTextSize(value,{persist=false}={}){
+  const size=normalizeTextSize(value),root=document.documentElement;
+  root.dataset.textSize=size;
+  root.style.setProperty('--lm-text-scale',String(textSizes[size]/100));
+  if(persist)try{localStorage.setItem(textSizeKey,size);}catch{}
+  return size;
+ }
+ function setTextSize(value){return applyTextSize(value,{persist:true});}
+ function restoreTextSize(){let value='standard';try{value=localStorage.getItem(textSizeKey)||value;}catch{}return applyTextSize(value);}
+ window.addEventListener('storage',event=>{if(event.key===textSizeKey)applyTextSize(event.newValue);});
  const logoTypes={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
  let client=null,session=null,role=null,revision=0,busy=false;
  let published={...DEFAULT},dirty=false,removeLogo=false,previewUrl=null;
@@ -220,6 +234,7 @@
  function reveal(){delete document.documentElement.dataset.brandPending;if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}syncFavicon(validHex(state.primary_color)?state.primary_color:DEFAULT.primary_color,validHex(state.secondary_color)?state.secondary_color:DEFAULT.secondary_color);}
  // Called synchronously in the head, before the stylesheets or any remote scripts.
  function bootstrap(){
+  restoreTextSize();
   const root=document.documentElement;
   try{root.dataset.theme=localStorage.getItem('library_manager_theme_v2')==='dark'?'dark':'light';}catch{root.dataset.theme='light';}
   const cached=cachedBranding();
@@ -461,5 +476,5 @@
   });
   void refresh();
  }
- window.LibraryBranding={bootstrap,init,setContext,refresh,apply,generatePalette,themeId};
+ window.LibraryBranding={bootstrap,init,setContext,refresh,apply,generatePalette,themeId,getTextSize,setTextSize};
 })();
