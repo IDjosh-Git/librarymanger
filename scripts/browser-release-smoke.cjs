@@ -310,7 +310,7 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    await page.locator('#accountSettings .appearance-theme-tile').first().click();assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');
+    assert.equal(await page.locator('#appearanceTheme option').count(),10);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#03267c');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#03267c');
     await page.locator('[data-appearance-device="phone"]').click();assert.equal(await page.locator('.appearance-preview-frame').getAttribute('data-preview-device'),'phone');
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#brandForm').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));console.log('V83 APPEARANCE',engine,width);}
     await page.setViewportSize({width:390,height:844});await page.locator('#accountSettings [data-settings-section="appearance"] [data-settings-back]').click();await page.locator('#accountSettings [data-settings-view="overview"]').click();assert(await page.locator('#settingsProfileEmail').isVisible());assert.equal(await page.locator('#settingsProfileEmail').textContent(),'fixture@example.invalid');
@@ -356,7 +356,7 @@ async function run(){
     await page.setViewportSize(viewport);
     for(const destination of destinations){
      const control=page.locator('[data-tab="'+destination+'"]').first();
-     await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible'});
+     await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
      const layout=await page.evaluate(({destination})=>{const el=document.getElementById(destination),r=el.getBoundingClientRect(),root=document.documentElement;return {document:root.scrollWidth-innerWidth,panel:r.right-innerWidth,left:r.left,width:r.width,viewport:innerWidth};},{destination});
      assert(layout.document<=3&&layout.panel<=3&&layout.left>=-3&&layout.width>0,role+' '+destination+' '+JSON.stringify({viewport,layout}));
     }

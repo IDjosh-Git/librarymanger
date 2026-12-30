@@ -291,10 +291,6 @@
   const badge=$('appearancePreviewLogo');
   setLogoSource(badge,previewUrl||draft.logo_url,a,b);
   $('appearancePreviewName').textContent=draft.app_name||DEFAULT.app_name;
-  for(const preset of document.querySelectorAll('.appearance-preset')){
-   const selected=preset.dataset.primary===a&&preset.dataset.secondary===b&&preset.dataset.contrast===c;
-   preset.setAttribute('aria-pressed',String(selected));
-  }
   const swatches=$('appearanceThemeSwatches');if(swatches){swatches.style.setProperty('--swatch-primary',a);swatches.style.setProperty('--swatch-secondary',b);swatches.style.setProperty('--swatch-contrast',c);}
   const status=$('appearanceContrast');
   status.textContent=[action.adjusted
@@ -434,21 +430,11 @@
     queueDraft();
    });
   }
-  const gallery=$('appearanceThemeGallery');if(gallery){for(const [id,name,a,b,c] of THEMES){const button=document.createElement('button');button.type='button';button.className='appearance-preset appearance-theme-tile';button.dataset.primary=a;button.dataset.secondary=b;button.dataset.contrast=c;button.style.setProperty('--tile-primary',a);button.style.setProperty('--tile-secondary',b);button.style.setProperty('--tile-contrast',c);button.innerHTML='<span class="appearance-tile-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span>'+name+'</span>';gallery.append(button);}}
   resetDraft();
   syncAccess();
   $('brandForm').addEventListener('submit',save);
   for(const id of ['brandAppName','brandPrimary','brandSecondary','brandContrast','brandButtonStyle']){
    $(id).addEventListener('input',()=>{if(['brandPrimary','brandSecondary','brandContrast'].includes(id)){const sw=$('appearanceThemeSwatches');if(sw){sw.style.setProperty('--swatch-primary',$('brandPrimary').value);sw.style.setProperty('--swatch-secondary',$('brandSecondary').value);sw.style.setProperty('--swatch-contrast',$('brandContrast').value);}}queueDraft();});
-  }
-  for(const preset of document.querySelectorAll('.appearance-preset')){
-   preset.addEventListener('click',()=>{
-    $('brandPrimary').value=preset.dataset.primary;
-    $('brandSecondary').value=preset.dataset.secondary;
-    $('brandContrast').value=preset.dataset.contrast;
-    updateThemeSelector(preset.dataset.primary,preset.dataset.secondary,preset.dataset.contrast);
-    queueDraft();
-   });
   }
   $('appearancePreviewTheme').addEventListener('change',renderPreview);
   for(const id of ['appearanceCorners','appearanceDensity'])$(id)?.addEventListener('change',()=>queueDraft('Layout preview updated. Save shared appearance to publish.'));

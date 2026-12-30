@@ -84,13 +84,6 @@
 :root body #accountSettings .v83-brand-editor .brand-field-group{display:grid;gap:8px;padding:12px!important;border:1px solid var(--border-default);border-radius:var(--lm-radius-card);min-width:0}
 :root body #accountSettings .appearance-studio{padding:0!important;border:0!important;gap:10px!important;min-width:0}
 :root body #accountSettings .appearance-studio-head{display:none}
-:root body #accountSettings .appearance-theme-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}
-:root body #accountSettings .appearance-theme-tile{display:grid!important;gap:7px;padding:8px!important;min-width:0;min-height:64px;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;box-shadow:none!important;text-align:left;white-space:normal}
-:root body #accountSettings .appearance-theme-tile[aria-pressed=true]{outline:2px solid var(--focus-ring);outline-offset:-2px;background:var(--surface-selected)!important}
-:root body #accountSettings .appearance-tile-swatch{display:grid;grid-template-columns:2fr 1fr 1fr;height:28px;gap:3px}
-:root body #accountSettings .appearance-tile-swatch i{border-radius:4px;background:var(--tile-primary)}
-:root body #accountSettings .appearance-tile-swatch i:nth-child(2){background:var(--tile-secondary)}
-:root body #accountSettings .appearance-tile-swatch i:nth-child(3){background:var(--tile-contrast);border:1px solid var(--border-default)}
 :root body #accountSettings .appearance-device-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--text-muted);font-size:.8rem}
 :root body #accountSettings .appearance-device-switch>div{display:flex;gap:4px;flex-wrap:wrap}
 :root body #accountSettings .appearance-device-switch button{min-height:44px;width:auto!important;padding:6px 10px!important}
@@ -148,16 +141,21 @@
  :root[data-ui-density=spacious]{--lm-card-padding:16px;--lm-panel-gap:12px}
  :root body #libraryArea #review .review-editor-section{padding:8px!important}
  :root body #libraryArea #review .scan-title-review-card{padding:8px!important}
- :root body #accountSettings .appearance-theme-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  :root body #accountSettings .appearance-preview-controls{grid-template-columns:minmax(0,1fr)!important}
  :root body #accountSettings .appearance-preview-frame{padding:6px}
  :root body #accountSettings .appearance-preview-frame .appearance-preview{padding:8px!important}
  :root body #accountSettings :is(input:not([type=color]):not([type=checkbox]):not([type=radio]):not([type=file]),select){font-size:16px!important}
 }
-@media(prefers-reduced-motion:reduce){:root body :is(.settings-directory-link,.appearance-theme-tile,.review-cover-open){transition:none!important}}
+@media(prefers-reduced-motion:reduce){:root body :is(.settings-directory-link,.review-cover-open){transition:none!important}}
 
 /* Explicit theme-safe navigation states across engines, including persistent pointer hover after resize. */
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible) :is(span,.app-icon,svg){color:var(--text-primary)!important;stroke:currentColor!important}
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--action-primary)!important;background-image:none!important;color:var(--action-primary-text)!important}
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--action-primary-text)!important;stroke:currentColor!important}
+
+/* V8.3: a single native theme dropdown; a non-interactive swatch keeps the visual preview. */
+:root body #accountSettings #appearanceTheme{box-sizing:border-box;display:block!important;width:100%!important;min-height:46px!important;max-width:100%;font-size:1rem!important;border:1px solid var(--border-strong)!important;border-radius:var(--lm-radius-control)!important;background-color:var(--surface-input)!important;color:var(--text-primary)!important}
+:root body #accountSettings #appearanceTheme:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+:root body #accountSettings #appearanceThemeSwatches{display:grid!important;grid-template-columns:2fr 1fr 1fr;gap:4px;width:100%;max-width:100%;height:32px;margin:0!important;border-radius:var(--lm-radius-control);overflow:hidden}
+:root body #accountSettings #appearanceThemeSwatches>span{width:auto!important;height:100%!important;border-radius:4px}
