@@ -350,11 +350,17 @@ async function run(){
     assert(overflow<=3,role+' workspace overflows at '+width+': '+overflow);
    }
    // V8.2: exercise every authorized workspace destination at representative phone, tablet, laptop and ultrawide sizes.
+   // Navigation must continue when the browser temporarily refuses history writes.
+   await page.evaluate(()=>{window.__historyReplaceOriginal=history.replaceState;history.replaceState=()=>{throw new DOMException('History rate limit','SecurityError')}});
+   await page.locator('[data-tab="lend"]').first().evaluate(el=>el.click());await page.locator('#lend.active').waitFor({state:'visible'});
+   await page.evaluate(()=>{history.replaceState=window.__historyReplaceOriginal;delete window.__historyReplaceOriginal});
    const responsiveWidths=[{width:320,height:568},{width:390,height:844},{width:768,height:1024},{width:896,height:414},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080},{width:2560,height:1440}];
    const destinations=await page.locator('[data-tab]').evaluateAll(nodes=>[...new Set(nodes.filter(n=>!n.hidden).map(n=>n.dataset.tab))]);
    for(const viewport of responsiveWidths){
     await page.setViewportSize(viewport);
     for(const destination of destinations){
+     // Avoid exceeding WebKit's session-history mutation limit during synthetic rapid routing.
+     if(engine==='webkit')await page.waitForTimeout(400);
      const control=page.locator('[data-tab="'+destination+'"]').first();
      await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
      const layout=await page.evaluate(({destination})=>{const el=document.getElementById(destination),r=el.getBoundingClientRect(),root=document.documentElement;return {document:root.scrollWidth-innerWidth,panel:r.right-innerWidth,left:r.left,width:r.width,viewport:innerWidth};},{destination});
