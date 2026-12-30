@@ -1,0 +1,161 @@
+/* V8.3: compact workspace rhythm, mobile Review, dedicated settings. */
+:root{--lm-page-gutter:clamp(8px,1.4vw,20px);--lm-layout-gap:12px;--lm-card-padding:16px;--lm-panel-gap:14px;--lm-section-gap:20px;--lm-form-gap:12px;--v83-pad:clamp(10px,1.2vw,16px)}
+:root[data-ui-density=compact]{--lm-card-padding:12px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--lm-layout-gap:8px}
+:root[data-ui-density=spacious]{--lm-card-padding:20px;--lm-panel-gap:18px;--lm-section-gap:24px;--lm-form-gap:14px;--lm-layout-gap:16px}
+:root body #libraryArea>.pad{padding:var(--v83-pad)!important}
+:root body #mainContent .layout{gap:var(--lm-layout-gap)!important}
+:root body #libraryArea :is(.dashboard-surface,.dashboard-metric,.inventory-workspace-card,.inventory-command-card,.book-card,.scanned-data-card,.circulation-form-modern,.review-workspace-hero,.review-editor-section,.scan-auto-step,.scan-tool-card,.notification-hero,.notification-card,.history-data-surface,.admin-directory-card,.public-settings-card){padding:var(--lm-card-padding)!important;box-shadow:none!important}
+:root body #libraryArea :is(.dashboard-hero,.hero-library,.shelf-page-hero,.circulation-hero,.notification-hero,.scanned-hero,.featured-admin-intro){padding:var(--lm-card-padding)!important;min-height:0!important}
+:root body #libraryArea :is(.dashboard-main-grid,.dashboard-metrics,.dashboard-insight-strip,.inventory-dashboard-grid,.scan-advanced-grid,.book-grid,.circulation-form-modern){gap:var(--lm-panel-gap)!important}
+:root body #libraryArea :is(.dashboard-section-header,.inventory-panel-heading,.scan-review-heading){margin-block:8px!important}
+:root body :is(.guide-panel,.guide-aside-card,.weekly-detail,.weekly-reason,.spotlight-feature){padding:var(--lm-card-padding)!important}
+:root body:is(.reading-guide-page,[data-public-spotlight=true]) .spotlight-container{padding-inline:var(--lm-page-gutter)!important}
+:root body :is(.head,.spotlight-top-inner){padding-block:10px!important}
+:root body .book-guide-root :is(.book-guide-head,.book-guide-sidebar,.book-guide-settings-body,.book-guide-composer){padding:var(--lm-card-padding)!important}
+:root body #accountCard .auth-content{padding:clamp(16px,2vw,26px)!important}
+:root body #libraryArea #review .review-workspace-hero{margin:0 0 10px!important;padding:var(--lm-card-padding)!important}
+:root body #libraryArea #review .review-workspace-hero h2{font-size:clamp(1.5rem,3vw,2rem)!important;margin:4px 0!important}
+:root body #libraryArea #review .review-workspace-hero p{margin:4px 0 8px!important;line-height:1.45}
+:root body #libraryArea #review .review-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;margin:0 0 12px!important}
+:root body #libraryArea #review .review-stats>span{padding:10px!important;gap:2px!important;font-size:.78rem;min-width:0;overflow-wrap:anywhere}
+:root body #libraryArea #review .review-stats strong{font-size:1.4rem!important}
+:root body #libraryArea #review .review-queue-tools{border:1px solid var(--border-default);border-radius:var(--lm-radius-card);margin:0 0 10px;background:var(--surface-raised);min-width:0}
+:root body #libraryArea #review .review-queue-tools>summary{min-height:44px;padding:10px 12px;color:var(--text-primary);font-weight:700;cursor:pointer}
+:root body #libraryArea #review .review-queue-tools-body{padding:0 10px 10px;display:grid;gap:8px;min-width:0}
+:root body #libraryArea #review .review-queue-tools-body :is(.review-assist-toolbar,.review-priority-controls,.review-assignment-bar,.scan-review-controls){margin:0!important;padding:8px!important;min-width:0}
+:root body #libraryArea #review .review-queue-tools-body .review-simple-note{margin:0;font-size:.8rem}
+:root body #libraryArea #review .review-simple-steps{display:none!important}
+:root body #libraryArea #review .review-mobile-selector{display:none}
+:root body #libraryArea #review .review-card-inactive{display:none!important}
+:root body #libraryArea #review .review-studio-grid{grid-template-columns:minmax(140px,.72fr) minmax(0,2fr);gap:10px;min-width:0}
+:root body #libraryArea #review .review-list-mode .review-studio-grid{grid-template-columns:minmax(0,1fr)}
+:root body #libraryArea #review .review-list-mode .review-studio-queue{display:none}
+:root body #libraryArea #review .batch-review-toolbar{padding:8px!important;gap:8px!important;flex-wrap:wrap!important}
+:root body #libraryArea #review .scan-title-review-card{box-sizing:border-box;padding:10px!important;margin:0!important;min-width:0;max-width:100%;overflow:visible!important}
+:root body #libraryArea #review .batch-book-head{padding:8px!important;gap:8px!important;min-width:0}
+:root body #libraryArea #review .batch-book-source{min-width:0;overflow-wrap:anywhere}
+:root body #libraryArea #review .batch-book-content{padding:8px 0 0!important;margin:0!important;gap:12px!important;min-width:0}
+:root body #libraryArea #review .review-cover-open{display:block;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:44px;max-width:100%;cursor:zoom-in}
+:root body #libraryArea #review .review-cover-open .batch-book-photo{margin:0}
+:root body #libraryArea #review .review-edit-form{min-width:0;width:100%;gap:10px!important;grid-template-columns:minmax(0,1fr)!important}
+:root body #libraryArea #review .review-edit-form>*{min-width:0;max-width:100%}
+:root body #libraryArea #review .review-edit-form :is(.batch-book-field,input,select){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+:root body #libraryArea #review .review-edit-form :is(input:not([type=file]),select){min-height:44px}
+:root body #libraryArea #review .review-edit-form details>summary{min-height:44px;min-width:0;flex-wrap:wrap;align-items:center!important;overflow-wrap:anywhere}
+:root body #libraryArea #review .review-edit-form .multi-photo-heading small{flex:1 1 100%;order:3}
+:root body #libraryArea #review .review-card-footer{position:static!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:8px 0 0!important;gap:8px!important;margin:0!important}
+:root body #libraryArea #review .review-approve-button{width:100%!important;min-height:48px!important;flex:none!important}
+:root body #reviewCoverDialog{width:min(92vw,680px);max-height:calc(100dvh - 24px);padding:12px;border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);border-radius:var(--lm-radius-dialog);overflow:auto}
+:root body #reviewCoverDialog::backdrop{background:color-mix(in srgb,var(--text-primary) 45%,transparent)}
+:root body #reviewCoverDialog .review-cover-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+:root body #reviewCoverDialog img{display:block;width:100%;max-height:calc(100dvh - 100px);object-fit:contain}
+:root body #libraryArea #accountSettings.v83-settings{padding:0!important;overflow:visible!important;color:var(--text-primary)}
+:root body #accountSettings .v83-settings-header{padding:0 0 12px;border-bottom:1px solid var(--border-default);margin:0 0 12px}
+:root body #accountSettings .v83-settings-header h2{margin:4px 0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.15}
+:root body #accountSettings .v83-settings-header p{margin:3px 0;color:var(--text-muted);font-size:.9rem}
+:root body #accountSettings .v83-settings-grid{display:grid;grid-template-columns:minmax(178px,.85fr) minmax(0,2.4fr);gap:14px;align-items:start;min-width:0}
+:root body #accountSettings .v83-settings-directory{display:grid;gap:4px;min-width:0;border:1px solid var(--border-default);border-radius:var(--lm-radius-card);padding:8px;background:var(--surface-card)}
+:root body #accountSettings .v83-settings-directory>p{font-size:.7rem;font-weight:750;color:var(--text-muted);margin:8px 4px 2px}
+:root body #accountSettings .settings-directory-link{display:flex!important;gap:9px!important;align-items:center!important;text-align:left;min-width:0;min-height:52px;width:100%;padding:9px!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid transparent!important;border-radius:var(--lm-radius-control)!important;box-shadow:none!important;white-space:normal}
+:root body #accountSettings .settings-directory-link[aria-pressed=true]{background:var(--surface-selected)!important;border-color:var(--border-strong)!important}
+:root body #accountSettings .settings-directory-link>.app-icon{flex:0 0 20px;width:20px;height:20px}
+:root body #accountSettings .settings-directory-link>span:first-of-type{display:grid;flex:1;gap:3px;min-width:0}
+:root body #accountSettings .settings-directory-link strong{font-size:.88rem;overflow-wrap:anywhere;color:var(--text-primary)}
+:root body #accountSettings .settings-directory-link small{font-size:.75rem;color:var(--text-muted);line-height:1.3;overflow-wrap:anywhere}
+:root body #accountSettings .v83-settings-detail{min-width:0}
+:root body #accountSettings .v83-settings-view{padding:var(--lm-card-padding)!important;min-width:0;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;box-shadow:none!important;border-radius:var(--lm-radius-card)!important}
+:root body #accountSettings .v83-settings-view[hidden]{display:none!important}
+:root body #accountSettings .v83-settings-section-head{margin-bottom:12px;min-width:0}
+:root body #accountSettings .v83-settings-section-head h3{margin:0 0 4px;font-size:1.18rem;color:var(--text-primary)}
+:root body #accountSettings .v83-settings-section-head p{margin:0;color:var(--text-muted);font-size:.85rem;line-height:1.45}
+:root body #accountSettings .v83-settings-back{display:none}
+:root body #accountSettings .v83-profile{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-default)}
+:root body #accountSettings .v83-profile-avatar{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:50%;background:var(--action-primary);color:var(--action-primary-text)}
+:root body #accountSettings .v83-profile>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+:root body #accountSettings :is(.v83-profile,.v83-setting-row) small{color:var(--text-muted)}
+:root body #accountSettings .v83-setting-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0;border-bottom:1px solid var(--border-default)}
+:root body #accountSettings .v83-setting-row>div:first-child{display:grid;gap:4px;min-width:0;flex:1 1 160px}
+:root body #accountSettings .v83-session-actions{display:flex;flex-wrap:wrap;gap:8px}
+:root body #accountSettings :is(.v83-session-actions,.v83-setting-row) button{min-height:44px}
+:root body #accountSettings .v83-brand-editor{border:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}
+:root body #accountSettings .v83-brand-editor>summary{display:none!important}
+:root body #accountSettings .v83-brand-editor .branding-form{padding:0!important;gap:10px!important}
+:root body #accountSettings .v83-brand-editor .brand-fields{display:grid;gap:14px!important;padding:0!important;min-width:0;max-width:100%}
+:root body #accountSettings .v83-brand-editor .brand-field-group{display:grid;gap:8px;padding:12px!important;border:1px solid var(--border-default);border-radius:var(--lm-radius-card);min-width:0}
+:root body #accountSettings .appearance-studio{padding:0!important;border:0!important;gap:10px!important;min-width:0}
+:root body #accountSettings .appearance-studio-head{display:none}
+:root body #accountSettings .appearance-device-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--text-muted);font-size:.8rem}
+:root body #accountSettings .appearance-device-switch>div{display:flex;gap:4px;flex-wrap:wrap}
+:root body #accountSettings .appearance-device-switch button{min-height:44px;width:auto!important;padding:6px 10px!important}
+:root body #accountSettings .appearance-device-switch button[aria-pressed=true]{background:var(--action-primary)!important;color:var(--action-primary-text)!important}
+:root body #accountSettings .appearance-preview-frame{min-width:0;padding:10px;background:var(--surface-raised);border:1px solid var(--border-default);border-radius:var(--lm-radius-card)}
+:root body #accountSettings .appearance-preview-frame .appearance-preview{margin:0 auto!important;width:100%;padding:12px!important;box-sizing:border-box}
+:root body #accountSettings .appearance-preview-frame[data-preview-device=phone] .appearance-preview{max-width:290px}
+:root body #accountSettings .appearance-preview-frame[data-preview-device=tablet] .appearance-preview{max-width:460px}
+:root body #accountSettings .appearance-demo{display:grid;gap:8px;min-width:0}
+:root body #accountSettings .appearance-demo-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.76rem;color:var(--text-primary)}
+:root body #accountSettings .appearance-demo-head small{color:var(--text-muted)}
+:root body #accountSettings .appearance-demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+:root body #accountSettings .appearance-demo-grid>div{display:grid;gap:4px;padding:8px;min-width:0;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default);border-radius:7px;overflow-wrap:anywhere}
+:root body #accountSettings .appearance-demo-grid small{font-size:.68rem;color:var(--text-muted)}
+:root body #accountSettings .appearance-preview-frame[data-preview-device=phone] .appearance-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root body #accountSettings .brand-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;padding-top:10px!important}
+:root body #accountSettings .brand-actions #appearanceDraftState{flex:1 1 100%;font-size:.8rem;color:var(--text-muted)}
+:root body #accountSettings .brand-actions button{flex:1 1 135px;width:auto!important;min-height:44px!important}
+:root body #accountSettings .brand-actions button[hidden]{display:none!important}
+@container library-workspace (max-width:680px){
+ :root body #libraryArea #review .review-studio-grid{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #review .review-studio-queue{display:none!important}
+ :root body #libraryArea #review .review-mobile-selector{display:grid;gap:6px;padding:8px;border:1px solid var(--border-default);background:var(--surface-raised);border-radius:var(--lm-radius-card);min-width:0}
+ :root body #libraryArea #review .review-mobile-position{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ :root body #libraryArea #review .review-mobile-position>div{display:flex;gap:6px}
+ :root body #libraryArea #review .review-mobile-position button{min-width:44px;min-height:44px;padding:0!important;font-size:1.3rem}
+ :root body #libraryArea #review #reviewBookSelect{width:100%;min-width:0;max-width:100%;min-height:44px;background:var(--surface-input)!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+ :root body #libraryArea #review .review-mobile-selector label{font-size:.78rem;color:var(--text-muted)}
+ :root body #libraryArea #review .batch-book-content{grid-template-columns:minmax(0,1fr)!important}
+ :root body #libraryArea #review .review-cover-column{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;width:100%!important;max-width:none!important;margin:0!important}
+ :root body #libraryArea #review .review-cover-column .batch-book-photo{width:76px!important;height:98px!important;min-height:0!important;flex:0 0 76px!important;font-size:.65rem;line-height:1.15;overflow-wrap:anywhere}
+ :root body #libraryArea #review .review-cover-caption{font-size:.75rem;text-align:left}
+ :root body #libraryArea #review .review-edit-form{grid-column:1/-1!important}
+ :root body #libraryArea #review :is(.scan-title-primary,.scan-title-support,.review-extra-fields,.multi-photo-inputs){grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ :root body #libraryArea #review .batch-book-head{display:grid!important;grid-template-columns:28px minmax(0,1fr)!important}
+ :root body #libraryArea #review .review-card-head-actions{grid-column:1/-1!important;justify-content:space-between!important}
+ :root body #libraryArea #review .review-card-head-actions button{min-height:44px!important}
+ :root body #libraryArea #review .review-primary-lookup{padding:0!important;margin:0!important}
+ :root body #libraryArea #review .review-primary-lookup button{width:100%;min-height:44px}
+ :root body #libraryArea #review .review-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :root body #libraryArea #review .review-search-input{flex-wrap:wrap}
+ :root body #libraryArea #review .review-search-input input{flex:1 1 130px}
+ :root body #libraryArea #review .review-hero-actions{display:flex!important;flex-wrap:wrap;gap:8px!important}
+ :root body #libraryArea #review .review-hero-actions button{flex:1 1 110px;min-height:44px!important;min-width:0}
+}
+@media(max-width:900px){
+ :root body #accountSettings .v83-settings-grid{grid-template-columns:minmax(0,1fr)!important}
+ :root body #accountSettings[data-settings-directory=true] .v83-settings-detail{display:none!important}
+ :root body #accountSettings[data-settings-directory=false] .v83-settings-directory{display:none!important}
+ :root body #accountSettings .v83-settings-back{display:inline-flex!important;min-height:44px;margin-bottom:10px;align-items:center}
+}
+@media(max-width:767px){
+ :root{--lm-page-gutter:8px;--v83-pad:8px;--lm-card-padding:12px;--lm-form-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-layout-gap:8px}
+ :root[data-ui-density=compact]{--lm-card-padding:10px}
+ :root[data-ui-density=spacious]{--lm-card-padding:16px;--lm-panel-gap:12px}
+ :root body #libraryArea #review .review-editor-section{padding:8px!important}
+ :root body #libraryArea #review .scan-title-review-card{padding:8px!important}
+ :root body #accountSettings .appearance-preview-controls{grid-template-columns:minmax(0,1fr)!important}
+ :root body #accountSettings .appearance-preview-frame{padding:6px}
+ :root body #accountSettings .appearance-preview-frame .appearance-preview{padding:8px!important}
+ :root body #accountSettings :is(input:not([type=color]):not([type=checkbox]):not([type=radio]):not([type=file]),select){font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){:root body :is(.settings-directory-link,.review-cover-open){transition:none!important}}
+
+/* Explicit theme-safe navigation states across engines, including persistent pointer hover after resize. */
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible) :is(span,.app-icon,svg){color:var(--text-primary)!important;stroke:currentColor!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--action-primary)!important;background-image:none!important;color:var(--action-primary-text)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--action-primary-text)!important;stroke:currentColor!important}
+
+/* V8.3: a single native theme dropdown; a non-interactive swatch keeps the visual preview. */
+:root body #accountSettings #appearanceTheme{box-sizing:border-box;display:block!important;width:100%!important;min-height:46px!important;max-width:100%;font-size:1rem!important;border:1px solid var(--border-strong)!important;border-radius:var(--lm-radius-control)!important;background-color:var(--surface-input)!important;color:var(--text-primary)!important}
+:root body #accountSettings #appearanceTheme:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+:root body #accountSettings #appearanceThemeSwatches{display:grid!important;grid-template-columns:2fr 1fr 1fr;gap:4px;width:100%;max-width:100%;height:32px;margin:0!important;border-radius:var(--lm-radius-control);overflow:hidden}
+:root body #accountSettings #appearanceThemeSwatches>span{width:auto!important;height:100%!important;border-radius:4px}

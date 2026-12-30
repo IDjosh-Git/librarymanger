@@ -2,7 +2,9 @@
 // Browser-level smoke checks against the actual generated distribution. No production
 // database or external service is contacted; all Supabase responses are synthetic.
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-const {chromium}=require('playwright');
+const {chromium,firefox,webkit}=require('playwright');
+const engine=process.env.LM_BROWSER_ENGINE||'chromium';
+assert(['chromium','firefox','webkit'].includes(engine),'Unknown browser engine');
 const dist=path.resolve(__dirname,'../dist');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const settings={app_name:'Validation Library',primary_color:'#6246a5',secondary_color:'#9c79d6',contrast_color:'#ece0ff',button_style:'solid',logo_url:null,ui_density:'compact',ui_corners:'soft'};
@@ -16,7 +18,7 @@ const mockSupabase='('+function(settings,pick){
  const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
-  const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;return {data:table==='library_app_settings'?settings:null,error:null};};
+  const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;if(table==='library_app_settings'&&window.__fixtureBrandRestricted)return {data:null,error:{status:402,message:'Project restricted'}};return {data:table==='library_app_settings'?settings:null,error:null};};
   const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
@@ -67,7 +69,7 @@ async function reviewContrast(page,label){
   function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);}
   const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
   const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
-  const pairs=['.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
+  const pairs=['#reviewBookSelect','.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
   return pairs.flatMap(selector=>{const el=[...document.querySelectorAll('#review '+selector)].find(x=>x.getClientRects().length);if(!el)return [];const foreground=rgb(getComputedStyle(el).color);let current=el,background=null;while(current){const css=getComputedStyle(current);if(css.backgroundImage!=='none')return [];const candidate=rgb(css.backgroundColor);if(candidate[3]===255){background=candidate;break;}current=current.parentElement;}if(!background)return [];return [{selector,ratio:ratio(foreground,background),foreground,background}];});
  });
  assert(result.length>=5,label+' missing rendered contrast checks');
@@ -89,11 +91,27 @@ async function run(){
  const origin='http://127.0.0.1:'+server.address().port;
  let browser;
  try{
-  browser=await chromium.launch({channel:'chrome',headless:true});
-  const install=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  console.log('BROWSER ENGINE',engine);
+  browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
+  const install=await browser.newContext({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,serviceWorkers:'block'});
   const manifestResponse=await install.request.get(origin+'/manifest.webmanifest');const installManifest=await manifestResponse.json();assert.equal(installManifest.theme_color,settings.primary_color);assert.equal(installManifest.background_color,settings.primary_color);
   for(const icon of installManifest.icons){const response=await install.request.get(origin+icon.src);assert.equal(response.status(),200);const bytes=await response.body();assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
   console.log('Mobile installation manifest and all themed PNG icons passed.');await install.close();
+  // Fresh devices under an upstream service restriction retain the public release palette without authenticating.
+  const restricted=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
+  await restricted.addInitScript(()=>{window.__fixtureBrandRestricted=true});
+  await restricted.route('**/*',async route=>{const url=route.request().url();if(url.startsWith(origin+'/'))return route.continue();if(url.includes('/@supabase/supabase-js@'))return route.fulfill({contentType:'application/javascript',body:mockSupabase});return route.abort()});
+  for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
+   const page=await restricted.newPage();await page.goto(origin+pageName,{waitUntil:'load'});
+   await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-brand-pending'));
+   assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--color-primary')),'#03267c');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.brandingSource),'release-snapshot');
+   assert.match(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),/p=03267c&s=1669f8/);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('library_manager_published_branding_v1')),null);
+   if(pageName==='/')assert(!await page.locator('#libraryArea').isVisible(),'restriction cannot unlock workspace');
+   await page.close();console.log('RESTRICTED BRANDING',engine,pageName);
+  }
+  await restricted.close();
   // Hold the branding response to observe startup before the remote palette arrives.
   for(const cached of [true,false])for(const mode of ['light','dark']){
    const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce',viewport:{width:390,height:844}});
@@ -255,10 +273,20 @@ async function run(){
     await page.locator('#review .review-queue-item').first().click();
     for(const mode of ['light','dark']){
      await switchTheme(page,mode);
-     for(const width of [390,1440]){
-      await page.setViewportSize({width,height:900});
-      await auditPage(page,'admin Review '+mode+' '+width);
-      await reviewContrast(page,'Review '+mode+' '+width);
+     for(const width of [320,390,540,768,1440]){
+      await page.setViewportSize({width,height:width===320?568:width===768?1024:900});
+      if(width<=540){
+       const selector=page.locator('#reviewBookSelect');await selector.waitFor({state:'visible'});
+       await page.locator('[data-review-step="1"]').click();assert(await page.locator('#review .scan-title-review-card:visible .review-approve-button').isDisabled());
+       await page.locator('[data-review-step="-1"]').click();assert(!await page.locator('#review .scan-title-review-card:visible .review-approve-button').isDisabled());
+       const card=page.locator('#review .scan-title-review-card:visible');await card.locator('.scan-card-more > summary').click();
+       await card.locator('.multi-photo-review > summary').click();
+       const geometry=await card.evaluate(el=>{const r=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),fields=[...el.querySelectorAll('input,select,button')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {left:b.left,right:b.right,height:b.height}});return {left:r.left,right:r.right,width:r.width,formWidth:form.width,fields,viewport:innerWidth};});
+       assert(geometry.left>=-2&&geometry.right<=width+2&&geometry.formWidth>=geometry.width-30&&geometry.fields.every(x=>x.left>=geometry.left-2&&x.right<=geometry.right+2),'V83 Review controls overflow '+JSON.stringify(geometry));
+       await card.locator('.multi-photo-review > summary').click();await card.locator('.scan-card-more > summary').click();
+       console.log('V83 REVIEW COMPONENTS',JSON.stringify({engine,mode,width,formWidth:geometry.formWidth,cardWidth:geometry.width}));
+      }
+      if(width===390||width===1440){await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);}
      }
     }
     // Exercise extreme and representative custom palettes on rendered controls.
@@ -269,7 +297,8 @@ async function run(){
     await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
     await page.locator('[data-tab="accountSettings"]:visible').first().click();
     await page.locator('#accountSettings.active').waitFor({state:'visible'});
-    if(!await page.locator('#accountSettings .branding-settings').evaluate(el=>el.open))await page.locator('#accountSettings .branding-settings > summary').click();
+    await page.locator('#accountSettings [data-settings-view="appearance"]').click();
+    await page.locator('#brandForm').waitFor({state:'visible'});
     await page.locator('#appearanceTheme').selectOption('executive-navy');
     assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
@@ -281,7 +310,12 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    await page.locator('#accountSettings .branding-settings > summary').click();
+    assert.equal(await page.locator('#appearanceTheme option').count(),10);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#03267c');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#03267c');
+    await page.locator('[data-appearance-device="phone"]').click();assert.equal(await page.locator('.appearance-preview-frame').getAttribute('data-preview-device'),'phone');
+    for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#brandForm').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));console.log('V83 APPEARANCE',engine,width);}
+    await page.setViewportSize({width:390,height:844});await page.locator('#accountSettings [data-settings-section="appearance"] [data-settings-back]').click();await page.locator('#accountSettings [data-settings-view="overview"]').click();assert(await page.locator('#settingsProfileEmail').isVisible());assert.equal(await page.locator('#settingsProfileEmail').textContent(),'fixture@example.invalid');
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#accountSettings [data-settings-view="overview"]').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
@@ -316,13 +350,19 @@ async function run(){
     assert(overflow<=3,role+' workspace overflows at '+width+': '+overflow);
    }
    // V8.2: exercise every authorized workspace destination at representative phone, tablet, laptop and ultrawide sizes.
+   // Navigation must continue when the browser temporarily refuses history writes.
+   await page.evaluate(()=>{window.__historyReplaceOriginal=history.replaceState;history.replaceState=()=>{throw new DOMException('History rate limit','SecurityError')}});
+   await page.locator('[data-tab="lend"]').first().evaluate(el=>el.click());await page.locator('#lend.active').waitFor({state:'visible'});
+   await page.evaluate(()=>{history.replaceState=window.__historyReplaceOriginal;delete window.__historyReplaceOriginal});
    const responsiveWidths=[{width:320,height:568},{width:390,height:844},{width:768,height:1024},{width:896,height:414},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080},{width:2560,height:1440}];
    const destinations=await page.locator('[data-tab]').evaluateAll(nodes=>[...new Set(nodes.filter(n=>!n.hidden).map(n=>n.dataset.tab))]);
    for(const viewport of responsiveWidths){
     await page.setViewportSize(viewport);
     for(const destination of destinations){
+     // Avoid exceeding WebKit's session-history mutation limit during synthetic rapid routing.
+     if(engine==='webkit')await page.waitForTimeout(400);
      const control=page.locator('[data-tab="'+destination+'"]').first();
-     await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible'});
+     await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
      const layout=await page.evaluate(({destination})=>{const el=document.getElementById(destination),r=el.getBoundingClientRect(),root=document.documentElement;return {document:root.scrollWidth-innerWidth,panel:r.right-innerWidth,left:r.left,width:r.width,viewport:innerWidth};},{destination});
      assert(layout.document<=3&&layout.panel<=3&&layout.left>=-3&&layout.width>0,role+' '+destination+' '+JSON.stringify({viewport,layout}));
     }

@@ -8,7 +8,9 @@
 <meta name="theme-color" content="">
 <link rel="icon" type="image/svg+xml">
 <style>html[data-brand-pending]{background:Canvas!important;color:CanvasText!important}html[data-brand-pending] body{visibility:hidden!important}</style>
-<script src="assets/library-branding.js?v=v81-access1"></script>
+<link rel="apple-touch-icon" sizes="192x192" href="/api/mobile-icon?size=192&amp;p=03267c&amp;s=1669f8">
+<script src="assets/library-published-fallback.js?v=1"></script>
+<script src="assets/library-branding.js?v=v83-studio2"></script>
 <script>window.LibraryBranding?.bootstrap()</script>
 <link rel="stylesheet" href="assets/library-color-tokens.css?v=rc79">
 <meta name="description" content="Library Manager: shared book inventory, scanning, shelf imports, lending, returns and overdue tracking.">
@@ -284,7 +286,6 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/account-settings-rc89.css?v=rc92"><link rel="stylesheet" href="assets/library-workflow.css?v=3"><link rel="stylesheet" href="assets/library-inventory-rc86-responsive.css?v=rc86">
 <link rel="stylesheet" href="assets/library-layout-rc90.css?v=rc90-theme5">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/pwa-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/assets/connection-state.css">
 <link rel="stylesheet" href="assets/library-v8-defaults.css?v=1">
@@ -292,6 +293,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=2">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -429,7 +431,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
       </div>
       <label for="appearanceTheme">Colour theme</label>
       <select id="appearanceTheme" aria-describedby="appearanceThemeHelp"></select>
-      <p id="appearanceThemeHelp" class="appearance-theme-help">Choose a curated palette or customise your own. All interface colours and readable foregrounds are generated automatically.</p>
+      <p id="appearanceThemeHelp" class="appearance-theme-help">Select a theme from the dropdown or choose Custom Theme to set your own colours. The swatches and live preview update before you publish.</p>
       <div id="appearanceThemeSwatches" class="appearance-theme-swatches" aria-hidden="true"><span></span><span></span><span></span></div>
       <div id="appearanceCustomColors" hidden>
         <div class="branding-colors">
@@ -445,17 +447,18 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
         <label>Shared corner style<select id="appearanceCorners"><option value="rounded">Rounded</option><option value="soft">Soft</option><option value="pill">Pill</option></select></label>
         <label>Shared interface density<select id="appearanceDensity"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label>
       </div>
+      <div class="appearance-device-switch"><span>Preview size</span><div role="group" aria-label="Preview device"><button type="button" class="light" data-appearance-device="phone" aria-pressed="false">Phone</button><button type="button" class="light" data-appearance-device="tablet" aria-pressed="false">Tablet</button><button type="button" class="light" data-appearance-device="desktop" aria-pressed="true">Desktop</button></div></div><div class="appearance-preview-frame" data-preview-device="desktop">
       <div class="appearance-preview" id="appearancePreview" data-preview-theme="light">
         <div class="appearance-preview-nav">
           <span class="appearance-preview-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden id="appearancePreviewLogo" alt="" width="36" height="36"></span>
           <strong id="appearancePreviewName">Library Manager</strong>
         </div>
-        <div class="appearance-preview-actions"><span class="appearance-preview-primary">Add new book</span><span class="appearance-preview-secondary">View catalogue</span></div>
+        <div class="appearance-demo" aria-label="Illustrative dashboard preview"><div class="appearance-demo-head"><span>Collection snapshot</span><small>Sample data</small></div><div class="appearance-demo-grid"><div><small>Titles</small><strong>240</strong></div><div><small>On loan</small><strong>36</strong></div><div><small>Available</small><strong>204</strong></div></div></div><div class="appearance-preview-actions"><span class="appearance-preview-primary">Add new book</span><span class="appearance-preview-secondary">View catalogue</span></div>
         <div class="appearance-preview-dark"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span><strong>Dark surfaces, clear type</strong><small>Text and icons stay easy to read.</small></span></div>
         <p id="appearanceContrast" class="appearance-contrast" role="status" aria-live="polite"></p>
-      </div>
+      </div></div>
     </section>
-    <div class="brand-actions">
+    <div class="brand-actions"><span id="appearanceDraftState" role="status">Published appearance</span>
       <button type="submit" id="brandSave">Save shared appearance</button>
       <button type="button" id="brandDiscard" class="light" hidden>Discard changes</button>
       <button type="button" id="brandReset" class="light">Preview defaults</button>
@@ -722,20 +725,22 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
  <section class="review-workspace-hero"><div><span class="eyebrow">REVIEW · AUTOMATIC INTAKE</span><h2 id="reviewWorkspaceTitle">Review Studio</h2><p>Verify, enrich and approve books for your catalogue.</p><div class="review-hero-actions"><button id="reviewBackToScan" type="button" class="light">← Scan more</button><button id="reviewCloudRefresh" type="button">Refresh queue</button></div></div></section>
  <div class="review-stats" aria-live="polite"><span class="review-stat-pending"><strong id="reviewPendingCount">0</strong> Awaiting review</span><span><strong id="reviewReadyCount">0</strong> Ready to save</span><span><strong id="reviewIncompleteCount">0</strong> Incomplete</span><span class="review-stat-saved"><strong id="reviewSavedAttentionCount">0</strong> Saved corrections</span></div>
  <section class="review-editor-section" aria-label="Pending book corrections">
-  <div class="scan-review-heading"><div><span class="eyebrow">YOUR REVIEW QUEUE</span><h3>Review queue</h3><p>Choose a book to check its details, or use bulk tools.</p></div><button id="reviewSaveCorrected" type="button" class="green">Save all ready books</button></div>
+  <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve.</p></div></div><details id="reviewQueueTools" class="review-queue-tools"><summary>Search, filters &amp; bulk tools</summary><div class="review-queue-tools-body"><button id="reviewSaveCorrected" type="button" class="green">Save all ready books</button>
   <p class="review-simple-steps" aria-label="Three steps to review a book"><span><b>1</b> Find a book</span><span><b>2</b> Check or auto-fill details</span><span><b>3</b> Save to Inventory</span></p>
   <div class="review-assist-toolbar" aria-label="Review book recognition tools">
    <div class="review-assist-copy"><span class="review-assist-symbol" aria-hidden="true">✦</span><div><strong>Find missing book details</strong><small>Use the book cover or ISBN to suggest missing information</small></div></div>
    <div class="review-assist-controls"><button id="reviewAutoFillAll" type="button" class="review-auto-fill"><span aria-hidden="true">✦</span> Auto-fill missing details</button></div>
   </div>
   <details class="compact-inline-help review-assist-help"><summary><span class="help-mark" aria-hidden="true">+</span> How cover recognition works</summary><p>We look for a matching ISBN first. Text recognition reads the cover on your device. If online cover reading is enabled, the photo may be sent for a second check. Uncertain matches stay in Review.</p></details>
-  <p class="review-action-status" id="reviewActionStatus" role="status" aria-live="polite"></p>
+
   <div class="review-assignment-bar" id="reviewAssignmentBar" hidden><button type="button" id="openAutomationCenter" class="light smallbtn"><span aria-hidden="true">⚙</span> Automation centre</button><button type="button" id="reviewClaimNext" class="light smallbtn"><span aria-hidden="true">↗</span> Assign next book</button><button type="button" id="reviewReleaseMine" class="light smallbtn" hidden>Release my assignment</button><span id="reviewAssignmentStatus" role="status" aria-live="polite"></span></div>
   <div class="scan-review-controls"><label for="scanReviewSearch">Search books</label><div class="review-search-input"><span class="review-search-icon" aria-hidden="true"><svg class="app-icon sm"><use href="assets/icons.svg#search"></use></svg></span><input id="scanReviewSearch" type="search" maxlength="180" autocomplete="off" placeholder="Type a title, author or ISBN…"><button id="scanReviewSearchClear" type="button" class="light">Clear search</button></div></div>
   <p class="review-simple-note">Your edits are retained while you review. Each book can be handled independently.</p>
   <div class="review-priority-controls" role="group" aria-label="Review queue priority and sorting"><label for="reviewPrioritySort">Filter books</label><select id="reviewPrioritySort" aria-label="Sort pending review books"><option value="original">All books (queue order)</option><option value="missing">Books missing a title</option><option value="ready">Ready to save</option><option value="team">Being handled by another admin</option><option value="duplicate">Possible matching ISBNs</option></select><span id="reviewPrioritySummary" role="status" aria-live="polite"></span></div>
+  </div></details><p class="review-action-status" id="reviewActionStatus" role="status" aria-live="polite"></p>
   <div id="batchResults" class="batch-review" aria-live="polite"><div class="empty">Loading your saved review queue…</div></div>
   <div id="savedReviewResults" class="saved-review-panel" aria-live="polite"></div>
+  <dialog id="reviewCoverDialog" class="review-cover-dialog" aria-labelledby="reviewCoverDialogTitle"><div class="review-cover-dialog-head"><h3 id="reviewCoverDialogTitle">Cover reference</h3><button type="button" id="reviewCoverClose" class="light">Close</button></div><img id="reviewCoverLarge" alt="Selected book cover"></dialog>
  </section>
  <section class="review-tools-section" aria-label="Review advanced tools">  <details class="batch-excel-panel scan-advanced-options" id="scanAdvancedTools">
    <summary class="scan-advanced-summary"><span class="scan-advanced-emblem" aria-hidden="true">✦</span><span class="scan-advanced-heading"><strong>Advanced tools</strong><small>ISBN search, import, export and sync</small></span><span class="scan-advanced-optional">Optional</span><span class="scan-advanced-chevron" aria-hidden="true">⌄</span></summary>
@@ -1211,7 +1216,7 @@ $('adminRemoveSubmit').addEventListener('click',async()=>{
  }catch(error){delete button.dataset.busy;$('adminRemoveCancel').disabled=false;button.disabled=false;$('adminRemoveError').textContent=error?.message||'Unable to remove access';$('adminRemoveError').hidden=false;}
 });
 
-function tab(name){if(!canAccess(name)){if(memberRole)msg('Your account does not have access to that page.','warn');return}const workspaceTitles={dashboard:'Overview',inventory:'Inventory',shelfScan:'Scan books',review:'Review books',featuredAdmin:'Book of the Week',scanned:'Scanned books',lend:'Lend a book',return:'Return a book',notifications:'Notifications',history:'Loan history',contactSettings:'Contact & social links',adminDirectory:'Administrators',dailyLog:'My daily visit log',attendance:'Daily usage register',accountSettings:'Account settings'};const contextTitle=document.getElementById('headerContextName');if(contextTitle)contextTitle.textContent=workspaceTitles[name]||'Library workspace';if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);requestAnimationFrame(updatePageControls);document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("[data-tab]").forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle("active",a);x.setAttribute("aria-pressed",String(a));x.setAttribute("aria-current",a?"page":"false")});document.querySelectorAll("[data-gotab]").forEach(x=>{let a=x.dataset.gotab===name;x.classList.toggle("active",a);x.setAttribute("aria-current",a?"page":"false")});if(name==='inventory')scheduleAutomaticMetadataCheck();if(name==='shelfScan'||name==='review'){renderBatch();if(!lastRefresh||lastRefresh.uid!==session?.user?.id||Date.now()-lastRefresh.at>BACKGROUND_REFRESH_MS)void reloadAll({background:true})}window.LibraryBookGuide?.setVisible(true);if(name==='notifications')renderNotifications();if(name==='scanned')renderScannedBooks();if(name==='contactSettings')loadContactSettings();if(name==='featuredAdmin')void loadCurrentWeeklyAIPick();if(name==='adminDirectory')void loadAdminDirectory();window.LibraryDailyVisits?.onTab(name);document.querySelectorAll('[data-mobile-tab]').forEach(b=>{const active=b.dataset.mobileTab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});$('mobileMenuToggle').classList.toggle('active',!['dashboard','inventory','shelfScan','review','scanned','lend','return','dailyLog'].includes(name))}document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));document.querySelectorAll("[data-gotab]").forEach(b=>b.onclick=()=>tab(b.dataset.gotab));
+function tab(name){if(!canAccess(name)){if(memberRole)msg('Your account does not have access to that page.','warn');return}const workspaceTitles={dashboard:'Overview',inventory:'Inventory',shelfScan:'Scan books',review:'Review books',featuredAdmin:'Book of the Week',scanned:'Scanned books',lend:'Lend a book',return:'Return a book',notifications:'Notifications',history:'Loan history',contactSettings:'Contact & social links',adminDirectory:'Administrators',dailyLog:'My daily visit log',attendance:'Daily usage register',accountSettings:'Account settings'};const contextTitle=document.getElementById('headerContextName');if(contextTitle)contextTitle.textContent=workspaceTitles[name]||'Library workspace';if(location.hash.slice(1)!==name){try{history.replaceState(null,'','#'+name)}catch(error){if(error?.name!=='SecurityError')console.warn('Workspace URL update unavailable',error)}}requestAnimationFrame(updatePageControls);document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("[data-tab]").forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle("active",a);x.setAttribute("aria-pressed",String(a));x.setAttribute("aria-current",a?"page":"false")});document.querySelectorAll("[data-gotab]").forEach(x=>{let a=x.dataset.gotab===name;x.classList.toggle("active",a);x.setAttribute("aria-current",a?"page":"false")});if(name==='inventory')scheduleAutomaticMetadataCheck();if(name==='shelfScan'||name==='review'){renderBatch();if(!lastRefresh||lastRefresh.uid!==session?.user?.id||Date.now()-lastRefresh.at>BACKGROUND_REFRESH_MS)void reloadAll({background:true})}window.LibraryBookGuide?.setVisible(true);if(name==='notifications')renderNotifications();if(name==='scanned')renderScannedBooks();if(name==='contactSettings')loadContactSettings();if(name==='featuredAdmin')void loadCurrentWeeklyAIPick();if(name==='adminDirectory')void loadAdminDirectory();window.LibraryDailyVisits?.onTab(name);document.querySelectorAll('[data-mobile-tab]').forEach(b=>{const active=b.dataset.mobileTab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});$('mobileMenuToggle').classList.toggle('active',!['dashboard','inventory','shelfScan','review','scanned','lend','return','dailyLog'].includes(name))}document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));document.querySelectorAll("[data-gotab]").forEach(b=>b.onclick=()=>tab(b.dataset.gotab));
 
 async function signIn(){
  if(authBusy)return;let email=$("email").value.trim(),password=$("password").value;
@@ -3028,6 +3033,7 @@ function updateReviewFormState(form,row){
  if(badge){badge.textContent=ready?'Ready to approve':'Title needed';badge.className='batch-book-state '+(ready?'ready':'incomplete')}
  const item=[...$('batchResults').querySelectorAll('[data-review-select-key]')].find(button=>button.dataset.reviewSelectKey===String(row.saveRecordId));
  if(item){item.querySelector('strong').textContent=ready?row.title:row.fileName||'Uploaded cover';item.querySelector('small').textContent=(row.authors||'Author not identified')+' · '+(ready?'Ready':'Needs review');}
+ const option=[...($('reviewBookSelect')?.options||[])].find(o=>o.value===String(row.saveRecordId));if(option){const n=option.textContent.split('.')[0];option.textContent=n+'. '+(ready?row.title:row.fileName||'Uploaded cover')+' · '+(ready?'Ready':'Needs review');}
  const queue=batchItems.filter(x=>!x.saved&&(x.reviewStaged||!hasBookTitle(x.title)));const readyCount=queue.filter(batchValid).length;
  $('reviewReadyCount').textContent=String(readyCount);$('reviewIncompleteCount').textContent=String(queue.length-readyCount);
  const hint=form.querySelector('[data-review-readiness]');
@@ -3225,6 +3231,7 @@ function selectReviewCard(key){
  for(const card of cards)card.classList.toggle('review-card-inactive',!reviewListMode&&card.dataset.reviewKey!==activeReviewKey);
  root.querySelectorAll('[data-review-select-key]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.reviewSelectKey===activeReviewKey)));
  for(const card of cards){const button=card.querySelector('.review-approve-button');if(button&&!button.textContent.includes('Saving'))button.textContent=reviewListMode?'Approve & save':'Approve & next';}
+ const mobile=root.querySelector('.review-mobile-selector');if(mobile){const select=mobile.querySelector('select');select.value=activeReviewKey||'';const position=(Number(mobile.dataset.page)-1)*4+activeReviewPosition+1;mobile.querySelector('[data-review-position]').textContent='Book '+position+' of '+mobile.dataset.total;mobile.querySelector('[data-review-step="-1"]').disabled=position<=1;mobile.querySelector('[data-review-step="1"]').disabled=position>=Number(mobile.dataset.total);}
  const toggle=root.querySelector('[data-review-view]');if(toggle){toggle.textContent=reviewListMode?'Focus view':'List view';toggle.setAttribute('aria-pressed',String(reviewListMode));}
 }
 function renderBatch(){
@@ -3276,7 +3283,7 @@ function renderBatch(){
  // Counts and status still update; the card rerenders once editing has ended.
  if(reviewCardJobs.size||reviewHasActiveEditor())return;
  if(!unidentified.length){$('batchResults').innerHTML=priority!=='original'?'<div class="scan-empty-review"><strong>No books in this filter</strong><p>Choose All books to return to the full queue.</p></div>':reviewQuery?'<div class="scan-empty-review"><strong>No matching review books</strong><p>Try another title, ISBN, filename, author or shelf.</p></div>':'<div class="scan-empty-review"><span aria-hidden="true">✓</span><strong>All caught up</strong><p>No books are awaiting approval. Scan new covers whenever you are ready.</p></div>';scheduleReviewDraftSave();return}
- let h=`<div class="batch-review-toolbar"><strong>${unidentified.length}${reviewQuery?' matching':''} book${unidentified.length===1?'':'s'} waiting for review</strong><span>Page ${reviewPage} of ${pages}</span><button type="button" class="light smallbtn" data-review-view aria-pressed="false">List view</button></div><div class="review-studio-grid"><nav class="review-studio-queue" aria-label="Books on this page">${unidentified.slice((reviewPage-1)*perPage,reviewPage*perPage).map(({x},position)=>`<button type="button" class="review-queue-item" data-review-select-key="${batchAttr(x.saveRecordId)}" aria-pressed="false"><span class="review-queue-number">${(reviewPage-1)*perPage+position+1}</span><span><strong>${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')}</strong><small>${esc(x.authors||'Author not identified')} · ${batchValid(x)?'Ready':'Needs review'}</small></span></button>`).join('')}</nav><div class="batch-book-list" role="list">`;
+ let h=`<div class="batch-review-toolbar"><strong>${unidentified.length}${reviewQuery?' matching':''} book${unidentified.length===1?'':'s'} waiting for review</strong><span>Page ${reviewPage} of ${pages}</span><button type="button" class="light smallbtn" data-review-view aria-pressed="false">List view</button></div><div class="review-studio-grid"><div class="review-mobile-selector" data-page="${reviewPage}" data-pages="${pages}" data-total="${unidentified.length}"><div class="review-mobile-position"><strong data-review-position>Book</strong><div><button type="button" class="light" data-review-step="-1" aria-label="Previous book">‹</button><button type="button" class="light" data-review-step="1" aria-label="Next book">›</button></div></div><label for="reviewBookSelect">Select a book</label><select id="reviewBookSelect">${unidentified.slice((reviewPage-1)*perPage,reviewPage*perPage).map(({x},position)=>`<option value="${batchAttr(x.saveRecordId)}">${(reviewPage-1)*perPage+position+1}. ${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')} · ${batchValid(x)?'Ready':'Needs review'}</option>`).join('')}</select></div><nav class="review-studio-queue" aria-label="Books on this page">${unidentified.slice((reviewPage-1)*perPage,reviewPage*perPage).map(({x},position)=>`<button type="button" class="review-queue-item" data-review-select-key="${batchAttr(x.saveRecordId)}" aria-pressed="false"><span class="review-queue-number">${(reviewPage-1)*perPage+position+1}</span><span><strong>${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')}</strong><small>${esc(x.authors||'Author not identified')} · ${batchValid(x)?'Ready':'Needs review'}</small></span></button>`).join('')}</nav><div class="batch-book-list" role="list">`;
  unidentified.slice((reviewPage-1)*perPage,reviewPage*perPage).forEach(({x,i},position)=>{
   const field=(name,label,max,placeholder='')=>`<label class="batch-book-field"><span>${label}</span><input aria-label="${label.replace(/<[^>]+>/g,'')} for ${batchAttr(x.fileName||'book')}" data-batch-field="${name}" data-batch-index="${i}" maxlength="${max}" value="${batchAttr(x[name])}" placeholder="${batchAttr(placeholder)}" autocomplete="off" ${locked||x.reviewBusy?'disabled':''}></label>`;
   const rowBusy=locked||x.reviewBusy||x.reviewSaving||x.multiPhotoBusy;
@@ -3286,7 +3293,7 @@ function renderBatch(){
   const duplicateWarning=duplicateCandidate(x)?'<p class="review-duplicate-warning" role="note">Possible matching ISBN in Inventory or Review. Check whether this is a separate physical copy before approving.</p>':'';
   h+=`<article role="listitem" class="batch-book scan-title-review-card" data-review-card="${i}" data-review-key="${batchAttr(x.saveRecordId)}" aria-label="Review book ${i+1}: ${batchAttr(x.fileName||'cover photo')}">
    <div class="batch-book-head"><span class="scan-title-review-number" aria-hidden="true">${(reviewPage-1)*perPage+position+1}</span><div class="batch-book-source"><strong>${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')}</strong><span class="batch-path">${esc(x.fileName||'Uploaded image')}</span></div><div class="review-card-head-actions"><span class="batch-book-state ${hasBookTitle(x.title)?'ready':'incomplete'}">${status}</span>${x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id?'<span class="review-shared-tag" title="Scanned by another administrator">Team scan</span>':''}<button type="button" class="review-delete-image premium-delete" data-delete-review="${i}" aria-label="Delete pending image ${batchAttr(x.fileName||'book cover')}" ${rowBusy?'disabled':''}><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#trash"></use></svg><span>Delete image</span></button></div></div>
-   <div class="batch-book-content"><div class="review-cover-column">${batchPhotoMarkup(x,'batch-book-photo','Cover photo from '+(x.fileName||'book'))}<span class="review-cover-caption">Cover reference</span></div>
+   <div class="batch-book-content"><div class="review-cover-column">${batchPreview(x)?`<button type="button" class="review-cover-open" data-review-cover aria-label="Enlarge book cover">${batchPhotoMarkup(x,'batch-book-photo','Cover photo from '+(x.fileName||'book'))}</button>`:batchPhotoMarkup(x,'batch-book-photo','Cover photo from '+(x.fileName||'book'))}<span class="review-cover-caption">${batchPreview(x)?'Tap cover to enlarge':'Cover reference'}</span></div>
     <form class="batch-book-fields review-edit-form" data-review-form="${i}" data-review-key="${batchAttr(x.saveRecordId)}" novalidate>
      <div class="scan-title-primary">${field('title','Book title <em>required</em>',350,'Enter the title on the cover')}</div>
      <div class="scan-title-support">${field('authors','Author <small>optional</small>',350,'Author name')}${field('barcode','ISBN <small>optional</small>',80,'Leave blank if unknown')}</div>
@@ -4915,7 +4922,19 @@ $("batchResults").addEventListener('change',e=>{
  }else row.multiPhotoStatus='Front cover added. Add a back-cover or title-page photo to check the edition.';
  renderBatch();
 });
+const reviewToolsMedia=matchMedia('(min-width: 901px)');
+function syncReviewTools(){ $('reviewQueueTools').open=reviewToolsMedia.matches; }
+syncReviewTools();reviewToolsMedia.addEventListener('change',syncReviewTools);
+$('reviewCoverClose').addEventListener('click',()=>$('reviewCoverDialog').close());
+$('reviewCoverDialog').addEventListener('close',()=>$('reviewCoverLarge').removeAttribute('src'));
 $("batchResults").addEventListener('click',e=>{
+ const cover=e.target.closest('[data-review-cover]');if(cover){const img=cover.querySelector('img');if(img&&img.complete&&img.naturalWidth){$('reviewCoverLarge').src=img.src;$('reviewCoverDialog').showModal();}return;}
+ const step=e.target.closest('[data-review-step]');if(step&&!step.disabled){
+  const cards=[...$('batchResults').querySelectorAll('.scan-title-review-card')];const next=activeReviewPosition+Number(step.dataset.reviewStep);reviewListMode=false;
+  if(next>=0&&next<cards.length){selectReviewCard(cards[next].dataset.reviewKey);}
+  else {reviewPage+=next<0?-1:1;activeReviewPosition=next<0?3:0;activeReviewKey=null;renderBatch();$('batchResults').querySelector('[data-review-step="'+step.dataset.reviewStep+'"]:not(:disabled)')?.focus({preventScroll:true});}
+  return;
+ }
  const multiRun=e.target.closest('[data-multi-run]');if(multiRun){void compareReviewPhotos(reviewStableIndex(multiRun,multiRun.dataset.multiRun));return}
  const multiHistory=e.target.closest('[data-multi-history]');if(multiHistory){const row=batchItems[reviewStableIndex(multiHistory,multiHistory.dataset.multiHistory)];if(row)void recognitionJobHistory(row);return}
  const multiCancel=e.target.closest('[data-multi-cancel]');if(multiCancel){const row=batchItems[reviewStableIndex(multiCancel,multiCancel.dataset.multiCancel)];if(row){multiPhotoControllers.get(row)?.abort();if(row.recognitionJobId&&session?.access_token)void recognitionApi('DELETE',null,row.recognitionJobId).catch(console.warn);row.multiPhotoStatus='Cancellation requested.';renderBatch()}return}
@@ -5041,6 +5060,7 @@ $('batchResults').addEventListener('input',event=>{
  if(reviewEditLeases.has(String(row.saveRecordId||'')))scheduleReviewDraftSave();
 });
 $('batchResults').addEventListener('change',event=>{
+ if(event.target.id==='reviewBookSelect'){reviewListMode=false;selectReviewCard(event.target.value);return;}
  const field=event.target.closest('[data-batch-field]');
  if(field){
   if(batchSaving)return;
@@ -5405,7 +5425,7 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
 })();
 </script>
 <script defer src="/assets/pwa-install.js"></script>
-<script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=rc96"></script>
+<script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=v83-3"></script>
 </body>
 </html>
 

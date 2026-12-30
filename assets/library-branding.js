@@ -1,8 +1,10 @@
 /* Shared library branding. The database is the source of truth; browser defaults are fallbacks. */
 (()=>{'use strict';
  const DEFAULT={app_name:'Library Manager',primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient',logo_url:null,ui_density:'comfortable',ui_corners:'rounded'};
+ const RELEASE_FALLBACK={...DEFAULT,...window.LibraryPublishedFallback};
  // Presets are centrally defined; their three saved colours identify the preset without a schema migration.
  const THEMES=[
+  ['executive-blue','Executive Blue','#03267c','#1669f8','#f6f7f9'],
   ['classic-teal','Classic Teal','#144e58','#1d727a','#c7f5ec'],
   ['executive-navy','Executive Navy','#142d4e','#345d85','#d9eaff'],
   ['royal-indigo','Royal Indigo','#4338a0','#6366b5','#e3e2ff'],
@@ -56,7 +58,8 @@
    &&/(column|schema cache|field)/i.test(String(error?.message||error)));
  }
  const migrationMessage='The shared contrast colour is unavailable. Contact your library administrator.';
- function publish(settings,{cache=true}={}){
+ function publish(settings,{cache=true,source=cache?'live-published':'cached-published'}={}){
+  document.documentElement.dataset.brandingSource=source;
   published={...DEFAULT,...settings};
   published.ui_density=densityValue(published.ui_density);published.ui_corners=cornerValue(published.ui_corners);
   if(!validHex(published.contrast_color))published.contrast_color=DEFAULT.contrast_color;
@@ -124,8 +127,11 @@
   img.onerror=url?()=>{if(img.src===source){img.hidden=true;if(parent)parent.dataset.brandImage='default';}}:null;
  }
  function syncFavicon(a,b){
+  if(document.documentElement.hasAttribute?.('data-brand-pending'))return;
+  const touchIcon=document.querySelector?.('link[rel="apple-touch-icon"]');
+  if(touchIcon){const url='/api/mobile-icon?size=192&p='+a.slice(1).toLowerCase()+'&s='+b.slice(1).toLowerCase();if(touchIcon.getAttribute('href')!==url)touchIcon.href=url;}
   const favicon=document.querySelector?.('link[rel="icon"]');
-  if(!favicon||document.documentElement.hasAttribute?.('data-brand-pending'))return;
+  if(!favicon)return;
   const custom=safeLogo(state.logo_url);
   const source=custom||brandedLogoSource(a,b);
   if(favicon.getAttribute('href')!==source)favicon.href=source;
@@ -229,7 +235,8 @@
   const root=document.documentElement;
   try{root.dataset.theme=localStorage.getItem('library_manager_theme_v2')==='dark'?'dark':'light';}catch{root.dataset.theme='light';}
   const cached=cachedBranding();
-  applyRoot(cached||DEFAULT);
+  root.dataset.brandingSource=cached?'cached-published':'release-snapshot';
+  applyRoot(cached||RELEASE_FALLBACK);
   if(cached){reveal();return;}
   // A first visit cannot know the shared palette yet. Never paint the default branded UI while fetching it.
   root.dataset.brandPending='';
@@ -284,10 +291,6 @@
   const badge=$('appearancePreviewLogo');
   setLogoSource(badge,previewUrl||draft.logo_url,a,b);
   $('appearancePreviewName').textContent=draft.app_name||DEFAULT.app_name;
-  for(const preset of document.querySelectorAll('.appearance-preset')){
-   const selected=preset.dataset.primary===a&&preset.dataset.secondary===b;
-   preset.setAttribute('aria-pressed',String(selected));
-  }
   const swatches=$('appearanceThemeSwatches');if(swatches){swatches.style.setProperty('--swatch-primary',a);swatches.style.setProperty('--swatch-secondary',b);swatches.style.setProperty('--swatch-contrast',c);}
   const status=$('appearanceContrast');
   status.textContent=[action.adjusted
@@ -314,11 +317,13 @@
   dirty=false;
   removeLogo=false;
   $('brandDiscard').hidden=true;
+  if($('appearanceDraftState'))$('appearanceDraftState').textContent='Published appearance';
   writeFields(settings);
  }
  function queueDraft(message='Preview updated. Save shared branding to publish.'){
   dirty=true;
   $('brandDiscard').hidden=false;
+  if($('appearanceDraftState'))$('appearanceDraftState').textContent='Unsaved changes';
   renderPreview();
   setStatus(message);
  }
@@ -342,7 +347,7 @@
     setStatus(sharedLayoutAvailable?'Appearance is shared across accounts.':'Shared layout settings require the appearance database upgrade. Existing branding remains available.');
    }
   }catch(error){
-   if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Reload this page to retry.');
+   if(request===revision&&canEdit()&&!dirty)setStatus(missingContrastColumn(error)?migrationMessage:'Shared branding is unavailable. Showing last known or release appearance. Reload to retry.');
   }finally{if(request===revision)reveal();}
  }
  function setContext(nextSession,nextRole){
@@ -402,7 +407,8 @@
  function init(sb,currentSession=null,currentRole=null){
   if(client)return;
   client=sb;session=currentSession;role=currentRole;
-  publish(cachedBranding()||DEFAULT,{cache:false});
+  const cached=cachedBranding();
+  publish(cached||RELEASE_FALLBACK,{cache:false,source:cached?'cached-published':'release-snapshot'});
   new MutationObserver(()=>apply(state)).observe(document.documentElement,{attributeFilter:['data-theme']});
   window.addEventListener('storage',event=>{
    if(event.key!==cacheKey||busy)return;
@@ -429,14 +435,6 @@
   $('brandForm').addEventListener('submit',save);
   for(const id of ['brandAppName','brandPrimary','brandSecondary','brandContrast','brandButtonStyle']){
    $(id).addEventListener('input',()=>{if(['brandPrimary','brandSecondary','brandContrast'].includes(id)){const sw=$('appearanceThemeSwatches');if(sw){sw.style.setProperty('--swatch-primary',$('brandPrimary').value);sw.style.setProperty('--swatch-secondary',$('brandSecondary').value);sw.style.setProperty('--swatch-contrast',$('brandContrast').value);}}queueDraft();});
-  }
-  for(const preset of document.querySelectorAll('.appearance-preset')){
-   preset.addEventListener('click',()=>{
-    $('brandPrimary').value=preset.dataset.primary;
-    $('brandSecondary').value=preset.dataset.secondary;
-    $('brandContrast').value=preset.dataset.contrast;
-    queueDraft();
-   });
   }
   $('appearancePreviewTheme').addEventListener('change',renderPreview);
   for(const id of ['appearanceCorners','appearanceDensity'])$(id)?.addEventListener('change',()=>queueDraft('Layout preview updated. Save shared appearance to publish.'));
