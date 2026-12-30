@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 const files=[...walk(path.join(root,'assets')),...['index.html','reading-guide.html','book-of-the-week.html'].map(p=>path.join(root,p))].filter(p=>/\.(css|html|js|svg)$/.test(p));
-const palette=new Set(['assets/library-branding.js','assets/library-v8-defaults.css']);
+const palette=new Set(['assets/library-branding.js','assets/library-v8-defaults.css','assets/library-theme-presets.js']);
 const artwork=new Set(['assets/book-logo.svg','assets/favicon.svg']);
 const hex=/(?<![\w-])#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])|\b(?:rgb|rgba|hsl|hsla)\(/gi;
 const named=/(?<![\w-])(?:white|black|red|green|blue|gray|grey|orange|yellow|navy|teal|silver|purple|brown|pink|lime|aqua|fuchsia|maroon|olive|rebeccapurple|tomato)(?![\w-])/gi;

@@ -255,3 +255,14 @@
 /* Explicitly outrank legacy Review foreground overrides on the branded copy. */
 :root[data-theme][data-brand-buttons] body[data-account=in] #libraryArea #review .review-workspace-hero>div:first-child>:is(h2,p,.eyebrow){color:var(--lm-hero-ink)!important;opacity:1!important}
 :root[data-theme][data-brand-buttons] body[data-account=in] #libraryArea :is(#dashboard .dashboard-hero,#inventory .hero-library,#shelfScan .shelf-page-hero,#scanned .scanned-hero,#lend .circulation-hero,#return .circulation-hero,#history .circulation-hero,#notifications .notification-hero,#contactSettings .public-settings-hero,#adminDirectory .admin-directory-hero,#dailyLog .vl-hero,#attendance .vl-hero,#featuredAdmin .featured-admin-intro,#accountSettings .v83-settings-header) :is(h2,p,.eyebrow,.shelf-kicker,.vl-kicker){color:var(--lm-hero-ink)!important;opacity:1!important}
+
+/* V8.3.3: premium palette presentation; photography and responsive geometry remain intact. */
+:root{--lm-hero-overlay:linear-gradient(90deg,var(--lm-hero-base) 0%,var(--lm-hero-base) 68%,var(--hero-gradient-mid) 76%,color-mix(in srgb,var(--app-brand-secondary) 36%,transparent) 100%)}
+:root[data-theme] body #accountSettings #appearanceThemeSwatches{height:48px!important;gap:3px!important;padding:3px;box-sizing:border-box;border:1px solid var(--border-default);background:var(--surface-card);grid-template-columns:2fr 2fr 1fr}
+:root[data-theme] body #accountSettings #appearanceThemeSwatches>span{border:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent);box-sizing:border-box}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-head{padding:12px;border-radius:var(--lm-radius-card);background:var(--brand-gradient);color:var(--app-on-gradient)!important}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-head small{color:var(--app-on-gradient)!important}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-grid strong{color:var(--text-accent)!important}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-grid>div{border-top:3px solid var(--text-accent)!important}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-grid>div:nth-child(2){border-top-color:var(--chart-2)!important}
+:root[data-theme] body #accountSettings #appearancePreview .appearance-demo-grid>div:nth-child(3){border-top-color:var(--chart-complete)!important}

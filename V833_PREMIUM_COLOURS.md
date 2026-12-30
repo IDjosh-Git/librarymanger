@@ -1,0 +1,3 @@
+# V8.3.3 — Premium colour system
+
+Refine all nine existing presets while keeping IDs and the native dropdown. Exact legacy RGB triplets are upgraded in the shared registry on web, cached settings and mobile metadata; custom palettes are preserved. No live database write or schema migration. Dark surfaces are deeper and theme tinted, light surfaces subtly tinted, accents and charts derive from the palette, gradient contrast is checked, and photographic heroes remain intact. The Appearance Studio preview and swatch strip use the same tokens. Production-only deployment branch is excluded from Vercel previews.

@@ -118,7 +118,8 @@
       "feature/v82-universal-responsive": false,
       "hotfix/v82-branding-cross-browser": false,
       "hotfix/v83-compact-shell": false,
-      "feature/v832-unified-workspace": false
+      "feature/v832-unified-workspace": false,
+      "feature/v833-premium-colours": false
     }
   },
   "buildCommand": "npm run build:css",

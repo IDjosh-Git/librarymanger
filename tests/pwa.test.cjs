@@ -44,3 +44,5 @@ test('manifest retains verified release branding on a restricted live API and ac
  }finally{global.fetch=original}
  for(const p of ['index.html','reading-guide.html','book-of-the-week.html']){const h=fs.readFileSync(p,'utf8');assert.equal((h.match(/rel="apple-touch-icon"/g)||[]).length,1);assert(!h.includes('rel="apple-touch-icon" href="/assets/pwa-icon-192.png"'));assert(h.indexOf('library-published-fallback.js')<h.indexOf('library-branding.js'))}
 });
+
+test('mobile metadata upgrades the complete legacy preset without changing custom colours',()=>{const {manifest}=require('../lib/endpoint-mobile-branding.cjs');assert.equal(manifest({primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#f6f7f9'}).theme_color,'#123ba6');assert.equal(manifest({primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#123456'}).theme_color,'#03267c');});
