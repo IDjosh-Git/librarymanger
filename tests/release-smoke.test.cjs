@@ -11,7 +11,7 @@ test('all HTML pages load the current shared theme after their base stylesheet',
   const html=read(page);
   const theme=html.indexOf('assets/library-theme-rc62.css?v=rc65');
   assert.ok(theme>=0,`${page}: shared theme missing`);
-  const base=[...html.matchAll(/assets\/(?:library-manager-v542|reading-v542|book-of-week-v542)\.css\?v=rc65/g)].map(x=>x.index);
+  const base=[...html.matchAll(/assets\/(?:library-manager-v542|reading-v542|book-of-week-v542)\.css\?v=(?:rc65|v832)/g)].map(x=>x.index);
   assert.ok(base.length&&base.every(i=>i<theme),`${page}: theme must follow base CSS`);
   assert.ok(html.includes('assets/library-theme-rc65-contrast.css?v=rc66'),`${page}: contrast fixes missing`);
   assert.ok(html.includes('assets/library-theme-rc68-ai-layout.css?v=rc68'),`${page}: RC68 AI layout missing`);

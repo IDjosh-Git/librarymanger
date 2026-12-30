@@ -170,7 +170,7 @@
  const semantic={
  '--palette-light':'#ffffff','--palette-dark':'#000000','--palette-success':statusBase.success,'--palette-warning':statusBase.warning,'--palette-error':statusBase.error,
  '--library-primary':a,'--library-secondary':b,
- '--text-accent':readableAccent,'--border-strong':strongBorder,'--surface-selected':softStrong,
+ '--lm-select-chevron':`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(readableAccent)}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,'--text-accent':readableAccent,'--border-strong':strongBorder,'--surface-selected':softStrong,
  '--theme-brand-dark':readableAccent,'--theme-brand-on':gradient.foreground,
  '--theme-ink':dark?darkLayerInk:text,'--theme-muted':muted,'--theme-surface':surface,'--theme-surface-soft':soft,
  '--theme-border':border,'--theme-focus':readableAccent,'--theme-gradient':gradient.background,
