@@ -69,7 +69,7 @@ async function reviewContrast(page,label){
   function rgb(color){ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);}
   const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
   const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
-  const pairs=['.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
+  const pairs=['#reviewBookSelect','.review-workspace-hero h2','.review-queue-item[aria-pressed=true]','.review-queue-item[aria-pressed=true] small','.scan-title-review-card:not(.review-card-inactive) input','.scan-title-review-card:not(.review-card-inactive) .batch-book-state','.review-stats>span strong','.review-approve-button:not(:disabled)'];
   return pairs.flatMap(selector=>{const el=[...document.querySelectorAll('#review '+selector)].find(x=>x.getClientRects().length);if(!el)return [];const foreground=rgb(getComputedStyle(el).color);let current=el,background=null;while(current){const css=getComputedStyle(current);if(css.backgroundImage!=='none')return [];const candidate=rgb(css.backgroundColor);if(candidate[3]===255){background=candidate;break;}current=current.parentElement;}if(!background)return [];return [{selector,ratio:ratio(foreground,background),foreground,background}];});
  });
  assert(result.length>=5,label+' missing rendered contrast checks');
@@ -273,10 +273,20 @@ async function run(){
     await page.locator('#review .review-queue-item').first().click();
     for(const mode of ['light','dark']){
      await switchTheme(page,mode);
-     for(const width of [390,1440]){
-      await page.setViewportSize({width,height:900});
-      await auditPage(page,'admin Review '+mode+' '+width);
-      await reviewContrast(page,'Review '+mode+' '+width);
+     for(const width of [320,390,540,768,1440]){
+      await page.setViewportSize({width,height:width===320?568:width===768?1024:900});
+      if(width<=540){
+       const selector=page.locator('#reviewBookSelect');await selector.waitFor({state:'visible'});
+       await page.locator('[data-review-step="1"]').click();assert(await page.locator('#review .scan-title-review-card:visible .review-approve-button').isDisabled());
+       await page.locator('[data-review-step="-1"]').click();assert(!await page.locator('#review .scan-title-review-card:visible .review-approve-button').isDisabled());
+       const card=page.locator('#review .scan-title-review-card:visible');await card.locator('.scan-card-more > summary').click();
+       await card.locator('.multi-photo-review > summary').click();
+       const geometry=await card.evaluate(el=>{const r=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),fields=[...el.querySelectorAll('input,select,button')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {left:b.left,right:b.right,height:b.height}});return {left:r.left,right:r.right,width:r.width,formWidth:form.width,fields,viewport:innerWidth};});
+       assert(geometry.left>=-2&&geometry.right<=width+2&&geometry.formWidth>=geometry.width-30&&geometry.fields.every(x=>x.left>=geometry.left-2&&x.right<=geometry.right+2),'V83 Review controls overflow '+JSON.stringify(geometry));
+       await card.locator('.multi-photo-review > summary').click();await card.locator('.scan-card-more > summary').click();
+       console.log('V83 REVIEW COMPONENTS',JSON.stringify({engine,mode,width,formWidth:geometry.formWidth,cardWidth:geometry.width}));
+      }
+      if(width===390||width===1440){await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);}
      }
     }
     // Exercise extreme and representative custom palettes on rendered controls.
@@ -287,7 +297,8 @@ async function run(){
     await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);await switchTheme(page,'light');
     await page.locator('[data-tab="accountSettings"]:visible').first().click();
     await page.locator('#accountSettings.active').waitFor({state:'visible'});
-    if(!await page.locator('#accountSettings .branding-settings').evaluate(el=>el.open))await page.locator('#accountSettings .branding-settings > summary').click();
+    await page.locator('#accountSettings [data-settings-view="appearance"]').click();
+    await page.locator('#brandForm').waitFor({state:'visible'});
     await page.locator('#appearanceTheme').selectOption('executive-navy');
     assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
@@ -299,7 +310,12 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    await page.locator('#accountSettings .branding-settings > summary').click();
+    await page.locator('#accountSettings .appearance-theme-tile').first().click();assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');
+    await page.locator('[data-appearance-device="phone"]').click();assert.equal(await page.locator('.appearance-preview-frame').getAttribute('data-preview-device'),'phone');
+    for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#brandForm').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));console.log('V83 APPEARANCE',engine,width);}
+    await page.setViewportSize({width:390,height:844});await page.locator('#accountSettings [data-settings-section="appearance"] [data-settings-back]').click();await page.locator('#accountSettings [data-settings-view="overview"]').click();assert(await page.locator('#settingsProfileEmail').isVisible());assert.equal(await page.locator('#settingsProfileEmail').textContent(),'fixture@example.invalid');
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#accountSettings [data-settings-view="overview"]').click();
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});

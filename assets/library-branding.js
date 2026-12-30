@@ -4,6 +4,7 @@
  const RELEASE_FALLBACK={...DEFAULT,...window.LibraryPublishedFallback};
  // Presets are centrally defined; their three saved colours identify the preset without a schema migration.
  const THEMES=[
+  ['executive-blue','Executive Blue','#03267c','#1669f8','#f6f7f9'],
   ['classic-teal','Classic Teal','#144e58','#1d727a','#c7f5ec'],
   ['executive-navy','Executive Navy','#142d4e','#345d85','#d9eaff'],
   ['royal-indigo','Royal Indigo','#4338a0','#6366b5','#e3e2ff'],
@@ -291,7 +292,7 @@
   setLogoSource(badge,previewUrl||draft.logo_url,a,b);
   $('appearancePreviewName').textContent=draft.app_name||DEFAULT.app_name;
   for(const preset of document.querySelectorAll('.appearance-preset')){
-   const selected=preset.dataset.primary===a&&preset.dataset.secondary===b;
+   const selected=preset.dataset.primary===a&&preset.dataset.secondary===b&&preset.dataset.contrast===c;
    preset.setAttribute('aria-pressed',String(selected));
   }
   const swatches=$('appearanceThemeSwatches');if(swatches){swatches.style.setProperty('--swatch-primary',a);swatches.style.setProperty('--swatch-secondary',b);swatches.style.setProperty('--swatch-contrast',c);}
@@ -320,11 +321,13 @@
   dirty=false;
   removeLogo=false;
   $('brandDiscard').hidden=true;
+  if($('appearanceDraftState'))$('appearanceDraftState').textContent='Published appearance';
   writeFields(settings);
  }
  function queueDraft(message='Preview updated. Save shared branding to publish.'){
   dirty=true;
   $('brandDiscard').hidden=false;
+  if($('appearanceDraftState'))$('appearanceDraftState').textContent='Unsaved changes';
   renderPreview();
   setStatus(message);
  }
@@ -431,6 +434,7 @@
     queueDraft();
    });
   }
+  const gallery=$('appearanceThemeGallery');if(gallery){for(const [id,name,a,b,c] of THEMES){const button=document.createElement('button');button.type='button';button.className='appearance-preset appearance-theme-tile';button.dataset.primary=a;button.dataset.secondary=b;button.dataset.contrast=c;button.style.setProperty('--tile-primary',a);button.style.setProperty('--tile-secondary',b);button.style.setProperty('--tile-contrast',c);button.innerHTML='<span class="appearance-tile-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span>'+name+'</span>';gallery.append(button);}}
   resetDraft();
   syncAccess();
   $('brandForm').addEventListener('submit',save);
@@ -442,6 +446,7 @@
     $('brandPrimary').value=preset.dataset.primary;
     $('brandSecondary').value=preset.dataset.secondary;
     $('brandContrast').value=preset.dataset.contrast;
+    updateThemeSelector(preset.dataset.primary,preset.dataset.secondary,preset.dataset.contrast);
     queueDraft();
    });
   }
