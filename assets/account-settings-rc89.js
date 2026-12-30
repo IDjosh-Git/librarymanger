@@ -14,12 +14,18 @@ const profile=section('overview','My account','Your signed-in identity and this 
 profile.innerHTML='<div class="v83-profile"><span class="v83-profile-avatar">'+icon('user')+'</span><div><strong id="settingsProfileEmail">Signed in</strong><small>Library administrator</small></div></div><div class="v83-setting-row"><div><strong>Device theme</strong><small>Light or dark mode on this device</small></div><button type="button" class="light" id="settingsThemeSwitch">Switch theme</button></div><div class="v83-setting-row"><div><strong>Session &amp; data</strong><small>Refresh shared library records or sign out.</small></div><div class="v83-session-actions"></div></div>';
 for(const id of ['reload','signOut']){const el=q('#'+id);if(el)q('.v83-session-actions',profile).append(el);}
 const appearance=section('appearance','Appearance Studio','Preview locally, then publish one shared appearance across all pages.');
+const textSizeControl=id=>'<div class="v834-text-size"><label for="'+id+'"><strong>Font size</strong><small>Changes text across the site on this device, immediately.</small></label><select id="'+id+'" data-text-size-control><option value="small">Small (90%)</option><option value="standard">Standard (100%)</option><option value="large">Large (112.5%)</option><option value="xlarge">Extra large (125%)</option></select></div>';
+profile.insertAdjacentHTML('beforeend',textSizeControl('settingsTextSize'));
+appearance.insertAdjacentHTML('beforeend',textSizeControl('appearanceTextSize'));
 appearance.append(branding);branding.open=true;branding.classList.add('v83-brand-editor');
 const inventory=section('inventory','Inventory display','Choose which catalogue columns are visible to authorised users.');
 inventory.innerHTML='<fieldset class="inventory-settings-options" data-inventory-display-choices disabled><legend>Visible columns</legend></fieldset><p>Title and Actions are always visible.</p><button type="button" class="light smallbtn" data-inventory-display-reset disabled>Reset to defaults</button><p role="status" data-inventory-display-status></p>';
 section('recognition','Book recognition','Choose how uploaded images and book identifiers are recognised.').append(recognition);recognition.open=true;
 section('catalogue','Catalogue lookup','Configure book search and optional catalogue API access.').append(lookup);lookup.open=true;lookup.hidden=false;
 pad.append(page);document.dispatchEvent(new Event('library-inventory-display-mounted'));
+const syncTextSize=()=>all('[data-text-size-control]',page).forEach(el=>{el.value=window.LibraryBranding.getTextSize();});
+all('[data-text-size-control]',page).forEach(el=>el.addEventListener('change',()=>{window.LibraryBranding.setTextSize(el.value);syncTextSize();}));
+new MutationObserver(syncTextSize).observe(document.documentElement,{attributes:true,attributeFilter:['data-text-size']});syncTextSize();
 const body=q('.account-tools-body',tools);if(body)body.replaceChildren();tools.open=false;
 const stub=document.createElement('details');stub.className='lookupbox';stub.hidden=true;stub.style.display='none';stub.setAttribute('aria-hidden','true');account.append(stub);
 const media=matchMedia('(max-width: 900px)');let current='overview',showDirectory=true;
