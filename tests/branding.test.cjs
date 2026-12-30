@@ -71,7 +71,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
    return query;
   }
  };
- const window={addEventListener(){},LibraryPublishedFallback:require('../assets/library-published-fallback.js')};
+ const window={addEventListener(){},LibraryPublishedFallback:require('../assets/library-published-fallback.js'),LibraryThemePresets:require('../assets/library-theme-presets.js')};
  let themeChanged;
  vm.runInNewContext(read('assets/library-branding.js'),{
   window,document,
@@ -88,7 +88,7 @@ function studio({readOnly=false, storage=new Map()}={}) {
 test('branding palette starts before styles and controls initialize after parsing and lookup uses a native disclosure',()=>{
  const html=read('index.html');
  for(const page of ['index','reading-guide','book-of-the-week']){const source=read(page+'.html');assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('rel="stylesheet"'));assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('@supabase/supabase-js'));}
- assert.match(html,/<script src="assets\/library-branding.js\?v=v832">/);
+ assert.match(html,/<script src="assets\/library-branding.js\?v=v833">/);
  assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
@@ -108,7 +108,7 @@ test('shared branding CSS and the read-only loader are wired into both public pa
   assert(html.includes('library-brand-rc78.css?v=rc82'));
   assert(html.includes('library-appearance-rc84.css?v=rc84'));
   assert(html.includes('library-appearance-rc85.css?v=rc85'));
-  assert(html.indexOf('library-branding.js?v=v832')<html.indexOf(page+'.js?v=rc99'));
+  assert(html.indexOf('library-branding.js?v=v833')<html.indexOf(page+'.js?v=rc99'));
   assert.match(read('assets/'+page+'.js'),/LibraryBranding\?\.init\(window\.supabase\?\.createClient/);
  }
 });
@@ -245,8 +245,8 @@ test('name, presets, surface style and preview theme stay local until saved',asy
  ids.appearanceCorners.value='soft';
  ids.appearanceCorners.fire('change');
  assert.equal(ids.appearancePreviewName.textContent,'New name');
- assert.equal(ids.appearancePreview.style.get('--preview-action'),'#4338a0');
- assert.equal(ids.appearancePreview.style.get('--preview-on-dark'),'#e3e2ff');
+ assert.equal(ids.appearancePreview.style.get('--preview-action'),'#4635b7');
+ assert.equal(ids.appearancePreview.style.get('--preview-on-dark'),'#efeaff');
  assert.equal(ids.appearancePreview.dataset.previewTheme,'dark');
  assert.equal(ids.appearancePreview.dataset.corners,'soft');
  assert.equal(ids.appearanceTheme.value,'royal-indigo');
@@ -256,14 +256,14 @@ test('name, presets, surface style and preview theme stay local until saved',asy
  assert.equal(ids.brandAppName.value,'New name');
  await ids.brandForm.fire('submit');
  assert.equal(brandLabel.textContent,'New name');
- assert.equal(server.settings.primary_color,'#4338a0');
- assert.equal(server.settings.contrast_color,'#e3e2ff');
+ assert.equal(server.settings.primary_color,'#4635b7');
+ assert.equal(server.settings.contrast_color,'#efeaff');
  assert.equal(documentElement.dataset.brandCustom,'');
  assert.equal(server.writes,1);
  documentElement.dataset.theme='dark';
  themeChanged();
  assert.equal(brandLabel.textContent,'New name');
- assert.equal(documentElement.style.get('--library-action'),'#4338a0');
+ assert.equal(documentElement.style.get('--library-action'),'#4635b7');
 });
 
 test('logo removal is staged, failed saves retain drafts, and members cannot publish',async()=>{
@@ -330,11 +330,11 @@ test('extreme pale palettes keep all dark soft surfaces readable',()=>{
 });
 
 test('cached published palette is available before the branding controller initializes',()=>{
- const storage=new Map([['library_manager_published_branding_v1',JSON.stringify({primary_color:'#4338a0',secondary_color:'#6366b5',contrast_color:'#e3e2ff',button_style:'solid',ui_density:'compact',ui_corners:'soft'})],['library_manager_theme_v2','dark']]);
+ const storage=new Map([['library_manager_published_branding_v1',JSON.stringify({primary_color:'#4635b7',secondary_color:'#7965f2',contrast_color:'#efeaff',button_style:'solid',ui_density:'compact',ui_corners:'soft'})],['library_manager_theme_v2','dark']]);
  const {controller,documentElement}=studio({storage});
  controller.bootstrap();
  assert.equal(documentElement.dataset.theme,'dark');
- assert.equal(documentElement.style.get('--color-primary'),'#4338a0');
+ assert.equal(documentElement.style.get('--color-primary'),'#4635b7');
  assert.equal(documentElement.dataset.uiDensity,'compact');
  assert(!('brandPending' in documentElement.dataset));
 });
@@ -342,12 +342,12 @@ test('cached published palette is available before the branding controller initi
 test('restricted Appearance keeps a release snapshot without caching it as live published data',async()=>{
  const storage=new Map();const {controller,server,sb,documentElement}=studio({readOnly:true,storage});
  server.restricted=true;controller.init(sb);await tick();
- assert.equal(documentElement.style.get('--color-primary'),'#03267c');
+ assert.equal(documentElement.style.get('--color-primary'),'#123ba6');
  assert.equal(documentElement.dataset.brandingSource,'release-snapshot');
  assert.equal(storage.has('library_manager_published_branding_v1'),false);
  server.restricted=false;await controller.refresh();
  assert.equal(documentElement.dataset.brandingSource,'live-published');
- assert.equal(documentElement.style.get('--color-primary'),server.settings.primary_color);
+ assert.equal(documentElement.style.get('--color-primary'),'#006a70');assert.equal(server.writes,0);
  assert(storage.has('library_manager_published_branding_v1'));
 });
 

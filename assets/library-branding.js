@@ -1,23 +1,9 @@
 /* Shared library branding. The database is the source of truth; browser defaults are fallbacks. */
 (()=>{'use strict';
- const DEFAULT={app_name:'Library Manager',primary_color:'#144e58',secondary_color:'#1d727a',contrast_color:'#c7f5ec',button_style:'gradient',logo_url:null,ui_density:'comfortable',ui_corners:'rounded'};
+ const DEFAULT={app_name:'Library Manager',primary_color:'#006a70',secondary_color:'#00b5ae',contrast_color:'#d9fffa',button_style:'gradient',logo_url:null,ui_density:'comfortable',ui_corners:'rounded'};
  const RELEASE_FALLBACK={...DEFAULT,...window.LibraryPublishedFallback};
  // Presets are centrally defined; their three saved colours identify the preset without a schema migration.
- const THEMES=[
-  ['executive-blue','Executive Blue','#03267c','#1669f8','#f6f7f9'],
-  ['classic-teal','Classic Teal','#144e58','#1d727a','#c7f5ec'],
-  ['executive-navy','Executive Navy','#142d4e','#345d85','#d9eaff'],
-  ['royal-indigo','Royal Indigo','#4338a0','#6366b5','#e3e2ff'],
-  ['emerald-forest','Emerald Forest','#14532d','#278354','#d0f4df'],
-  ['oxford-burgundy','Oxford Burgundy','#70263d','#a04d65','#f8dce6'],
-  ['midnight-slate','Midnight Slate','#1e293b','#475569','#e2e8f0'],
-  ['warm-heritage','Warm Heritage','#78532c','#a47c48','#f9e6c8'],
-  ['ocean-blue','Ocean Blue','#164e83','#287bb5','#d9efff']
- ];
- function themeId(a,b,c){
-  const match=THEMES.find(t=>t.slice(2).every((v,i)=>v===String([a,b,c][i]).toLowerCase()));
-  return match?match[0]:'custom';
- }
+ const {themes:THEMES,themeId,upgrade:upgradePreset}=window.LibraryThemePresets;
  function updateThemeSelector(a,b,c){
   const select=$('appearanceTheme');
   if(!select)return;
@@ -60,7 +46,7 @@
  const migrationMessage='The shared contrast colour is unavailable. Contact your library administrator.';
  function publish(settings,{cache=true,source=cache?'live-published':'cached-published'}={}){
   document.documentElement.dataset.brandingSource=source;
-  published={...DEFAULT,...settings};
+  published=upgradePreset({...DEFAULT,...settings});
   published.ui_density=densityValue(published.ui_density);published.ui_corners=cornerValue(published.ui_corners);
   if(!validHex(published.contrast_color))published.contrast_color=DEFAULT.contrast_color;
   apply(published);
@@ -138,22 +124,23 @@
   if(custom)favicon.removeAttribute('type');else favicon.type='image/svg+xml';
  }
  function generatePalette(settings,dark){
+ settings=upgradePreset(settings);
  const a=validHex(settings.primary_color)?settings.primary_color:DEFAULT.primary_color,b=validHex(settings.secondary_color)?settings.secondary_color:DEFAULT.secondary_color,c=validHex(settings.contrast_color)?settings.contrast_color:DEFAULT.contrast_color;
  // Derive the visual system from the saved palette; fixed values below are only initial fallbacks.
  const gradient=actionColors(a,b,'gradient');
  const action=actionColors(a,b,settings.button_style);
- const surface=dark?blend('#182b3b',a,.08):'#ffffff';
- const page=dark?blend('#101923',a,.07):blend('#f5f7f8',a,.025);
- const input=dark?blend('#182736',b,.07):'#ffffff';
- const raised=blend(surface,b,dark?.10:.035);
- const tint=dark?darkBlend(surface,b,.20):blend(surface,b,.10);
- const soft=dark?darkBlend(surface,a,.24):blend(surface,a,.08);
- const softStrong=dark?darkBlend(surface,a,.32):blend(surface,a,.16);
+ const surface=dark?darkBlend('#111b29',a,.13):blend('#ffffff',a,.012);
+ const page=dark?darkBlend('#0b1220',a,.10):blend('#f6f8fc',a,.045);
+ const input=dark?darkBlend('#162234',b,.09):'#ffffff';
+ const raised=dark?darkBlend(surface,b,.14):blend(surface,b,.045);
+ const tint=dark?darkBlend(surface,b,.23):blend(surface,b,.12);
+ const soft=dark?darkBlend(surface,b,.19):blend(surface,a,.09);
+ const softStrong=dark?darkBlend(surface,b,.28):blend(surface,a,.17);
  const text=readableInk(dark?c:'#19242f',[surface,page,input,raised,tint,soft,softStrong]);
  const muted=readableInk(dark?'#c9d2de':'#475569',[surface,page,input,raised,tint,soft,softStrong]);
  const border=blend(surface,a,dark?.44:.25);
  const hover=blend(a,dark?'#ffffff':'#000000',dark?.18:.13);
- const readableAccent=readableInk(a,[surface,page,input,raised,soft,softStrong,tint]);
+ const readableAccent=readableInk(dark?b:a,[surface,page,input,raised,soft,softStrong,tint]);
  const strongBorder=readableInk(b,[surface,page,input,raised]);
  const actionHover=actionColors(blend(a,action.foreground,.06),blend(b,action.foreground,.06),settings.button_style);
  const statusBase={success:'#218052',warning:'#a85d12',error:'#b72f48',info:b};
@@ -164,7 +151,7 @@
   statusTokens['--state-'+name+'-ink']=readableInk(base,[bg]);
   statusTokens['--state-'+name+'-border']=readableInk(base,[bg,surface]);
  }
- const chartColors=[statusBase.success,statusBase.warning,statusBase.error,a,b].map(base=>readableInk(base,[surface]));
+ const chartColors=[statusBase.success,statusBase.warning,statusBase.error,dark?b:a,dark?blend(a,c,.45):b].map(base=>readableInk(base,[surface]));
  const darkSurfaces=dark?[...DARK_SURFACES,surface,tint,soft,softStrong,blend(surface,b,.1)]:DARK_SURFACES;
  const darkLayerInk=readableInk(c,darkSurfaces);
  const semantic={
@@ -195,6 +182,7 @@
  '--action-primary':action.background,'--action-primary-text':action.foreground,
  '--app-brand-contrast-inverse':readableInk(a,[action.foreground]),
  '--action-hover':hover,'--brand-gradient':gradient.background,
+ '--hero-gradient-mid':gradient.background.match(/#[0-9a-f]{6}/gi)?.at(-1)||a,
  '--focus-ring':readableAccent,
  '--app-brand-soft':soft,'--app-brand-soft-strong':softStrong,
  '--app-on-soft':dark?darkLayerInk:ink(soft),'--app-on-soft-strong':dark?darkLayerInk:ink(softStrong),
@@ -214,7 +202,7 @@
  };
  return {semantic,darkLayerInk,action,a,b,c};
  }
- function applyRoot(v){Object.assign(state,{...DEFAULT,...v});const root=document.documentElement;
+ function applyRoot(v){Object.assign(state,upgradePreset({...DEFAULT,...v}));const root=document.documentElement;
  const dark=root.dataset.theme==='dark';
  const {semantic,a,b,c}=generatePalette(state,dark);
  for(const [key,value] of Object.entries(semantic))root.style.setProperty(key,value);
@@ -302,6 +290,7 @@
   status.dataset.warning=String(action.adjusted||darkInk.toLowerCase()!==c.toLowerCase());
  }
  function writeFields(settings){
+  settings=upgradePreset(settings);
   $('brandAppName').value=safeName(settings.app_name)||DEFAULT.app_name;
   $('brandPrimary').value=validHex(settings.primary_color)?settings.primary_color:DEFAULT.primary_color;
   $('brandSecondary').value=validHex(settings.secondary_color)?settings.secondary_color:DEFAULT.secondary_color;

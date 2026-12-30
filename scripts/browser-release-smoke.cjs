@@ -104,9 +104,9 @@ async function run(){
   for(const pageName of ['/','/reading-guide.html','/book-of-the-week.html']){
    const page=await restricted.newPage();await page.goto(origin+pageName,{waitUntil:'load'});
    await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-brand-pending'));
-   assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--color-primary')),'#03267c');
+   assert.equal(await page.evaluate(()=>document.documentElement.style.getPropertyValue('--color-primary')),'#123ba6');
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.brandingSource),'release-snapshot');
-   assert.match(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),/p=03267c&s=1669f8/);
+   assert.match(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),/p=123ba6&s=2979ff/);
    assert.equal(await page.evaluate(()=>localStorage.getItem('library_manager_published_branding_v1')),null);
    if(pageName==='/')assert(!await page.locator('#libraryArea').isVisible(),'restriction cannot unlock workspace');
    await page.close();console.log('RESTRICTED BRANDING',engine,pageName);
@@ -301,7 +301,7 @@ async function run(){
     assert.equal(await page.locator('#accountSettings [data-settings-route]').count(),0);
     assert.equal(await page.locator('#accountCard [data-tab="adminDirectory"]').count(),1);
     assert.equal(await page.locator('#accountCard [data-tab="contactSettings"]').count(),1);
-    await page.evaluate(()=>window.LibraryBranding.apply({app_name:'Library Manager',primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#f6f7f9',button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}));
+    await page.evaluate(()=>window.LibraryBranding.apply({app_name:'Library Manager',primary_color:'#123ba6',secondary_color:'#2979ff',contrast_color:'#eaf2ff',button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}));
     for(const mode of ['light','dark']){
      await switchTheme(page,mode);
      const geometry=await page.evaluate(()=>{const tab=document.querySelector('#accountCard [data-tab="accountSettings"]'),label=tab.querySelector('span'),head=document.querySelector('#accountSettings .v83-settings-header'),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const rgb=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};const lum=a=>a.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);const fg=rgb(getComputedStyle(label).color),bg=rgb(getComputedStyle(tab).backgroundColor),a=lum(fg),b=lum(bg);return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),backgroundAlpha:bg[3],labelWidth:label.getBoundingClientRect().width,opacity:getComputedStyle(label).opacity,headerHeight:head.getBoundingClientRect().height,tabHeight:tab.getBoundingClientRect().height};});
@@ -316,8 +316,9 @@ async function run(){
     await page.locator('#accountSettings [data-settings-view="appearance"]').click();
     await page.locator('#brandForm').waitFor({state:'visible'});
     await page.locator('#appearanceTheme').selectOption('executive-navy');
-    assert.equal(await page.locator('#brandPrimary').inputValue(),'#142d4e');
+    assert.equal(await page.locator('#brandPrimary').inputValue(),'#142b52');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
+    for(const preset of [["executive-blue","Executive Blue","#123ba6","#2979ff","#eaf2ff"],["classic-teal","Classic Teal","#006a70","#00b5ae","#d9fffa"],["executive-navy","Executive Navy","#142b52","#3978c9","#e4effd"],["royal-indigo","Royal Indigo","#4635b7","#7965f2","#efeaff"],["emerald-forest","Emerald Forest","#07613d","#12b981","#d8faea"],["oxford-burgundy","Oxford Burgundy","#861b46","#d34d78","#fce6ef"],["midnight-slate","Midnight Slate","#26354d","#6983a3","#e7eff9"],["warm-heritage","Warm Heritage","#814b15","#e3a23d","#fff0d6"],["ocean-blue","Ocean Blue","#075a8c","#0cafe5","#ddf6ff"]]){await page.locator('#appearanceTheme').selectOption(preset[0]);assert.equal(await page.locator('#brandPrimary').inputValue(),preset[2]);assert.equal(await page.locator('#brandSecondary').inputValue(),preset[3]);assert.equal(await page.locator('#brandContrast').inputValue(),preset[4]);for(const mode of ['light','dark']){await page.locator('#appearancePreviewTheme').selectOption(mode);const sw=await page.locator('#appearanceThemeSwatches').evaluate(el=>getComputedStyle(el).getPropertyValue('--swatch-secondary').trim());assert.equal(sw,preset[3]);} }
     await page.locator('#appearanceTheme').selectOption('custom');
     assert(await page.locator('#appearanceCustomColors').isVisible());
     for(const mode of ['light','dark']){
@@ -326,7 +327,7 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    assert.equal(await page.locator('#appearanceTheme option').count(),10);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#03267c');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#03267c');
+    assert.equal(await page.locator('#appearanceTheme option').count(),10);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#123ba6');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#123ba6');
     await page.locator('[data-appearance-device="phone"]').click();assert.equal(await page.locator('.appearance-preview-frame').getAttribute('data-preview-device'),'phone');
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#brandForm').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));console.log('V83 APPEARANCE',engine,width);}
     await page.setViewportSize({width:390,height:844});await page.locator('#accountSettings [data-settings-section="appearance"] [data-settings-back]').click();await page.locator('#accountSettings [data-settings-view="overview"]').click();assert(await page.locator('#settingsProfileEmail').isVisible());assert.equal(await page.locator('#settingsProfileEmail').textContent(),'fixture@example.invalid');
