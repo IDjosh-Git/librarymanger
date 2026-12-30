@@ -1,7 +1,7 @@
 /* V8.3: compact workspace rhythm, mobile Review, dedicated settings. */
-:root{--lm-page-gutter:clamp(8px,1.4vw,20px);--lm-layout-gap:12px;--lm-card-padding:16px;--lm-panel-gap:14px;--lm-section-gap:20px;--lm-form-gap:12px;--v83-pad:clamp(10px,1.2vw,16px)}
-:root[data-ui-density=compact]{--lm-card-padding:12px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--lm-layout-gap:8px}
-:root[data-ui-density=spacious]{--lm-card-padding:20px;--lm-panel-gap:18px;--lm-section-gap:24px;--lm-form-gap:14px;--lm-layout-gap:16px}
+:root{--lm-page-gutter:clamp(8px,1vw,14px);--lm-layout-gap:8px;--lm-card-padding:12px;--lm-panel-gap:10px;--lm-section-gap:14px;--lm-form-gap:9px;--v83-pad:clamp(6px,.75vw,10px)}
+:root[data-ui-density=compact]{--lm-card-padding:10px;--lm-panel-gap:6px;--lm-section-gap:10px;--lm-form-gap:7px;--lm-layout-gap:6px}
+:root[data-ui-density=spacious]{--lm-card-padding:16px;--lm-panel-gap:14px;--lm-section-gap:20px;--lm-form-gap:12px;--lm-layout-gap:12px}
 :root body #libraryArea>.pad{padding:var(--v83-pad)!important}
 :root body #mainContent .layout{gap:var(--lm-layout-gap)!important}
 :root body #libraryArea :is(.dashboard-surface,.dashboard-metric,.inventory-workspace-card,.inventory-command-card,.book-card,.scanned-data-card,.circulation-form-modern,.review-workspace-hero,.review-editor-section,.scan-auto-step,.scan-tool-card,.notification-hero,.notification-card,.history-data-surface,.admin-directory-card,.public-settings-card){padding:var(--lm-card-padding)!important;box-shadow:none!important}
@@ -136,7 +136,7 @@
  :root body #accountSettings .v83-settings-back{display:inline-flex!important;min-height:44px;margin-bottom:10px;align-items:center}
 }
 @media(max-width:767px){
- :root{--lm-page-gutter:8px;--v83-pad:8px;--lm-card-padding:12px;--lm-form-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-layout-gap:8px}
+ :root{--lm-page-gutter:6px;--v83-pad:6px;--lm-card-padding:10px;--lm-form-gap:8px;--lm-panel-gap:6px;--lm-section-gap:10px;--lm-layout-gap:6px}
  :root[data-ui-density=compact]{--lm-card-padding:10px}
  :root[data-ui-density=spacious]{--lm-card-padding:16px;--lm-panel-gap:12px}
  :root body #libraryArea #review .review-editor-section{padding:8px!important}
@@ -159,3 +159,40 @@
 :root body #accountSettings #appearanceTheme:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 :root body #accountSettings #appearanceThemeSwatches{display:grid!important;grid-template-columns:2fr 1fr 1fr;gap:4px;width:100%;max-width:100%;height:32px;margin:0!important;border-radius:var(--lm-radius-control);overflow:hidden}
 :root body #accountSettings #appearanceThemeSwatches>span{width:auto!important;height:100%!important;border-radius:4px}
+
+/* V8.3.1 — compact shell, scoped settings headings, visible navigation in every palette. */
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;opacity:1!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--text-primary)!important;stroke:currentColor!important;opacity:1!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav .tab{min-height:44px!important;padding:6px 8px!important;margin:0!important;gap:8px!important;border-radius:var(--lm-radius-control)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav-section{margin:0 0 6px!important;gap:0!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav-label{padding:0 8px!important;margin:6px 0 3px!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav-header{padding:8px!important;margin:0 0 6px!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .pad.auth-content{padding:8px!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav{padding:0!important;margin:0!important}
+:root[data-theme] body[data-account=in] #accountCard.auth :is(.workspace-utilities,.workspace-spotlight-link){margin-block:4px!important}
+:root[data-theme] body #libraryArea #accountSettings.v83-settings{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important}
+:root[data-theme] body #libraryArea #accountSettings .v83-settings-header{box-sizing:border-box;position:static!important;display:block!important;min-height:0!important;height:auto!important;padding:4px 0 10px!important;margin:0 0 8px!important;background:transparent!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--border-default)!important;border-radius:0!important;box-shadow:none!important;color:var(--text-primary)!important}
+:root[data-theme] body #accountSettings .v83-settings-header :is(h2,.eyebrow){color:var(--text-primary)!important;opacity:1!important}
+:root[data-theme] body #accountSettings .v83-settings-header h2{font-size:clamp(1.35rem,2vw,1.75rem)!important;margin:2px 0!important}
+:root[data-theme] body #accountSettings .v83-settings-header p{color:var(--text-muted)!important;margin:2px 0 0!important;opacity:1!important}
+:root body #accountSettings .v83-settings-grid{gap:8px!important;grid-template-columns:minmax(170px,.82fr) minmax(0,2.5fr)}
+:root body #accountSettings .v83-settings-directory{padding:5px!important;gap:2px!important}
+:root body #accountSettings .v83-settings-directory>p{margin:5px 4px 1px!important}
+:root body #accountSettings .settings-directory-link{min-height:44px!important;padding:6px!important;gap:7px!important}
+:root body #accountSettings .settings-directory-link>span:first-of-type{gap:1px}
+:root body #accountSettings .v83-settings-section-head{margin-bottom:8px!important}
+:root body #accountSettings .v83-settings-view{padding:var(--lm-card-padding)!important}
+:root body #accountSettings .v83-brand-editor .brand-field-group{padding:8px!important;gap:6px!important}
+:root body #accountSettings .v83-brand-editor .brand-fields{gap:8px!important}
+:root body #accountSettings .v83-setting-row{padding:9px 0!important;gap:8px!important}
+:root body #accountSettings .v83-profile{padding:8px 0!important}
+:root body #accountSettings .appearance-preview-frame{padding:6px!important}
+:root body #accountSettings .appearance-preview-frame .appearance-preview{padding:8px!important}
+:root body #accountSettings .account-settings-section-content>:is(.lookupbox,#recognitionSettings){margin:0!important;box-shadow:none!important;min-width:0}
+:root body #accountSettings .account-settings-section-content>:is(.lookupbox,#recognitionSettings)>summary{min-height:44px!important;padding:8px!important}
+:root body #accountSettings #recognitionSettings>:not(summary){margin-inline:8px!important}
+:root body #accountSettings #recognitionSettings :is(.recognition-option,.scan-recognition-card,.recognition-advanced){padding:8px!important;gap:8px!important}
+:root body #accountSettings #recognitionSettings>.recognition-choice-help,:root body #accountSettings #recognitionSettings>#recognitionSettingsStatus{max-width:calc(100% - 16px)!important;margin-inline:8px!important}
+@media(min-width:1024px){:root body[data-account=in] #mainContent{padding-bottom:16px!important}}
+@media(max-width:900px){:root body #accountSettings .v83-settings-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:767px){:root[data-ui-density=compact]{--lm-card-padding:8px}:root[data-ui-density=spacious]{--lm-card-padding:14px}:root body #accountSettings .v83-settings-header{padding-bottom:8px!important}}

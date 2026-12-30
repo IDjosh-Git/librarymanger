@@ -116,7 +116,8 @@
       "hotfix/v81-auth-ai-visibility": false,
       "hotfix/v81-mobile-branding": false,
       "feature/v82-universal-responsive": false,
-      "hotfix/v82-branding-cross-browser": false
+      "hotfix/v82-branding-cross-browser": false,
+      "hotfix/v83-compact-shell": false
     }
   },
   "buildCommand": "npm run build:css",
