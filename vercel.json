@@ -117,7 +117,8 @@
       "hotfix/v81-mobile-branding": false,
       "feature/v82-universal-responsive": false,
       "hotfix/v82-branding-cross-browser": false,
-      "hotfix/v83-compact-shell": false
+      "hotfix/v83-compact-shell": false,
+      "feature/v832-unified-workspace": false
     }
   },
   "buildCommand": "npm run build:css",
