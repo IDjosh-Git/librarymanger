@@ -41,7 +41,7 @@
  }
  function setTextSize(value){return applyTextSize(value,{persist:true});}
  function restoreTextSize(){let value='standard';try{value=localStorage.getItem(textSizeKey)||value;}catch{}return applyTextSize(value);}
- window.addEventListener('storage',event=>{if(event.key===textSizeKey)applyTextSize(event.newValue);});
+ window.addEventListener?.('storage',event=>{if(event.key===textSizeKey)applyTextSize(event.newValue);});
  const logoTypes={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
  let client=null,session=null,role=null,revision=0,busy=false;
  let published={...DEFAULT},dirty=false,removeLogo=false,previewUrl=null;
