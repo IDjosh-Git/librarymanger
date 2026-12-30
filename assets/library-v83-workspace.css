@@ -155,3 +155,9 @@
  :root body #accountSettings :is(input:not([type=color]):not([type=checkbox]):not([type=radio]):not([type=file]),select){font-size:16px!important}
 }
 @media(prefers-reduced-motion:reduce){:root body :is(.settings-directory-link,.appearance-theme-tile,.review-cover-open){transition:none!important}}
+
+/* Explicit theme-safe navigation states across engines, including persistent pointer hover after resize. */
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible) :is(span,.app-icon,svg){color:var(--text-primary)!important;stroke:currentColor!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--action-primary)!important;background-image:none!important;color:var(--action-primary-text)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--action-primary-text)!important;stroke:currentColor!important}
