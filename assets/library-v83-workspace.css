@@ -196,3 +196,14 @@
 @media(min-width:1024px){:root body[data-account=in] #mainContent{padding-bottom:16px!important}}
 @media(max-width:900px){:root body #accountSettings .v83-settings-grid{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:767px){:root[data-ui-density=compact]{--lm-card-padding:8px}:root[data-ui-density=spacious]{--lm-card-padding:14px}:root body #accountSettings .v83-settings-header{padding-bottom:8px!important}}
+
+/* Override RC78's branded active-label foreground, which otherwise remains white on a selected light surface. */
+:root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-section button.tab:is(.active,[aria-current=page]){
+ background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important;
+}
+:root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-section button.tab:is(.active,[aria-current=page]) > :is(span:first-of-type,.app-icon){
+ color:var(--text-primary)!important;stroke:currentColor!important;opacity:1!important;
+}
+:root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-section button.tab:is(.active,[aria-current=page]) > .app-icon{
+ background:transparent!important;border-color:transparent!important;
+}
