@@ -6,6 +6,8 @@ const {chromium,firefox,webkit}=require('playwright');
 const engine=process.env.LM_BROWSER_ENGINE||'chromium';
 assert(['chromium','firefox','webkit'].includes(engine),'Unknown browser engine');
 const dist=path.resolve(__dirname,'../dist');
+const visualDir=path.resolve(__dirname,'../artifacts/visual');
+async function visual(page,name){if(process.env.LM_VISUAL_CAPTURE!=='1')return;fs.mkdirSync(visualDir,{recursive:true});await page.screenshot({path:path.join(visualDir,engine+'-'+name+'.png'),animations:'disabled'});}
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const settings={app_name:'Validation Library',primary_color:'#6246a5',secondary_color:'#9c79d6',contrast_color:'#ece0ff',button_style:'solid',logo_url:null,ui_density:'compact',ui_corners:'soft'};
 const pick={title:'Validation Book',authors:'Test Author',isbn:'',description:'Synthetic catalogue entry.',why_selected:'Test fixture only.',selection_source:'manual',week_start:'2026-12-21',shelf:'A1'};
@@ -245,13 +247,17 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
-   const fab=page.locator('#bookGuideFab');await fab.waitFor({state:'visible'});
+   const fab=page.locator('#quickAssistant');await fab.waitFor({state:'visible'});
    assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
-   const launcher=await fab.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,inner:getComputedStyle(el.querySelector('.book-guide-fab-symbol')).borderTopWidth}));
-   assert.equal(launcher.border,'0px');assert.equal(launcher.inner,'0px');
+   assert(await page.locator('#bookGuideFab').isHidden(),'floating AI must not overlay workspace');
+   const launcher=await fab.evaluate(el=>({position:getComputedStyle(el).position,height:el.getBoundingClientRect().height}));
+   assert.equal(launcher.position,'static');assert(launcher.height>=43);
    await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
+   const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
+   await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
    console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
+   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-workspace-mobile');await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){
     await page.locator('[data-tab="review"]:visible').first().click();
     await page.locator('#review.active').waitFor({state:'visible'});
@@ -281,6 +287,10 @@ async function run(){
        const g=await card.evaluate(el=>{const rect=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect();const controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {tag:x.tagName,label:x.textContent.trim().slice(0,50),left:b.left,right:b.right,height:b.height};});const fields=[...el.querySelectorAll('.review-extra-fields .batch-book-field input')].filter(x=>x.getClientRects().length).map(x=>{const b=x.getBoundingClientRect(),group=x.closest('details').getBoundingClientRect();return {inside:b.left>=group.left-1&&b.right<=group.right+1,weight:getComputedStyle(x).fontWeight}});return {width:rect.width,left:rect.left,right:rect.right,formWidth:form.width,coverWidth:cover.width,controls,fields,summaryBorder:getComputedStyle(el.querySelector('.scan-card-more summary')).borderLeftWidth,overflow:document.documentElement.scrollWidth-innerWidth};});
        assert(g.left>=-2&&g.right<=width+2&&g.overflow<=3&&g.formWidth>0&&g.summaryBorder==='0px'&&g.fields.every(x=>x.inside&&Number(x.weight)<=500)&&g.controls.every(x=>x.left>=g.left-2&&x.right<=g.right+2&&x.height>=43),'V852 review '+JSON.stringify({size,width,g}));
        console.log('V852 REVIEW',JSON.stringify({engine,size,width,cardWidth:g.width,formWidth:g.formWidth,controls:g.controls.length}));
+       if(width===390&&size==='standard'){
+        await card.locator('.scan-card-more').scrollIntoViewIfNeeded();
+        await visual(page,'review-'+await card.getAttribute('data-review-card')+'-details');
+       }
        for(const summary of await card.locator('details[open]>summary').all())if(await summary.isVisible())await summary.click();
       }
      }
@@ -418,6 +428,9 @@ async function run(){
    await page.evaluate(()=>window.LibraryBranding.apply({app_name:'Library Manager',primary_color:'#123ba6',secondary_color:'#2979ff',contrast_color:'#eaf2ff',button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}));
    for(const viewport of responsiveWidths){
     await page.setViewportSize(viewport);
+    const tools=await page.evaluate(()=>{const bar=document.querySelector('#workspaceQuickTools'),r=bar.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right,position:getComputedStyle(bar).position,buttons:[...bar.querySelectorAll('button:not([hidden])')].map(el=>{const b=el.getBoundingClientRect();return {height:b.height,left:b.left,right:b.right,position:getComputedStyle(el).position}}),floating:['bookGuideFab','memberReservationsOpen'].every(id=>getComputedStyle(document.getElementById(id)).display==='none')};});
+    assert(tools.width>0&&tools.left>=-1&&tools.right<=viewport.width+2&&tools.position==='static'&&tools.floating&&tools.buttons.length===2&&tools.buttons.every(b=>b.height>=43&&b.left>=tools.left-1&&b.right<=tools.right+1&&b.position==='static'),'V854 dock '+JSON.stringify({role,viewport,tools}));
+    console.log('V854 DOCK',JSON.stringify({engine,role,viewport,tools}));
     for(const destination of destinations){
      // Avoid exceeding WebKit's session-history mutation limit during synthetic rapid routing.
      if(engine==='webkit')await page.waitForTimeout(400);
@@ -454,7 +467,10 @@ async function run(){
     await page.locator('[data-tab="shelfScan"]').first().evaluate(el=>el.click());assert(await page.locator('#takeCoverPhoto').isVisible());assert.equal(await page.locator('#inventoryCamera').getAttribute('capture'),'environment');
     await page.locator('#viewAuto').evaluate(el=>el.click());
    }
-   await page.setViewportSize({width:390,height:844});await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});assert(await page.locator('#bookGuideTitle').textContent().then(x=>x.includes('Library Intelligence')));assert(await page.locator('#bookGuidePrompts [data-prompt]').count()<=4);assert(await page.locator('#bookGuideStop').isHidden());
+   await page.setViewportSize({width:390,height:844});
+   await page.locator('#mobileMenuToggle').click();await page.locator('#mobilequickAssistant').click();assert(await page.locator('#mobileNavSheet').isHidden());await page.locator('#bookGuidePanel').waitFor({state:'visible'});await page.locator('#bookGuideClose').click();
+   await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});assert(await page.locator('#bookGuideTitle').textContent().then(x=>x.includes('Library Intelligence')));assert(await page.locator('#bookGuidePrompts [data-prompt]').count()<=4);assert(await page.locator('#bookGuideStop').isHidden());
+   await visual(page,role+'-mobile-assistant');
    const small=await assistant.boundingBox();assert(small&&small.width>=388&&small.height>=830,'mobile assistant fills screen');assert.equal(await assistant.getAttribute('aria-modal'),'true');
    await page.setViewportSize({width:896,height:414});const landscape=await assistant.boundingBox();assert(landscape&&landscape.height<=420&&landscape.height>200,'landscape assistant fits viewport');
    await page.locator('#bookGuideClose').click();await page.setViewportSize({width:1440,height:900});

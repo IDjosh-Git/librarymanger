@@ -1,7 +1,7 @@
 name: Library Manager release validation
 on:
   push:
-    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish]
+    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish, hotfix/v854-quick-tools]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,17 @@ jobs:
       - name: Install pinned browser test dependency
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3
       - name: Browser accessibility, theme and layout checks
+        env:
+          LM_VISUAL_CAPTURE: '1'
         run: node scripts/browser-release-smoke.cjs
+      - name: Upload synthetic mobile visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-chromium
+          path: artifacts/visual/*.png
+          if-no-files-found: warn
+          retention-days: 7
   cross-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -43,7 +53,16 @@ jobs:
       - name: Cross-browser theme, accessibility and responsive workflows
         env:
           LM_BROWSER_ENGINE: ${{ matrix.engine }}
+          LM_VISUAL_CAPTURE: '1'
         run: node scripts/browser-release-smoke.cjs
+      - name: Upload synthetic mobile visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visual-${{ matrix.engine }}
+          path: artifacts/visual/*.png
+          if-no-files-found: warn
+          retention-days: 7
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 10
