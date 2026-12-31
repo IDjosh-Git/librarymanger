@@ -265,6 +265,24 @@ async function run(){
     assert(!await page.locator('#review .scan-title-review-card:not(.review-card-inactive) .review-approve-button').isDisabled());
     await page.locator('#review [data-review-view]').click();
     assert.equal(await page.locator('#review .scan-title-review-card:visible').count(),2);
+    // Exercise every pending card, not only the currently selected editor.
+    for(const size of ['standard','xlarge']){
+     await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
+     for(const width of [320,360,390,540,768,1024,1440]){
+      await page.setViewportSize({width,height:900});
+      const cards=page.locator('#review .scan-title-review-card:visible');
+      assert.equal(await cards.count(),2);
+      for(const card of await cards.all()){
+       for(const summary of await card.locator('details>summary').all())if(await summary.isVisible()&&!(await summary.locator('..').getAttribute('open')!==null))await summary.click();
+       const g=await card.evaluate(el=>{const rect=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect();const controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {tag:x.tagName,label:x.textContent.trim().slice(0,50),left:b.left,right:b.right,height:b.height};});return {width:rect.width,left:rect.left,right:rect.right,formWidth:form.width,coverWidth:cover.width,controls,overflow:document.documentElement.scrollWidth-innerWidth};});
+       assert(g.left>=-2&&g.right<=width+2&&g.overflow<=3&&g.formWidth>0&&g.controls.every(x=>x.left>=g.left-2&&x.right<=g.right+2&&x.height>=43),'V852 review '+JSON.stringify({size,width,g}));
+       console.log('V852 REVIEW',JSON.stringify({engine,size,width,cardWidth:g.width,formWidth:g.formWidth,controls:g.controls.length}));
+       for(const summary of await card.locator('details[open]>summary').all())if(await summary.isVisible())await summary.click();
+      }
+     }
+    }
+    await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
+    await page.setViewportSize({width:1440,height:900});
     await page.locator('#review [data-review-view]').click();
     await page.locator('#scanReviewSearch').fill('unknown-cover');
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===1);
@@ -287,6 +305,16 @@ async function run(){
        console.log('V83 REVIEW COMPONENTS',JSON.stringify({engine,mode,width,formWidth:geometry.formWidth,cardWidth:geometry.width}));
       }
       if(width===390||width===1440){await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);}
+     }
+    }
+    // Verify the actual signed-in card gradient and foreground for every preset in both modes.
+    for(const preset of await page.evaluate(()=>window.LibraryThemePresets.themes)){
+     const [,name,primary,secondary,contrast]=preset;
+     await page.evaluate(({primary,secondary,contrast})=>window.LibraryBranding.apply({app_name:'Validation Library',primary_color:primary,secondary_color:secondary,contrast_color:contrast,button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}),{primary,secondary,contrast});
+     for(const mode of ['light','dark']){
+      await switchTheme(page,mode);
+      const g=await page.evaluate(()=>{const card=document.querySelector('#accountCard .workspace-account'),root=getComputedStyle(document.documentElement),probe=document.createElement('div');probe.style.backgroundImage=root.getPropertyValue('--brand-gradient');probe.style.color=root.getPropertyValue('--app-on-gradient');document.body.append(probe);const expected=getComputedStyle(probe),gradient=expected.backgroundImage,ink=expected.color,actual=getComputedStyle(card),children=[...card.querySelectorAll('#who,.workspace-account-caption,.member-role-pill,.workspace-account-avatar')].map(x=>getComputedStyle(x).color);probe.remove();return {gradient:actual.backgroundImage===gradient&&gradient!=='none',ink:actual.color===ink&&children.every(c=>c===ink),children};});
+      assert(g.gradient&&g.ink,'V852 workspace theme '+JSON.stringify({name,mode,g}));
      }
     }
     // Exercise extreme and representative custom palettes on rendered controls.

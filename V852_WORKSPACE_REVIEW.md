@@ -1,0 +1,3 @@
+# V8.5.2 — Workspace identity and responsive Review cards
+
+The signed-in workspace identity now uses the published contrast-safe gradient and foreground, theme-driven role badge, avatar, and semantic success/error status. Review uses nested container queries based on actual workspace and card width, preserving both focus and list modes, all metadata, optional recognition, cover actions, matches and saved correction tools. Mobile inputs and actions remain at least 44px; longer labels wrap. Added all-preset light/dark workspace checks plus both pending cards in list mode with expanded tools across 320–1440px and standard/extra-large text. No database changes; Vercel previews disabled.
