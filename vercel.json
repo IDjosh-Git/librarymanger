@@ -122,7 +122,8 @@
       "feature/v833-premium-colours": false,
       "hotfix/v834-mobile-heroes": false,
       "hotfix/v835-premium-hero-layout": false,
-      "hotfix/v851-streaming-verification": false
+      "hotfix/v851-streaming-verification": false,
+      "hotfix/v852-workspace-review": false
     }
   },
   "buildCommand": "npm run build:css",
