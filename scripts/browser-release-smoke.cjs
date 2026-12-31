@@ -289,6 +289,7 @@ async function run(){
        console.log('V852 REVIEW',JSON.stringify({engine,size,width,cardWidth:g.width,formWidth:g.formWidth,controls:g.controls.length}));
        if(width===390&&size==='standard'){
         await card.locator('.scan-card-more').scrollIntoViewIfNeeded();
+        assert(!(await page.locator('#toast').isVisible())||!(await page.locator('#toast').textContent()).startsWith('Shared library loaded:'),'routine load message must not cover review');
         await visual(page,'review-'+await card.getAttribute('data-review-card')+'-details');
        }
        for(const summary of await card.locator('details[open]>summary').all())if(await summary.isVisible())await summary.click();
@@ -470,7 +471,21 @@ async function run(){
    await page.setViewportSize({width:390,height:844});
    await page.locator('#mobileMenuToggle').click();await page.locator('#mobilequickAssistant').click();assert(await page.locator('#mobileNavSheet').isHidden());await page.locator('#bookGuidePanel').waitFor({state:'visible'});await page.locator('#bookGuideClose').click();
    await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});assert(await page.locator('#bookGuideTitle').textContent().then(x=>x.includes('Library Intelligence')));assert(await page.locator('#bookGuidePrompts [data-prompt]').count()<=4);assert(await page.locator('#bookGuideStop').isHidden());
+   assert.equal(await page.locator('#bookGuideMenu').getAttribute('aria-expanded'),'false','mobile launch opens conversation, not history');
+   assert.equal(await page.locator('#bookGuideSidebar').getAttribute('aria-hidden'),'true');
+   for(const width of [320,390,412]){
+    await page.setViewportSize({width,height:844});
+    for(const size of ['standard','xlarge']){
+     await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
+     const g=await assistant.evaluate(el=>{const title=el.querySelector('#bookGuideTitle'),provider=el.querySelector('#bookGuideProvider'),wrap=el.querySelector('.book-guide-title-wrap'),head=el.querySelector('.book-guide-head');const b=wrap.getBoundingClientRect();return {width:b.width,titleFits:title.scrollWidth<=title.clientWidth+1,subtitleFits:provider.scrollWidth<=provider.clientWidth+1,buttons:[...head.querySelectorAll('button')].map(btn=>{const r=btn.getBoundingClientRect();return {width:r.width,height:r.height}})};});
+     assert(g.width>0&&g.titleFits&&g.subtitleFits&&g.buttons.every(b=>b.width>=43&&b.height>=43),'V855 assistant header '+JSON.stringify({engine,role,width,size,g}));console.log('V855 ASSISTANT HEADER',JSON.stringify({engine,role,width,size,g}));
+    }
+   }
+   await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
+   await page.setViewportSize({width:390,height:844});
    await visual(page,role+'-mobile-assistant');
+   await page.locator('#bookGuideMenu').click();assert.equal(await page.locator('#bookGuideMenu').getAttribute('aria-expanded'),'true');await visual(page,role+'-mobile-history');
+   await page.locator('#bookGuideClose').click();await fab.click();await assistant.waitFor({state:'visible'});assert.equal(await page.locator('#bookGuideSidebar').getAttribute('aria-hidden'),'true','mobile reopens with chat visible');
    const small=await assistant.boundingBox();assert(small&&small.width>=388&&small.height>=830,'mobile assistant fills screen');assert.equal(await assistant.getAttribute('aria-modal'),'true');
    await page.setViewportSize({width:896,height:414});const landscape=await assistant.boundingBox();assert(landscape&&landscape.height<=420&&landscape.height>200,'landscape assistant fits viewport');
    await page.locator('#bookGuideClose').click();await page.setViewportSize({width:1440,height:900});
