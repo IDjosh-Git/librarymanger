@@ -95,7 +95,7 @@ async function failover(providers,base,messages,searchRequested,options={}){
   const result=await routing.sequential(ordered,(provider,signal)=>{
    if(options.delta&&!searchRequested)return generateStream(provider,base,messages,signal,options.delta);
    return provider==='gemini'?generateGemini(base,searchRequested,signal):generateCompatible(provider,messages,signal);
-  },{signal:options.signal,onAttempt:()=>{if(attempts++&&options.reset)options.reset();},timeout:options.delta?15000:8000,deadline:options.delta?36000:24000});
+  },{signal:options.signal,onAttempt:()=>{options.onAttempt?.();if(attempts++&&options.reset)options.reset();},timeout:options.delta?15000:8000,deadline:options.delta?36000:24000});
   console.info('library-ai-routing',JSON.stringify({mode:result.mode,attempts,elapsedMs:Date.now()-started,search:searchRequested}));
   return {...result,searchRequested};
  }catch(e){e.providerFailures=safeFailureDetails(e.failures||[]);console.info('library-ai-routing',JSON.stringify({failed:true,attempts,elapsedMs:Date.now()-started,status:e.status||0}));throw e}
@@ -111,10 +111,10 @@ module.exports=async function handler(req,res){
  if(calls.length>=10){res.setHeader('Retry-After','60');return res.status(429).json({error:'Too many requests. Try again in a minute.'});}
  rate.set(rateKey,[...calls,now]);if(rate.size>1000)for(const [id,v]of rate)if(!v.some(t=>t>now-60000))rate.delete(id);
  const requestStart=Date.now();
- const disconnect=new AbortController();let streamed=false;
- res.on?.('close',()=>{if(!res.writableEnded)disconnect.abort();});
+ const disconnect=new AbortController();let streamed=false,firstDeltaMs=null,providerAttempts=0;
+ res.on?.('close',()=>{if(!res.writableEnded){disconnect.abort();console.info('library-ai-response',JSON.stringify({cancelled:true,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));}});
  const wantsStream=req.body?.stream===true&&typeof res.write==='function';
- const emit=(type,data)=>{if(disconnect.signal.aborted)return;if(!streamed){res.setHeader('Content-Type','application/x-ndjson; charset=utf-8');res.setHeader('X-Accel-Buffering','no');streamed=true;}res.write(JSON.stringify({type,data})+'\n');};
+ const emit=(type,data)=>{if(disconnect.signal.aborted)return;if(type==='delta'&&firstDeltaMs===null)firstDeltaMs=Date.now()-requestStart;if(!streamed){res.setHeader('Content-Type','application/x-ndjson; charset=utf-8');res.setHeader('X-Accel-Buffering','no');streamed=true;}res.write(JSON.stringify({type,data})+'\n');};
  const finish=(status,data)=>{if(disconnect.signal.aborted)return;if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
  const question=clean(req.body?.question,1200);if(!question)return res.status(400).json({error:'Enter a question up to 1,200 characters.'});
  // Browser-provided history/user IDs are deliberately ignored. The cloud holds
@@ -146,7 +146,7 @@ module.exports=async function handler(req,res){
   else try{const counts=await attendance.totals(member);reply='**Recorded library visits — last 7 days (UTC)**\n\nTotal visit records: '+counts.visits+'\nCompleted visits: '+counts.completed+'\n\nThese counts represent visit records, not distinct people. No visitor identities or notes are included.';}catch{reply='I could not verify the last seven days of visit totals. Please check the Attendance report. No counts were guessed.';}
   if(disconnect.signal.aborted)return;
   const result={reply,mode:'attendance-summary',sources:[],searchRequested:false,searchUnavailable:false,grounded:false};
-  try{await cloud.insertAssistantMessage(member,thread,result);return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});}catch(e){return finish(e.status||503,{error:'The response could not be saved.',code:e.code,userSaved:true});}
+  try{await cloud.insertAssistantMessage(member,thread,result);console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});}catch(e){return finish(e.status||503,{error:'The response could not be saved.',code:e.code,userSaved:true});}
  }
  // Resolve title and physical-copy data from Supabase using this authenticated
  // member's JWT. Browser-selected bibliographic context is only a lookup hint.
@@ -187,8 +187,8 @@ module.exports=async function handler(req,res){
  const messages=[{role:'system',content:instructions},...history,{role:'user',content:question}];
  const base={systemInstruction:{parts:[{text:instructions}]},contents:[...history.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),{role:'user',parts:[{text:question}]}],generationConfig:{temperature:0.4,maxOutputTokens:1100}};
  const providers=availableProviders();let result;
- const options={question,signal:disconnect.signal};
- if(wantsStream&&!inventoryAsked&&!weeklyAsked&&!searchRequested){options.delta=piece=>emit('delta',piece);options.reset=()=>emit('reset',null);}
+ const options={question,signal:disconnect.signal,onAttempt:()=>{providerAttempts++;}};
+ if(wantsStream&&!inventoryAsked&&!weeklyAsked&&!searchRequested){options.delta=piece=>emit('delta',piece);options.reset=()=>{if(streamed)emit('reset',null);};}
  try{
   if(inventoryAsked){
    if(inventoryLoadError){
@@ -219,7 +219,7 @@ module.exports=async function handler(req,res){
     result={reply:matching[0].answer,mode:'app-help',sources:[],searchRequested,searchUnavailable:true,grounded:false};
    }
   }else{
-   try{result=await failover(providers,base,messages,searchRequested)}
+   try{result=await failover(providers,base,messages,searchRequested,options)}
    catch(e){
     if(weeklyAsked&&liveSpotlight){
      result={reply:appContext.answerWeekly(question,weekly),mode:'live-catalogue',sources:[],searchRequested:false,searchUnavailable:false,grounded:true};
@@ -232,13 +232,14 @@ module.exports=async function handler(req,res){
   // Confirm the AI reply has also been persisted before acknowledging success.
   if(disconnect.signal.aborted)return;
   await cloud.insertAssistantMessage(member,thread,result);
-  console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,streamed}));
+  console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));
   return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});
  }catch(e){
   if(disconnect.signal.aborted)return;
   if(e.code==='AI_CLOUD_ERROR'||e.code==='AI_CLOUD_UNAVAILABLE'||e.code==='AUTH_REQUIRED')return finish(e.status||503,{error:e.message,code:e.code,userSaved});
   const failures=Array.isArray(e?.providerFailures)?e.providerFailures:[];
   const status=e?.status===429?429:503;
+  console.info('library-ai-response',JSON.stringify({failed:true,status,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));
   return finish(status,{
    error:'The assistant could not respond. Please try again.',
    code:status===429?'AI_QUOTA_LIMIT':'AI_PROVIDER_FAILURE',
