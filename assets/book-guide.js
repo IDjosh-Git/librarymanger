@@ -398,7 +398,8 @@ function open(){
  $('bookGuidePanel').hidden=false;$('bookGuideFab').setAttribute('aria-expanded','true');$('bookGuideFab').setAttribute('aria-label','Close the Library Assistant');$('bookGuideFab').title='Close the Library Assistant';
  if(isMobileSheet())lockBackground();else unlockBackground();
  $('bookGuideSettings').open=false;
- if(!isMobileSheet()&&!$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideMenu').click();
+ if(isMobileSheet()&&$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
+ else if(!isMobileSheet()&&!$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideMenu').click();
  if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();
  (isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
 }
