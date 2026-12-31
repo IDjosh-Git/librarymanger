@@ -294,7 +294,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=8">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=9">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -490,12 +490,12 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <section class="card" id="libraryArea" hidden><div class="pad">
 <div id="dashboard" class="panel active dashboard-panel">
  <div class="overview-toolbar"><div class="overview-intro"><span class="overview-kicker"><span class="overview-live-dot"></span> LIBRARY CONTROL CENTER</span><h2>Overview</h2><p>Your collection, circulation and priorities in one clear view.</p></div><div class="overview-toolbar-actions"><button type="button" class="overview-refresh" id="dashboardRefresh"><svg class="app-icon"><use href="assets/icons.svg#refresh"></use></svg> Refresh</button><a href="book-of-the-week.html" class="overview-spotlight-action">✦ Featured book <span aria-hidden="true">↗</span></a></div></div>
- <section class="dashboard-hero">
-  <div class="dashboard-hero-copy">
+ <section class="dashboard-hero lm-workspace-hero">
+  <div class="dashboard-hero-copy lm-hero-content">
    <span class="eyebrow">TODAY AT THE LIBRARY</span>
    <h2>Your library at a glance.</h2>
    <p>Track your collection, spot overdue books and make the next catalog update with confidence.</p>
-   <div class="dashboard-hero-actions"><button type="button" class="light" data-dashboard-action="inventory"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg> Browse inventory</button></div>
+   <div class="dashboard-hero-actions lm-hero-actions"><button type="button" class="light" data-dashboard-action="inventory"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg> Browse inventory</button></div>
   </div>
   <div class="dashboard-hero-art"><img src="assets/library-reading-fallback.jpg" alt="Library reading room with bookshelves" loading="eager" decoding="async"></div>
  </section>
@@ -560,11 +560,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div>
 
 <div id="inventory" class="panel">
-<div class="hero hero-library">
-  <div class="hero-copy">
+<div class="hero hero-library lm-workspace-hero">
+  <div class="hero-copy lm-hero-content">
     <h2>Inventory</h2>
-    <p>Search titles and manage physical copies. Use Add or Scan when adding to the collection.</p>
-    <div class="hero-actions"><button type="button" class="light" id="jumpCatalog"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg> Browse catalog</button><button type="button" id="jumpBatch" class="light">
+    <p>Find titles, manage copies and add books to your collection.</p>
+    <div class="hero-actions lm-hero-actions"><button type="button" class="light" id="jumpCatalog"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg> Browse catalog</button><button type="button" id="jumpBatch" class="light">
 <svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#folder"></use></svg> Open Scan</button></div>
 
   </div>
@@ -644,9 +644,9 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div>
 <div id="shelfScan" class="panel shelf-scan-page" aria-labelledby="shelfScanTitle">
 <input id="inventoryCamera" type="file" accept="image/*" capture="environment" hidden><img id="inventoryPreview" class="preview">
- <section class="shelf-page-hero" aria-labelledby="shelfScanTitle">
-  <div class="shelf-page-copy"><span class="shelf-kicker">YOUR SCANNING WORKSPACE · ADMIN ONLY</span><h2 id="shelfScanTitle">Scan books with ease.</h2><p>Choose your photos and watch each book find its place. Verified details go to Inventory; uncertain scans move straight to Review.</p>
-   <div class="shelf-page-hero-actions"><button type="button" class="shelf-return" data-tab-go="inventory">← Back to inventory</button><button type="button" class="light" id="jumpQuickAdd"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg> Add book manually</button><button id="scanInventory" class="scanbtn"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg> Quick scan</button></div>
+ <section class="shelf-page-hero lm-workspace-hero" aria-labelledby="shelfScanTitle">
+  <div class="shelf-page-copy lm-hero-content"><span class="shelf-kicker">SCANNING WORKSPACE · ADMIN ONLY</span><h2 id="shelfScanTitle">Scan books with ease.</h2><p>Scan book photos. Verified titles go to Inventory; uncertain matches go to Review.</p>
+   <div class="shelf-page-hero-actions lm-hero-actions"><button type="button" class="shelf-return" data-tab-go="inventory">← Inventory</button><button type="button" class="light" id="jumpQuickAdd"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg> Add manually</button><button id="scanInventory" class="scanbtn"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg> Quick scan</button></div>
   <div class="lm-hero-details" aria-label="Scanning benefits"><span>Automatic inventory saving</span><span>Review when needed</span></div></div><div class="shelf-page-image" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="A warmly lit library aisle with bookshelves" loading="lazy"></div>
  </section>
 <section id="inventoryQuickAdd" class="inventory-secondary-section" aria-labelledby="quickAddHeading">
@@ -723,7 +723,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </section>
 </div>
 <div id="review" class="panel review-workspace" aria-labelledby="reviewWorkspaceTitle">
- <section class="review-workspace-hero"><div><span class="eyebrow">REVIEW · AUTOMATIC INTAKE</span><h2 id="reviewWorkspaceTitle">Review Studio</h2><p>Verify, enrich and approve books for your catalogue.</p><div class="review-hero-actions"><button id="reviewBackToScan" type="button" class="light">← Scan more</button><button id="reviewCloudRefresh" type="button">Refresh queue</button></div></div></section>
+ <section class="review-workspace-hero lm-workspace-hero"><div class="lm-hero-content"><span class="eyebrow">REVIEW · AUTOMATIC INTAKE</span><h2 id="reviewWorkspaceTitle">Review Studio</h2><p>Verify, enrich and approve books for your catalogue.</p><div class="review-hero-actions lm-hero-actions"><button id="reviewBackToScan" type="button" class="light">← Scan more</button><button id="reviewCloudRefresh" type="button">Refresh queue</button></div></div></section>
  <div class="review-stats" aria-live="polite"><span class="review-stat-pending"><strong id="reviewPendingCount">0</strong> Awaiting review</span><span><strong id="reviewReadyCount">0</strong> Ready to save</span><span><strong id="reviewIncompleteCount">0</strong> Incomplete</span><span class="review-stat-saved"><strong id="reviewSavedAttentionCount">0</strong> Saved corrections</span></div>
  <section class="review-editor-section" aria-label="Pending book corrections">
   <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve.</p></div></div><details id="reviewQueueTools" class="review-queue-tools"><summary>Search, filters &amp; bulk tools</summary><div class="review-queue-tools-body"><button id="reviewSaveCorrected" type="button" class="green">Save all ready books</button>
@@ -758,7 +758,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </details>
 </section>
 </div>
-<div id="featuredAdmin" class="panel featured-admin-page" aria-labelledby="featuredAdminTitle"><div class="featured-admin-intro"><span class="shelf-kicker">LIBRARY EDITORIAL</span><h2 id="featuredAdminTitle">Book of the Week</h2><p>A title from Inventory is featured each week. The catalogue rotation keeps the feature available, and staff can save a backup choice.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">View the public feature ↗</a></div><details id="spotlightManager" class="spotlight-admin-manager" open>
+<div id="featuredAdmin" class="panel featured-admin-page" aria-labelledby="featuredAdminTitle"><div class="featured-admin-intro lm-workspace-hero"><span class="shelf-kicker">LIBRARY EDITORIAL</span><h2 id="featuredAdminTitle">Book of the Week</h2><p>A title from Inventory is featured each week. The catalogue rotation keeps the feature available, and staff can save a backup choice.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">View the public feature ↗</a></div><details id="spotlightManager" class="spotlight-admin-manager" open>
 <summary><span class="spotlight-admin-icon" aria-hidden="true">✦</span><span><strong>Book of the Week</strong><small>A real inventory title, with a reason readers can understand.</small></span></summary>
 <div class="spotlight-admin-body">
   <div class="spotlight-ai-workbench">
@@ -779,12 +779,12 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </details>
 </div>
 <div id="scanned" class="panel scanned-page" aria-labelledby="scannedPageTitle">
-<section class="scanned-hero"><div><span class="eyebrow">COLLECTION · SCANNED RECORDS</span><h2 id="scannedPageTitle">Scanned books, all in one place.</h2><p>Browse saved scans. Edit unfinished books in Review.</p><div class="scanned-hero-actions"><button type="button" id="scannedBackInventory" class="light">← Back to Inventory</button><button type="button" id="scannedJumpReview">Open Review books →</button></div></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="" loading="lazy" decoding="async"></div></section>
+<section class="scanned-hero lm-workspace-hero"><div class="lm-hero-content"><span class="eyebrow">COLLECTION · SCANNED RECORDS</span><h2 id="scannedPageTitle">Scanned books, all in one place.</h2><p>Browse saved scans. Edit unfinished books in Review.</p><div class="scanned-hero-actions lm-hero-actions"><button type="button" id="scannedBackInventory" class="light">← Back to Inventory</button><button type="button" id="scannedJumpReview">Open Review books →</button></div></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="" loading="lazy" decoding="async"></div></section>
 <section class="scanned-data-card" aria-labelledby="scannedTableTitle"><div class="scanned-data-heading"><div><span class="eyebrow">SAVED LIBRARY RECORDS</span><h3 id="scannedTableTitle">Saved scan register</h3><p>Saved books appear immediately. Review incomplete catalogue details without losing the record or its Book ID.</p></div><span id="scannedCount" class="scanned-count">0 records</span></div><div class="scanned-filters"><label>Search books <input id="scannedSearch" type="search" placeholder="Title, author, Book ID or ISBN…" autocomplete="off"></label><label>Condition <select id="scannedStatus"><option value="all">All statuses</option><option value="available">Available</option><option value="borrowed">On loan</option></select></label><label>Details <select id="scannedQuality"><option value="all">All saved scans</option><option value="full">Identified titles</option><option value="attention">Needs title</option></select></label><label>Shelf <select id="scannedShelf"><option value="all">Every shelf</option></select></label><button id="scannedClear" type="button" class="light">Reset filters</button></div><p class="table-scroll-hint" id="scannedTableScrollHelp">Scroll horizontally to see the complete scanned-book register.</p><div id="scannedTable" class="scanned-table-wrap" aria-live="polite" tabindex="0" role="region" aria-label="Scanned books table" aria-describedby="scannedTableScrollHelp"></div><div class="scanned-table-bottom"><p id="scannedTableMeta">Showing saved scanned records</p><div id="scannedPager" class="pager"></div></div></section>
 </div>
 
 <div id="lend" class="panel">
-<div class="hero circulation-hero lend-hero"><div class="circulation-hero-copy"><span class="eyebrow">Circulation · lending</span><h2>Keep every loan on track.</h2><p>Choose an available book from the collection, then enter the borrower and due date.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
+<div class="hero circulation-hero lend-hero lm-workspace-hero"><div class="circulation-hero-copy lm-hero-content"><span class="eyebrow">Circulation · lending</span><h2>Keep every loan on track.</h2><p>Choose an available book from the collection, then enter the borrower and due date.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
 <div class="circulation-stepper" aria-label="Lending process"><span><b>1</b> Choose available copy</span><span><b>2</b> Enter borrower &amp; dates</span><span><b>3</b> Confirm loan</span></div>
 <div class="section formgrid circulation-form circulation-form-modern">
  <div class="full book-picker" aria-label="Find an available book to lend">
@@ -807,7 +807,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div></div>
 
 <div id="return" class="panel">
-<div class="hero circulation-hero return-hero"><div class="circulation-hero-copy"><span class="eyebrow">Circulation · returns</span><h2>Welcome this book home.</h2><p>Choose a borrowed book from inventory to close its active loan.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
+<div class="hero circulation-hero return-hero lm-workspace-hero"><div class="circulation-hero-copy lm-hero-content"><span class="eyebrow">Circulation · returns</span><h2>Welcome this book home.</h2><p>Choose a borrowed book from inventory to close its active loan.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
 <div class="circulation-stepper" aria-label="Return process"><span><b>1</b> Find borrowed copy</span><span><b>2</b> Check loan details</span><span><b>3</b> Confirm return</span></div>
 <div class="section formgrid circulation-form circulation-form-modern">
  <div class="full book-picker" aria-label="Find a borrowed book to return">
@@ -827,9 +827,9 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div></div>
 
 <div id="notifications" class="panel notifications-panel" aria-labelledby="notificationsHeading">
- <section class="notification-hero">
-  <div class="notification-hero-copy"><span class="eyebrow">CIRCULATION · IMPORTANT UPDATES</span><h2 id="notificationsHeading">Overdue follow-up</h2><p>Review overdue loans and identify borrowers who need follow-up. This page does not send messages.</p>
-  <div class="notification-hero-actions"><button id="notificationRefresh" type="button" class="notification-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg> Refresh notifications</button><button id="notificationViewHistory" type="button" class="light">View loan history</button></div></div>
+ <section class="notification-hero lm-workspace-hero">
+  <div class="notification-hero-copy lm-hero-content"><span class="eyebrow">CIRCULATION · IMPORTANT UPDATES</span><h2 id="notificationsHeading">Overdue follow-up</h2><p>Review overdue loans and identify borrowers who need follow-up. This page does not send messages.</p>
+  <div class="notification-hero-actions lm-hero-actions"><button id="notificationRefresh" type="button" class="notification-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg> Refresh notifications</button><button id="notificationViewHistory" type="button" class="light">View loan history</button></div></div>
   <div class="notification-hero-counter"><span>Currently overdue</span><strong id="notificationTotal">0</strong><small>active loan records</small></div>
   <div class="section-hero-art" aria-hidden="true"><img src="assets/library-shelves-fallback.jpg" alt="" loading="lazy" decoding="async"></div>
  </section>
@@ -839,11 +839,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div>
 
 <div id="history" class="panel">
-<div class="hero circulation-hero history-hero"><div class="circulation-hero-copy"><span class="eyebrow">Circulation · loan history</span><h2>Loan history</h2><p>Track every loan, due date and return across the shared library.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="grid3 history-stats"><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><b id="activeLoans">0</b><span>Active loans</span></div><div class="stat warning"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg><b id="overdueLoans">0</b><span>Overdue</span></div><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><b id="returnedLoans">0</b><span>Returned</span></div><div class="stat"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><b id="dueSoonLoans">0</b><span>Due within 7 days</span></div></div>
+<div class="hero circulation-hero history-hero lm-workspace-hero"><div class="circulation-hero-copy lm-hero-content"><span class="eyebrow">Circulation · loan history</span><h2>Loan history</h2><p>Track every loan, due date and return across the shared library.</p></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div><div class="grid3 history-stats"><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><b id="activeLoans">0</b><span>Active loans</span></div><div class="stat warning"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#alert"></use></svg><b id="overdueLoans">0</b><span>Overdue</span></div><div class="stat"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><b id="returnedLoans">0</b><span>Returned</span></div><div class="stat"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><b id="dueSoonLoans">0</b><span>Due within 7 days</span></div></div>
 <div class="history-data-surface"><div class="dashboard-card-heading"><div><span class="eyebrow">YOUR RECORDS</span><h3>Loan activity register</h3></div></div><div class="toolbar"><div class="search-wrap"><svg class="app-icon " aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><input id="loanSearch" type="search" placeholder="Search book, borrower or ID…" aria-label="Search loan history"></div><div class="filter-row" role="group" aria-label="Filter loans"><button class="filter-chip active" type="button" data-loan-filter="all" aria-pressed="true">All</button><button class="filter-chip" type="button" data-loan-filter="active" aria-pressed="false">Active</button><button class="filter-chip" type="button" data-loan-filter="overdue" aria-pressed="false">Overdue</button><button class="filter-chip" type="button" data-loan-filter="due-soon" aria-pressed="false">Due soon</button><button class="filter-chip" type="button" data-loan-filter="returned" aria-pressed="false">Returned</button></div></div>
 <div class="inventory-options loan-options"><div class="select-control"><label for="loanPageSize">Per page</label><select id="loanPageSize" aria-label="Loans per page"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="100">100</option></select></div></div><div class="table-actions"><span id="loanTableMeta" class="table-meta" aria-live="polite">Newest loans first</span><div class="row"><button id="clearLoanFilters" type="button" class="light smallbtn"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg> Clear filters</button><button id="reloadLoans" type="button" class="light smallbtn"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg> Reload</button><button id="exportLoans" type="button" class="light smallbtn"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg> Export all · Excel</button></div></div><p class="table-scroll-hint" id="loanTableScrollHelp">Scroll horizontally to see all loan details.</p><div id="loanTable" class="tablewrap" tabindex="0" role="region" aria-label="Loan history table" aria-describedby="loanTableScrollHelp"></div><div id="loanPager" class="pager" aria-label="Loan history pages"></div></div></div>
 <div id="contactSettings" class="panel public-settings-panel" aria-labelledby="publicSettingsTitle">
-  <div class="public-settings-hero"><div class="section-hero-copy"><span class="eyebrow">PUBLIC PRESENCE</span><h2 id="publicSettingsTitle">Contact &amp; social links</h2><p>Manage the public contact details shown to visitors, readers, and library users. Only administrators can save changes.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">Preview public advert ↗</a></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="public-settings-hero lm-workspace-hero"><div class="section-hero-copy lm-hero-content"><span class="eyebrow">PUBLIC PRESENCE</span><h2 id="publicSettingsTitle">Contact &amp; social links</h2><p>Manage the public contact details shown to visitors, readers, and library users. Only administrators can save changes.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">Preview public advert ↗</a></div><div class="section-hero-art" aria-hidden="true"><img src="assets/library-reading-fallback.jpg" alt="" loading="lazy" decoding="async"></div></div>
   <div class="public-settings-card"><div class="public-settings-heading"><div><span class="eyebrow">PUBLIC CONTACT DIRECTORY</span><h3>Keep your readers connected</h3><p>Leave any optional field empty to hide its icon from public pages.</p></div><span class="settings-shield">Admin only</span></div>
   <form id="publicContactForm" class="public-contact-form">
     <label>Library display name<input name="library_name" type="text" maxlength="120" placeholder="Your library name"></label>
@@ -862,8 +862,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </form></div>
 </div>
 <div id="adminDirectory" class="panel admin-directory-panel" aria-labelledby="adminDirectoryTitle">
-  <section class="admin-directory-hero">
-    <div class="admin-directory-hero-copy"><span class="eyebrow">ACCESS CONTROL · VERIFIED ADMIN ACCOUNTS</span><h2 id="adminDirectoryTitle">Manage your administrators.</h2><p>View every email-confirmed account with approved Administrator privileges, including new administrators who have not opened the workspace yet. Revoke access securely when it is no longer needed.</p><div class="admin-directory-hero-actions"><span class="admin-directory-secure"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Server-verified access</span><button type="button" id="adminDirectoryRefresh" class="admin-directory-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg>Refresh directory</button></div></div>
+  <section class="admin-directory-hero lm-workspace-hero">
+    <div class="admin-directory-hero-copy lm-hero-content"><span class="eyebrow">ACCESS CONTROL · VERIFIED ADMIN ACCOUNTS</span><h2 id="adminDirectoryTitle">Manage your administrators.</h2><p>View every email-confirmed account with approved Administrator privileges, including new administrators who have not opened the workspace yet. Revoke access securely when it is no longer needed.</p><div class="admin-directory-hero-actions lm-hero-actions"><span class="admin-directory-secure"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Server-verified access</span><button type="button" id="adminDirectoryRefresh" class="admin-directory-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg>Refresh directory</button></div></div>
     <div class="admin-directory-hero-number" aria-label="Registered administrators"><small>VERIFIED ADMINS</small><strong id="adminDirectoryTotal">—</strong><span>Approved Admin accounts</span></div>
   </section>
   <section class="admin-directory-access" aria-label="Administrator invitation codes">
@@ -884,8 +884,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div>
 <!-- Daily library visit log: only self-checked-in visits become admin attendance records. -->
 <div id="dailyLog" class="panel vl-page" aria-labelledby="vlMemberTitle">
-  <section class="vl-hero">
-    <div class="vl-hero-copy"><span class="vl-kicker">READING ROOM · DAILY REGISTER</span><h2 id="vlMemberTitle">Your library visit, beautifully recorded.</h2><p>Check in when you arrive, record the books you read, and check out before you leave. Your visit times are saved to the library register.</p><div class="vl-chip-row"><span class="vl-hero-chip"><i class="vl-chip-dot"></i> Your personal visit history</span><span class="vl-hero-chip">Server-recorded WAT time</span></div></div>
+  <section class="vl-hero lm-workspace-hero">
+    <div class="vl-hero-copy lm-hero-content"><span class="vl-kicker">READING ROOM · DAILY REGISTER</span><h2 id="vlMemberTitle">Your library visit, beautifully recorded.</h2><p>Check in when you arrive, record the books you read, and check out before you leave. Your visit times are saved to the library register.</p><div class="vl-chip-row"><span class="vl-hero-chip"><i class="vl-chip-dot"></i> Your personal visit history</span><span class="vl-hero-chip">Server-recorded WAT time</span></div></div>
     <div class="vl-hero-graphic" aria-hidden="true"><div class="vl-hero-dial"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="25"></circle><path d="M35 19v17l11 8"></path><path d="M14 12h13M44 58h13"></path></svg></div><small>READ · RECORD · REPEAT</small></div>
   </section>
   <div class="vl-stats"><div class="vl-stat"><small>Visits recorded</small><strong id="vlMyVisits">—</strong><span>Your recent attendance</span></div><div class="vl-stat"><small>Current status</small><strong id="vlMyStatus">—</strong><span>Visit check-in / out</span></div><div class="vl-stat"><small>Books recorded</small><strong id="vlMyBooks">—</strong><span>Across recent visits</span></div><div class="vl-stat"><small>Last visit</small><strong id="vlMyLast">—</strong><span>Local library time · WAT</span></div></div>
@@ -910,7 +910,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   <section class="vl-card"><div class="vl-card-heading"><div><span class="vl-kicker">YOUR READING JOURNEY</span><h3>Previous visits</h3><p>A private record of your attendance, reading activity, and check-in/check-out times.</p></div><button type="button" id="vlRefreshMine" class="vl-action soft">↻ Refresh</button></div><div class="vl-visit-list" id="vlMyHistory" aria-live="polite"><div class="vl-empty"><strong>Loading your visits…</strong></div></div><p class="vl-status-message" id="vlMyMessage" role="status" aria-live="polite"></p></section>
 </div>
 <div id="attendance" class="panel vl-page" aria-labelledby="vlAdminTitle">
-  <section class="vl-hero"><div class="vl-hero-copy"><span class="vl-kicker">ADMINISTRATION · ATTENDANCE INTELLIGENCE</span><h2 id="vlAdminTitle">Library daily usage register.</h2><p>Track actual visitor check-ins, reading activity and departure times. Only library members who have completed a check-in are included here—never the full account registration directory.</p><div class="vl-chip-row"><span class="vl-hero-chip"><i class="vl-chip-dot"></i> Authenticated member check-ins</span><span class="vl-hero-chip">Africa/Lagos · WAT</span><span class="vl-hero-chip">Administrator view</span></div></div><div class="vl-hero-graphic" aria-hidden="true"><div class="vl-hero-dial"><svg viewBox="0 0 70 70"><rect x="15" y="12" width="40" height="47" rx="5"></rect><path d="M24 26h22M24 36h22M24 46h14"></path></svg></div><small>LIVE VISIT RECORDS</small></div></section>
+  <section class="vl-hero lm-workspace-hero"><div class="vl-hero-copy lm-hero-content"><span class="vl-kicker">ADMINISTRATION · ATTENDANCE INTELLIGENCE</span><h2 id="vlAdminTitle">Library daily usage register.</h2><p>Track actual visitor check-ins, reading activity and departure times. Only library members who have completed a check-in are included here—never the full account registration directory.</p><div class="vl-chip-row"><span class="vl-hero-chip"><i class="vl-chip-dot"></i> Authenticated member check-ins</span><span class="vl-hero-chip">Africa/Lagos · WAT</span><span class="vl-hero-chip">Administrator view</span></div></div><div class="vl-hero-graphic" aria-hidden="true"><div class="vl-hero-dial"><svg viewBox="0 0 70 70"><rect x="15" y="12" width="40" height="47" rx="5"></rect><path d="M24 26h22M24 36h22M24 46h14"></path></svg></div><small>LIVE VISIT RECORDS</small></div></section>
   <div class="vl-stats"><div class="vl-stat"><small>Total check-ins</small><strong id="vlAdminTotal">—</strong><span>Matching the selected filters</span></div><div class="vl-stat"><small>Still checked in</small><strong id="vlAdminOpen">—</strong><span>No check-out recorded yet</span></div><div class="vl-stat"><small>Checked out</small><strong id="vlAdminClosed">—</strong><span>Completed library visits</span></div><div class="vl-stat"><small>Books read</small><strong id="vlAdminBooks">—</strong><span>Titles registered on visits</span></div></div>
   <section class="vl-card vl-filter-card"><div class="vl-card-heading"><div><span class="vl-kicker">SEARCH &amp; ANALYSE</span><h3>Filter visitor activity</h3><p>Choose dates, visitor status, or search by name, email address, or book title.</p></div></div>
     <form id="vlFilterForm"><div class="vl-filter-grid"><div class="vl-field"><label for="vlFromDate">From date</label><input type="date" id="vlFromDate"></div><div class="vl-field"><label for="vlToDate">To date</label><input type="date" id="vlToDate"></div><div class="vl-field"><label for="vlStatusFilter">Visit status</label><select id="vlStatusFilter"><option value="all">All check-ins</option><option value="open">Still checked in</option><option value="completed">Checked out</option></select></div><div class="vl-field"><label for="vlSearch">Search attendance</label><input type="search" id="vlSearch" placeholder="Name, email, or book title" maxlength="120"></div></div>
@@ -5426,7 +5426,7 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
 })();
 </script>
 <script defer src="/assets/pwa-install.js"></script>
-<script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=v83-5"></script>
+<script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=v83-6"></script>
 </body>
 </html>
 

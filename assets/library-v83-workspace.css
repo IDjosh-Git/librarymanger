@@ -339,3 +339,57 @@
 @media(max-width:767px){:root body #accountSettings .v834-text-size{grid-template-columns:minmax(0,1fr)}}
 :root[data-text-size=large] :is(button,a,label),:root[data-text-size=xlarge] :is(button,a,label){overflow-wrap:anywhere}
 :root[data-text-size=xlarge] body #libraryArea :is(.mobile-bottom-nav,.mobile-tab,.workspace-nav) :is(span,strong,small){white-space:normal}
+
+/* V8.3.5: dedicated hero component. Important declarations in a named cascade
+   layer outrank unlayered legacy overrides, including old mobile flex rules.
+   Keep legacy class names, IDs and event bindings for application workflows. */
+@layer lm-premium-hero {
+ :root body[data-account=in] #libraryArea .lm-workspace-hero{
+  --lm-hero-base:var(--app-brand);--lm-hero-ink:var(--app-on-brand);
+  --lm-hero-photo:url('./library-shelves-fallback.jpg');
+  --lm-hero-fade:linear-gradient(90deg,var(--lm-hero-base) 0%,var(--lm-hero-base) 57%,color-mix(in srgb,var(--lm-hero-base) 94%,transparent) 64%,color-mix(in srgb,var(--lm-hero-base) 72%,transparent) 73%,color-mix(in srgb,var(--lm-hero-base) 35%,transparent) 87%,color-mix(in srgb,var(--app-brand-secondary) 14%,transparent) 100%);
+  box-sizing:border-box!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;align-content:normal!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:128px!important;max-height:none!important;margin:0 0 12px!important;padding:16px!important;border:0!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important;background-color:var(--lm-hero-base)!important;background-image:var(--lm-hero-fade),var(--lm-hero-photo)!important;background-position:center,right center!important;background-size:100% 100%,cover!important;background-repeat:no-repeat!important;color:var(--lm-hero-ink)!important;text-align:left!important;
+ }
+ :root body #libraryArea :is(#dashboard,#review,#lend,#history,#contactSettings,#dailyLog,#accountSettings) .lm-workspace-hero{--lm-hero-photo:url('./library-reading-fallback.jpg')}
+ :root body #libraryArea .lm-workspace-hero::before,:root body #libraryArea .lm-workspace-hero::after{content:none!important;display:none!important}
+ :root body #libraryArea .lm-workspace-hero :is(.dashboard-hero-art,.hero-visual,.shelf-page-image,.section-hero-art,.vl-hero-graphic){display:none!important}
+ :root body #libraryArea .lm-workspace-hero>.lm-hero-content{
+  display:block!important;position:relative!important;z-index:1!important;box-sizing:border-box!important;flex:0 1 57%!important;width:57%!important;max-width:720px!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;text-align:left!important;
+ }
+ :root body #libraryArea .lm-workspace-hero :is(h2,p,.eyebrow,.shelf-kicker,.vl-kicker){color:var(--lm-hero-ink)!important;text-shadow:none!important;opacity:1!important;text-align:left!important;overflow-wrap:anywhere!important;max-width:100%!important}
+ :root body #libraryArea .lm-workspace-hero h2{font-size:clamp(1.35rem,2.1vw,1.85rem)!important;line-height:1.18!important;letter-spacing:-.025em!important;margin:4px 0 5px!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero p{font-size:.87rem!important;line-height:1.4!important;margin:0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero :is(.eyebrow,.shelf-kicker,.vl-kicker){font-size:.66rem!important;letter-spacing:.08em!important;line-height:1.3!important;white-space:normal!important;margin:0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero .lm-hero-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:flex-start!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:9px 0 0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero :is(button,a){box-sizing:border-box!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 12px!important;margin:0!important;line-height:1.25!important;font-size:.78rem!important;font-weight:700!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;border-radius:var(--lm-radius-control)!important;box-shadow:none!important}
+ :root body #libraryArea .lm-workspace-hero :is(button,a):not([hidden]){display:inline-flex;align-items:center!important;justify-content:center!important;gap:6px!important}
+ :root body #libraryArea .lm-workspace-hero :is(button.light,button.shelf-return,a){background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-strong)!important}
+ :root body #libraryArea .lm-workspace-hero :is(button,a) svg{flex:0 0 16px!important;width:16px!important;height:16px!important}
+ :root body #libraryArea .lm-workspace-hero a{text-decoration:none!important}
+ :root body #libraryArea .lm-workspace-hero a:hover{text-decoration:underline!important}
+ :root body #libraryArea .lm-workspace-hero :is(button,a):focus-visible{outline:2px solid var(--lm-hero-ink)!important;outline-offset:2px!important}
+ :root body #libraryArea .lm-workspace-hero :is(.notification-hero-counter,.admin-directory-hero-number){position:relative!important;display:flex!important;flex:0 1 auto!important;flex-wrap:wrap!important;align-items:center!important;align-self:center!important;justify-content:flex-start!important;gap:5px 8px!important;min-width:0!important;max-width:100%!important;width:auto!important;height:auto!important;min-height:0!important;padding:8px 10px!important;margin:0!important;text-align:left!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:var(--lm-radius-control)!important;box-shadow:none!important}
+ :root body #libraryArea .lm-workspace-hero :is(.notification-hero-counter,.admin-directory-hero-number) strong{font-size:1.5rem!important;line-height:1.15!important;margin:0!important}
+ :root body #libraryArea .lm-workspace-hero :is(.notification-hero-counter,.admin-directory-hero-number) :is(small,span){font-size:.68rem!important;line-height:1.25!important}
+ :root body #libraryArea .lm-workspace-hero :is(.vl-chip-row,.lm-hero-details){display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:5px 8px!important;margin:6px 0 0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero :is(.vl-hero-chip,.admin-directory-secure,.lm-hero-details>span){white-space:normal!important;font-size:.68rem!important;line-height:1.35!important;min-height:0!important;margin:0!important;padding:3px 5px!important}
+ :root body #libraryArea #featuredAdmin .lm-workspace-hero{flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
+ :root body #libraryArea #featuredAdmin .lm-workspace-hero>:is(h2,p,.shelf-kicker){max-width:57%!important;width:auto!important}
+ :root body #libraryArea #featuredAdmin .lm-workspace-hero>a,:root body #libraryArea #contactSettings .lm-workspace-hero a{margin-top:8px!important}
+ :root body #libraryArea :is(#inventory,#shelfScan,#review,#scanned,#notifications,#dashboard,#lend,#return,#history,#adminDirectory,#contactSettings,#dailyLog,#attendance,#featuredAdmin,#accountSettings).active{min-width:0!important;box-sizing:border-box!important}
+ @media(max-width:900px){
+  :root body[data-account=in] #libraryArea .lm-workspace-hero{
+   --lm-hero-fade:linear-gradient(180deg,color-mix(in srgb,var(--lm-hero-base) 13%,transparent) 0px,color-mix(in srgb,var(--lm-hero-base) 28%,transparent) 18px,color-mix(in srgb,var(--lm-hero-base) 65%,transparent) 42px,color-mix(in srgb,var(--lm-hero-base) 91%,transparent) 62px,var(--lm-hero-base) 76px,var(--lm-hero-base) 100%);
+   display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;min-height:0!important;height:auto!important;padding:78px 12px 12px!important;margin:0 0 12px!important;background-size:100% 100%,100% auto!important;background-position:center top,center 32%!important;
+  }
+  :root body #libraryArea .lm-workspace-hero>.lm-hero-content{flex:none!important;width:100%!important;max-width:100%!important;min-height:0!important}
+  :root body #libraryArea .lm-workspace-hero h2{font-size:clamp(1.2rem,4.5vw,1.5rem)!important}
+  :root body #libraryArea .lm-workspace-hero p{font-size:.84rem!important;line-height:1.4!important}
+  :root body #libraryArea .lm-workspace-hero .lm-hero-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important}
+  :root body #libraryArea .lm-workspace-hero .lm-hero-actions> :is(button,a){flex:0 0 auto!important;min-height:44px!important;height:auto!important;width:auto!important;min-width:0!important;max-width:100%!important}
+  :root body #libraryArea #featuredAdmin .lm-workspace-hero>:is(h2,p,.shelf-kicker){max-width:100%!important}
+  :root body #libraryArea .lm-workspace-hero :is(.notification-hero-counter,.admin-directory-hero-number){align-self:flex-start!important}
+  :root body #libraryArea :is(.dashboard-metrics,.inventory-stats-grid,.review-stats,.scanned-data-card,.inventory-secondary-section,.scan-auto-step,.history-stats,.circulation-stepper,.v83-settings-grid){margin-block-start:0!important}
+  :root body #libraryArea :is(.inventory-stats-grid,.dashboard-metrics,.history-stats,.review-stats){gap:6px!important}
+ }
+}

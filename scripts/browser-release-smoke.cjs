@@ -381,8 +381,9 @@ async function run(){
    await page.evaluate(()=>{window.__historyReplaceOriginal=history.replaceState;history.replaceState=()=>{throw new DOMException('History rate limit','SecurityError')}});
    await page.locator('[data-tab="lend"]').first().evaluate(el=>el.click());await page.locator('#lend.active').waitFor({state:'visible'});
    await page.evaluate(()=>{history.replaceState=window.__historyReplaceOriginal;delete window.__historyReplaceOriginal});
-   const responsiveWidths=[{width:320,height:568},{width:390,height:844},{width:768,height:1024},{width:896,height:414},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080},{width:2560,height:1440}];
+   const responsiveWidths=[{width:320,height:568},{width:360,height:800},{width:390,height:844},{width:412,height:915},{width:768,height:1024},{width:896,height:414},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080},{width:2560,height:1440}];
    const destinations=await page.locator('[data-tab]').evaluateAll(nodes=>[...new Set(nodes.filter(n=>!n.hidden).map(n=>n.dataset.tab))]);
+   await page.evaluate(()=>window.LibraryBranding.apply({app_name:'Library Manager',primary_color:'#123ba6',secondary_color:'#2979ff',contrast_color:'#eaf2ff',button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}));
    for(const viewport of responsiveWidths){
     await page.setViewportSize(viewport);
     for(const destination of destinations){
@@ -390,9 +391,9 @@ async function run(){
      if(engine==='webkit')await page.waitForTimeout(400);
      const control=page.locator('[data-tab="'+destination+'"]').first();
      await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
-     if(viewport.width<=390){
-      const hero=await page.evaluate(({destination})=>{const el=document.getElementById(destination).querySelector("#dashboard .dashboard-hero,#inventory .hero-library,#shelfScan .shelf-page-hero,#review .review-workspace-hero,#scanned .scanned-hero,#lend .circulation-hero,#return .circulation-hero,#history .circulation-hero,#notifications .notification-hero,#contactSettings .public-settings-hero,#adminDirectory .admin-directory-hero,#dailyLog .vl-hero,#attendance .vl-hero,#featuredAdmin .featured-admin-intro,#accountSettings .v83-settings-header");if(!el||!el.getBoundingClientRect().width)return null;const r=el.getBoundingClientRect(),css=getComputedStyle(el);const controls=[...el.querySelectorAll('button,a')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const b=e.getBoundingClientRect();return {label:e.textContent.trim(),height:b.height,width:b.width,inside:b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1}});return {height:r.height,width:r.width,photo:css.backgroundImage.includes('fallback.jpg'),paddingTop:parseFloat(css.paddingTop),controls};},{destination});
-      if(hero){assert(hero.photo&&hero.paddingTop>=70&&hero.height<=480,role+' mobile hero '+destination+' '+JSON.stringify(hero));assert(hero.controls.every(c=>c.inside&&c.height>=43&&c.height<=72),role+' stretched hero controls '+destination+' '+JSON.stringify(hero));console.log('V834 HERO GEOMETRY',JSON.stringify({engine,role,viewport,destination,hero}));}
+     if(viewport.width<=412){
+      const hero=await page.evaluate(({destination})=>{const el=document.getElementById(destination).querySelector("#dashboard .dashboard-hero,#inventory .hero-library,#shelfScan .shelf-page-hero,#review .review-workspace-hero,#scanned .scanned-hero,#lend .circulation-hero,#return .circulation-hero,#history .circulation-hero,#notifications .notification-hero,#contactSettings .public-settings-hero,#adminDirectory .admin-directory-hero,#dailyLog .vl-hero,#attendance .vl-hero,#featuredAdmin .featured-admin-intro,#accountSettings .v83-settings-header");if(!el||!el.getBoundingClientRect().width)return null;const r=el.getBoundingClientRect(),css=getComputedStyle(el);const copy=el.querySelector('.lm-hero-content'),actions=el.querySelector('.lm-hero-actions');const controls=[...el.querySelectorAll('button,a')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const b=e.getBoundingClientRect();return {label:e.textContent.trim(),height:b.height,width:b.width,inside:b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1}});return {height:r.height,width:r.width,photo:css.backgroundImage.includes('fallback.jpg'),paddingTop:parseFloat(css.paddingTop),component:el.classList.contains('lm-workspace-hero'),copyBackground:copy?getComputedStyle(copy).backgroundColor:null,copyPadding:copy?parseFloat(getComputedStyle(copy).paddingLeft):0,actionDirection:actions?getComputedStyle(actions).flexDirection:null,controls};},{destination});
+      if(hero){assert(hero.component&&hero.photo&&hero.paddingTop>=70&&hero.height<=420&&hero.copyPadding===0&&(!hero.copyBackground||hero.copyBackground==='rgba(0, 0, 0, 0)')&&(!hero.actionDirection||hero.actionDirection==='row'),role+' mobile hero '+destination+' '+JSON.stringify(hero));assert(hero.controls.every(c=>c.inside&&c.height>=43&&c.height<=72),role+' stretched hero controls '+destination+' '+JSON.stringify(hero));console.log('V835 HERO GEOMETRY',JSON.stringify({engine,role,viewport,destination,hero}));}
      }
      const layout=await page.evaluate(({destination})=>{const el=document.getElementById(destination),r=el.getBoundingClientRect(),root=document.documentElement;return {document:root.scrollWidth-innerWidth,panel:r.right-innerWidth,left:r.left,width:r.width,viewport:innerWidth};},{destination});
      assert(layout.document<=3&&layout.panel<=3&&layout.left>=-3&&layout.width>0,role+' '+destination+' '+JSON.stringify({viewport,layout}));
@@ -400,6 +401,18 @@ async function run(){
     console.log('V82 WORKSPACE LAYOUT',JSON.stringify({role,viewport,destinations}));
    }
    if(role==='admin'){
+    await page.setViewportSize({width:360,height:800});
+    for(const size of ['small','standard','large','xlarge']){
+     await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
+     for(const destination of ['inventory','shelfScan']){
+      if(engine==='webkit')await page.waitForTimeout(400);
+      await page.locator('[data-tab="'+destination+'"]').first().evaluate(el=>el.click());
+      const result=await page.locator('#'+destination+' .lm-workspace-hero').evaluate(el=>{const r=el.getBoundingClientRect(),copy=el.querySelector('.lm-hero-content'),actions=el.querySelector('.lm-hero-actions');return {height:r.height,background:getComputedStyle(copy).backgroundColor,direction:getComputedStyle(actions).flexDirection,actions:[...actions.querySelectorAll('button,a')].filter(b=>b.getBoundingClientRect().width>0).map(b=>({height:b.getBoundingClientRect().height,basis:getComputedStyle(b).flexBasis})),overflow:document.documentElement.scrollWidth-innerWidth}});
+      assert(result.background==='rgba(0, 0, 0, 0)'&&result.direction==='row'&&result.actions.every(a=>a.height>=43&&a.height<=72&&a.basis==='auto')&&result.overflow<=3,'V835 phone font size '+JSON.stringify({size,destination,result}));console.log('V835 PHONE',JSON.stringify({engine,size,destination,result}));
+     }
+    }
+    await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
+    await page.evaluate(settings=>window.LibraryBranding.apply(settings),settings);
     await page.setViewportSize({width:390,height:844});await page.locator('[data-tab="inventory"]').first().evaluate(el=>el.click());
     await page.locator('#viewAuto').click();await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='grid');
     assert(await page.locator('#bookTable .book-card').count()>0,'mobile Auto displays cards');
