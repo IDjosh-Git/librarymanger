@@ -294,7 +294,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=14">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=15">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -2903,7 +2903,7 @@ async function reviewDraftOperation(mode,owner,value){
  });
 }
 function reviewSerializableRow(x){
- const fields=['reviewOwnerId','saveRecordId','fileName','path','shelf','barcode','title','authors','publisher','publication_year','language','pages','subject','edition','lookup_status','error','saveError','ocrText','duplicate','selected','saved','book_id','importAction','updateTargetId','thumbnailData','sourceSignature','reviewUpdatedAt','reviewApproval','reviewStaged'];
+ const fields=['reviewOwnerId','saveRecordId','fileName','path','shelf','barcode','title','authors','publisher','publication_year','language','pages','subject','edition','lookup_status','error','saveError','ocrText','duplicate','selected','saved','book_id','importAction','updateTargetId','thumbnailData','sourceSignature','reviewUpdatedAt','reviewApproval','reviewStaged','reviewVerification','catalogConflict','coverMismatch','isbnAmbiguous'];
  return Object.fromEntries(fields.map(k=>[k,x[k]??(k==='selected'||k==='saved'||k==='duplicate'||k==='reviewStaged'?false:'')]));
 }
 async function persistReviewDraft(owner,version){
@@ -3026,13 +3026,24 @@ function updateScanProgressVisibility(){
 }
 
 function reviewFingerprint(x){return JSON.stringify(['title','authors','publisher','publication_year','barcode','shelf','importAction','updateTargetId'].map(k=>String(x[k]||'').trim()))}
-function batchValid(x){return !!(!x.saved&&!x.reviewBusy&&!x.multiPhotoBusy&&hasBookTitle(x.title))}
+// Flag suspect recognition without inventing a corrected title. A real title may
+// contain punctuation: explicit human verification is the fallback.
+function reviewQuestionableTitle(value){
+ const title=String(value||'').trim(),unusual=(title.match(/[=%¢|_~^<>]/g)||[]).length;
+ return title.length>=12&&unusual>=3&&unusual/title.length>=.07;
+}
+function reviewNeedsVerification(row){return row.catalogConflict===true||row.coverMismatch===true||row.isbnAmbiguous===true||/conflicting ISBN|catalogues disagree|cover mismatch|more than one ISBN/i.test([row.error,row.lookup_status].join(' '))||reviewQuestionableTitle(row.title);}
+function reviewVerificationKey(row){return JSON.stringify([reviewFingerprint(row),String(row.edition||''),String(row.lookup_status||''),row.catalogConflict===true,row.coverMismatch===true,row.isbnAmbiguous===true]);}
+function reviewCanApprove(row){return hasBookTitle(row.title)&&(!reviewNeedsVerification(row)||row.reviewVerification===reviewVerificationKey(row));}
+function reviewReadiness(row){return !hasBookTitle(row.title)?'Title needed':!reviewCanApprove(row)?'Verify details':'Ready to approve';}
+function reviewReadinessHint(row){return !hasBookTitle(row.title)?'Enter a book title. ISBN is optional.':!reviewCanApprove(row)?'Check the cover, title and ISBN before approval.':'Ready for Inventory · ISBN optional';}
+function batchValid(x){return !!(!x.saved&&!x.reviewBusy&&!x.multiPhotoBusy&&reviewCanApprove(x))}
 function reviewShelfNames(){return [...new Set([...books.map(b=>b.shelf_location),...batchItems.map(x=>x.shelf)].map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 function reviewShelfField(x,i,locked){
  return `<label class="batch-book-field"><span>Shelf / location <small>(optional)</small></span><input data-batch-field="shelf" data-batch-index="${i}" maxlength="120" autocomplete="off" list="reviewKnownShelves" placeholder="e.g. A-04" value="${batchAttr(x.shelf)}" ${x.saved||locked?'disabled':''}></label>`;
 }
 // Keep editing in the current DOM: replacing inputs during mobile blur can cancel a tap on Save.
-const REVIEW_EDIT_FIELDS=['title','authors','barcode','publisher','publication_year','language','pages','subject','shelf'];
+const REVIEW_EDIT_FIELDS=['title','authors','barcode','publisher','publication_year','language','pages','subject','edition','shelf'];
 function syncReviewFields(form,row){
  if(!form||!row||row.saved)return;
  for(const field of form.querySelectorAll('[data-batch-field]')){
@@ -3046,15 +3057,18 @@ function syncReviewFields(form,row){
 function updateReviewFormState(form,row){
  if(!form||!row)return;
  const badge=form.closest('.scan-title-review-card')?.querySelector('.batch-book-state');
- const ready=hasBookTitle(row.title);
- if(badge){badge.textContent=ready?'Ready to approve':'Title needed';badge.className='batch-book-state '+(ready?'ready':'incomplete')}
+ const ready=reviewCanApprove(row);
+ if(badge){badge.textContent=reviewReadiness(row);badge.className='batch-book-state '+(ready?'ready':'incomplete')}
  const item=[...$('batchResults').querySelectorAll('[data-review-select-key]')].find(button=>button.dataset.reviewSelectKey===String(row.saveRecordId));
  if(item){item.querySelector('strong').textContent=ready?row.title:row.fileName||'Uploaded cover';item.querySelector('small').textContent=(row.authors||'Author not identified')+' · '+(ready?'Ready':'Needs review');}
  const option=[...($('reviewBookSelect')?.options||[])].find(o=>o.value===String(row.saveRecordId));if(option){const n=option.textContent.split('.')[0];option.textContent=n+'. '+(ready?row.title:row.fileName||'Uploaded cover')+' · '+(ready?'Ready':'Needs review');}
- const queue=batchItems.filter(x=>!x.saved&&(x.reviewStaged||!hasBookTitle(x.title)));const readyCount=queue.filter(batchValid).length;
+ const queue=batchItems.filter(x=>!x.saved&&(x.reviewStaged||!reviewCanApprove(x)));const readyCount=queue.filter(batchValid).length;
  $('reviewReadyCount').textContent=String(readyCount);$('reviewIncompleteCount').textContent=String(queue.length-readyCount);
  const hint=form.querySelector('[data-review-readiness]');
- if(hint)hint.textContent=ready?'Ready for Inventory · ISBN not required':'Enter a book title to enable approval';
+ if(hint)hint.textContent=reviewReadinessHint(row);
+ const verification=form.querySelector('[data-review-verification]'),verify=form.querySelector('[data-review-verify]');
+ if(verification)verification.hidden=!reviewNeedsVerification(row);
+ if(verify){const checked=row.reviewVerification===reviewVerificationKey(row);verify.textContent=checked?'✓ Details checked — undo':'I have checked the title and ISBN';verify.setAttribute('aria-pressed',String(checked));verify.disabled=!hasBookTitle(row.title)||row.reviewSaving||row.reviewBusy;}
  const approve=form.querySelector('.review-approve-button');
  const busy=row.saved||row.reviewBusy||row.reviewSaving||batchActive||batchSaving||batchZipLoading||batchExcelLoading;
  if(approve)approve.disabled=!ready||busy;
@@ -3083,7 +3097,7 @@ function batchSummary(){
  refreshBatchDuplicates();refreshScanOutcome();
  const done=batchItems.filter(x=>x.saved).length;
  const ready=batchItems.filter(x=>batchValid(x)&&!x.reviewStaged).length;
- const failed=batchItems.filter(x=>!x.saved&&(!hasBookTitle(x.title)||x.reviewStaged)).length;
+ const failed=batchItems.filter(x=>!x.saved&&(!reviewCanApprove(x)||x.reviewStaged)).length;
  const selected=batchItems.filter(x=>x.selected&&batchValid(x)&&!x.reviewStaged).length;
  const dup=batchItems.filter(x=>!x.saved&&x.duplicate).length;
  const selectableDuplicates=batchItems.filter(x=>!x.saved&&x.duplicate).length;
@@ -3257,9 +3271,9 @@ function renderBatch(){
  batchSummary();
  const locked=batchActive||batchSaving||batchZipLoading||batchExcelLoading;
  const pending=batchItems.map((x,i)=>({x,i})).filter(({x})=>!x.saved);
- const identified=pending.filter(({x})=>hasBookTitle(x.title)&&!x.reviewStaged);
- const reviewItems=pending.filter(({x})=>x.reviewStaged||!hasBookTitle(x.title));
- const allUnidentified=pending.filter(({x})=>!hasBookTitle(x.title));
+ const identified=pending.filter(({x})=>reviewCanApprove(x)&&!x.reviewStaged);
+ const reviewItems=pending.filter(({x})=>x.reviewStaged||!reviewCanApprove(x));
+ const allUnidentified=pending.filter(({x})=>!reviewCanApprove(x));
  const reviewQuery=String($('scanReviewSearch')?.value||'').trim().toLocaleLowerCase();
  renderSavedAttentionReview(reviewQuery);
  const reviewMatches=reviewQuery?reviewItems.filter(({x})=>[x.fileName,x.path,x.barcode,x.title,x.authors,x.shelf,x.publisher].some(value=>String(value||'').toLocaleLowerCase().includes(reviewQuery))):reviewItems;
@@ -3267,7 +3281,7 @@ function renderBatch(){
  const duplicateISBNs=new Set(books.map(book=>String(book.barcode||'').replace(/[^0-9X]/gi,'').toUpperCase()).filter(Boolean));
  const isbnCounts=new Map();for(const {x} of pending){const isbn=String(x.barcode||'').replace(/[^0-9X]/gi,'').toUpperCase();if(isbn)isbnCounts.set(isbn,(isbnCounts.get(isbn)||0)+1)}
  const duplicateCandidate=x=>{const isbn=String(x.barcode||'').replace(/[^0-9X]/gi,'').toUpperCase();return !!isbn&&(duplicateISBNs.has(isbn)||(isbnCounts.get(isbn)||0)>1)};
- const score=({x})=>priority==='missing'?Number(!hasBookTitle(x.title)):priority==='ready'?Number(hasBookTitle(x.title)):priority==='team'?Number(!!x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id):priority==='duplicate'?Number(duplicateCandidate(x)):0;
+ const score=({x})=>priority==='missing'?Number(!reviewCanApprove(x)):priority==='ready'?Number(reviewCanApprove(x)):priority==='team'?Number(!!x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id):priority==='duplicate'?Number(duplicateCandidate(x)):0;
  const unidentified=priority==='original'?reviewMatches:reviewMatches.slice().sort((a,b)=>score(b)-score(a)||a.i-b.i).filter(item=>score(item)>0);
  const prioritySummary=$('reviewPrioritySummary');if(prioritySummary)prioritySummary.textContent=priority==='original'?'Showing all pending books':`${unidentified.length} book${unidentified.length===1?'':'s'} in this filter`;
 
@@ -3306,18 +3320,19 @@ function renderBatch(){
   const rowBusy=locked||x.reviewBusy||x.reviewSaving||x.multiPhotoBusy;
   const cardStatus=x.saveError?'error':x.error?'error':x.reviewBusy?'working':'info';
   const cardMessage=x.saveError||x.error||(x.reviewBusy?'Finding book details…':'');
-  const status=hasBookTitle(x.title)?'Ready to approve':'Title needed';
+  const status=reviewReadiness(x);
   const duplicateWarning=duplicateCandidate(x)?'<p class="review-duplicate-warning" role="note">Possible matching ISBN in Inventory or Review. Check whether this is a separate physical copy before approving.</p>':'';
   h+=`<article role="listitem" class="batch-book scan-title-review-card" data-review-card="${i}" data-review-key="${batchAttr(x.saveRecordId)}" aria-label="Review book ${i+1}: ${batchAttr(x.fileName||'cover photo')}">
-   <div class="batch-book-head"><span class="scan-title-review-number" aria-hidden="true">${(reviewPage-1)*perPage+position+1}</span><div class="batch-book-source"><strong>${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')}</strong><span class="batch-path">${esc(x.fileName||'Uploaded image')}</span></div><div class="review-card-head-actions"><span class="batch-book-state ${hasBookTitle(x.title)?'ready':'incomplete'}">${status}</span>${x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id?'<span class="review-shared-tag" title="Scanned by another administrator">Team scan</span>':''}<button type="button" class="review-delete-image premium-delete" data-delete-review="${i}" aria-label="Delete pending image ${batchAttr(x.fileName||'book cover')}" ${rowBusy?'disabled':''}><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#trash"></use></svg><span>Delete image</span></button></div></div>
+   <div class="batch-book-head"><span class="scan-title-review-number" aria-hidden="true">${(reviewPage-1)*perPage+position+1}</span><div class="batch-book-source"><strong>${esc(x.title&&hasBookTitle(x.title)?x.title:x.fileName||'Uploaded cover')}</strong><span class="batch-path">${esc(x.fileName||'Uploaded image')}</span></div><div class="review-card-head-actions"><span class="batch-book-state ${reviewCanApprove(x)?'ready':'incomplete'}">${status}</span>${x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id?'<span class="review-shared-tag" title="Scanned by another administrator">Team scan</span>':''}<button type="button" class="review-delete-image premium-delete" data-delete-review="${i}" aria-label="Delete pending image ${batchAttr(x.fileName||'book cover')}" ${rowBusy?'disabled':''}><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#trash"></use></svg><span>Delete image</span></button></div></div>
    <div class="batch-book-content"><div class="review-cover-column">${batchPreview(x)?`<button type="button" class="review-cover-open" data-review-cover aria-label="Enlarge book cover">${batchPhotoMarkup(x,'batch-book-photo','Cover photo from '+(x.fileName||'book'))}</button>`:batchPhotoMarkup(x,'batch-book-photo','Cover photo from '+(x.fileName||'book'))}<span class="review-cover-caption">${batchPreview(x)?'Tap cover to enlarge':'Cover reference'}</span></div>
     <form class="batch-book-fields review-edit-form" data-review-form="${i}" data-review-key="${batchAttr(x.saveRecordId)}" novalidate>
      <div class="scan-title-primary">${field('title','Book title <em>required</em>',350,'Enter the title on the cover')}</div>
      <div class="scan-title-support">${field('authors','Author <small>optional</small>',350,'Author name')}${field('barcode','ISBN <small>optional</small>',80,'Leave blank if unknown')}</div>
-     <div class="review-details-hint">Add a barcode or title-page photo to check the edition automatically. If the book has no ISBN, check the title and edition before approving.</div>${duplicateWarning}<details class="multi-photo-review" data-review-disclosure="multiPhotoOpen" data-review-disclosure-index="${i}" ${x.multiPhotoOpen?"open":""}><summary class="multi-photo-heading"><strong>Multiple book photos</strong><small>Back-cover and title-page photos are read automatically</small><span class="review-disclosure-toggle" aria-hidden="true"></span></summary><div class="multi-photo-inputs"><label>Front cover<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="front" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Back cover or barcode<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="back" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Title page<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="title_page" data-multi-index="${i}" ${rowBusy?'disabled':''}></label></div><div class="multi-photo-actions"><button type="button" class="light" data-multi-run="${i}" ${rowBusy?'disabled':''}>Compare photos</button><button type="button" class="light" data-multi-cancel="${i}" ${x.multiPhotoBusy?'':'hidden'}>Cancel</button><button type="button" class="light" data-multi-history="${i}">History</button></div><p class="multi-photo-feedback" role="status" aria-live="polite">${esc(x.multiPhotoStatus||'Choose at least two photographs to compare visible book details.')}</p></details><div class="review-primary-lookup"><button class="review-smart-primary" type="button" data-review-smart="${i}" ${rowBusy?'disabled':''}>✦ Smart recognition</button><span class="review-smart-status" data-review-smart-status data-state="${x.smartStatusKind||''}" role="status" aria-live="polite">${esc(x.smartStatus||'')}</span><span class="review-smart-hint">Cover and catalogue suggestions · verify before approval</span></div>
+     <p class="review-details-hint">Check the title against the book. ISBN is optional.</p>${duplicateWarning}<details class="multi-photo-review" data-review-disclosure="multiPhotoOpen" data-review-disclosure-index="${i}" ${x.multiPhotoOpen?"open":""}><summary class="multi-photo-heading"><strong>Multiple book photos</strong><small>Compare cover, barcode and title-page photos.</small><span class="review-disclosure-toggle" aria-hidden="true"></span></summary><div class="multi-photo-inputs"><label>Front cover<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="front" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Back cover or barcode<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="back" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Title page<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="title_page" data-multi-index="${i}" ${rowBusy?'disabled':''}></label></div><div class="multi-photo-actions"><button type="button" class="light" data-multi-run="${i}" ${rowBusy?'disabled':''}>Compare photos</button><button type="button" class="light" data-multi-cancel="${i}" ${x.multiPhotoBusy?'':'hidden'}>Cancel</button><button type="button" class="light" data-multi-history="${i}">History</button></div><p class="multi-photo-feedback" role="status" aria-live="polite">${esc(x.multiPhotoStatus||'Choose at least two photographs to compare visible book details.')}</p></details><div class="review-primary-lookup"><button class="review-smart-primary" type="button" data-review-smart="${i}" ${rowBusy?'disabled':''}>✦ Smart recognition</button><span class="review-smart-status" data-review-smart-status data-state="${x.smartStatusKind||''}" role="status" aria-live="polite">${esc(x.smartStatus||'')}</span><span class="review-smart-hint">Cover and catalogue suggestions · verify before approval</span></div>
      <details class="scan-card-more"><summary>More book details <span class="review-optional-label">Optional</span></summary><div class="review-extra-fields">${reviewShelfField(x,i,rowBusy)}${field('publisher','Publisher',250,'Publisher')}${field('publication_year','Publication year',20,'e.g. 2024')}${field('edition','Edition',100,'e.g. 2nd edition')}${field('language','Language',80,'e.g. English')}${field('pages','Pages',24,'e.g. 240')}${field('subject','Subject / category',250,'e.g. History')}</div></details>
-     <div class="review-card-footer"><div class="review-save-instructions"><strong data-review-readiness>${hasBookTitle(x.title)?'Ready for Inventory · ISBN not required':'Enter a book title to enable approval'}</strong><span>One approval saves one physical copy.</span></div><button type="submit" class="scan-inline-save green review-approve-button" data-save-title="${i}" ${rowBusy||!hasBookTitle(x.title)?'disabled':''}>${x.reviewSaving?'Saving…':'✓ Approve & save'}</button></div>
      <p class="review-save-feedback" data-review-feedback data-status="${cardStatus}" role="status" aria-live="polite">${esc(cardMessage)}</p>
+     <div class="review-verification" data-review-verification ${reviewNeedsVerification(x)?'':'hidden'}><strong>Check book details before saving</strong><p>The scanned title or catalogue information may be unreliable. Correct any errors and confirm against the actual book.</p><button type="button" class="light" data-review-verify aria-pressed="${x.reviewVerification===reviewVerificationKey(x)}" ${rowBusy||!hasBookTitle(x.title)?'disabled':''}>${x.reviewVerification===reviewVerificationKey(x)?'✓ Details checked — undo':'I have checked the title and ISBN'}</button></div>
+     <div class="review-card-footer"><div class="review-save-instructions"><strong data-review-readiness>${reviewReadinessHint(x)}</strong><span>One approval saves one physical copy.</span></div><button type="submit" class="scan-inline-save green review-approve-button" data-save-title="${i}" ${rowBusy||!reviewCanApprove(x)?'disabled':''}>${x.reviewSaving?'Saving…':'✓ Approve & save'}</button></div>
      <details class="review-optional-tools" data-review-disclosure="lookupToolsOpen" data-review-disclosure-index="${i}" ${x.lookupToolsOpen?"open":""}><summary>Other ways to find this book<span class="review-disclosure-toggle" aria-hidden="true"></span></summary><div class="review-smart-actions" role="group" aria-label="Book recognition tools"><button type="button" class="light" data-batch-retake="${i}" ${rowBusy?'disabled':''}>${(x.file||x.thumbnailData)?'Replace cover':'Add cover photo'}</button></div><div class="review-card-lookup-status" role="status">${esc(recognitionDisplayText(x.lookup_status||x.aiNotice||'Optional tools to find missing information.'))}</div><div class="batch-action-row"><button type="button" class="light" data-batch-lookup="${i}" ${rowBusy?'disabled':''}>Find by ISBN</button><button type="button" class="light" data-batch-title="${i}" ${rowBusy?'disabled':''}>Find by title</button><button type="button" class="light" data-batch-crop="${i}" ${rowBusy?'disabled':''}>Crop ISBN from cover</button></div></details>
     </form>
    </div><div class="batch-matches" id="batchMatch${i}">${batchCandidateMarkup(x,i)}</div>${x.ocrText?`<details class="ocr-text"><summary>Text found in photo</summary><pre>${esc(x.ocrText.slice(0,1600))}</pre></details>`:''}${x.aiNotice?`<p class="batch-book-hint">${esc(recognitionDisplayText(x.aiNotice))}</p>`:''}</article>`;
@@ -4700,7 +4715,7 @@ async function batchLookupInCard(index){
 // Each Review card uses its own idempotent cloud transaction. No global
 // batchSaving flag or progress reset: multiple cards can be approved together.
 async function saveReviewCard(row,form){
- if(!row||row.saved||row.reviewBusy||row.multiPhotoBusy||row.reviewSaving||!session?.user)return;
+ if(!row||row.saved||row.reviewBusy||row.multiPhotoBusy||row.reviewSaving||!session?.user||!reviewCanApprove(row))return;
  const owner=session.user.id,generation=authGeneration;
  const id=row.saveRecordId||(row.saveRecordId=uuid());
  const uploader=reviewSourceOwner(row,owner);
@@ -4773,6 +4788,18 @@ function reviewStableIndex(target,legacyIndex){
 }
 // Native form submission works with touch, keyboard and desktop clicks.
 // Do not replace the form on input blur; a replaced button loses its mobile click.
+$('batchResults').addEventListener('click',async event=>{
+ const control=event.target.closest('[data-review-verify]');if(!control)return;
+ const form=control.closest('[data-review-form]'),row=reviewRowForForm(form);
+ if(!row||row.saved||row.reviewBusy||row.reviewSaving||!isAdmin())return;
+ const key=String(row.saveRecordId||'');
+ if(!reviewEditLeases.has(key)&&!(await acquireReviewEdit(form)))return;
+ if(!(await renewReviewEdit(key)))return;
+ syncReviewFields(form,row);
+ if(!hasBookTitle(row.title))return;
+ row.reviewVerification=row.reviewVerification===reviewVerificationKey(row)?'':reviewVerificationKey(row);
+ row.reviewUpdatedAt=Date.now();updateReviewFormState(form,row);scheduleReviewDraftSave();
+});
 $('batchResults').addEventListener('submit',async event=>{
  const form=event.target.closest('[data-review-form]');if(!form)return;
  event.preventDefault();event.stopPropagation();
@@ -4791,7 +4818,7 @@ $('batchResults').addEventListener('submit',async event=>{
   setReviewFormFeedback(form,'Editing access expired. Please try Approve & Save again.','error');return;
  }
  syncReviewFields(form,row);
- if(!hasBookTitle(row.title)){setReviewFormFeedback(form,'Enter a book title. ISBN is optional.','error');form.querySelector('[data-batch-field="title"]')?.focus();return}
+ if(!reviewCanApprove(row)){setReviewFormFeedback(form,reviewReadinessHint(row),'error');form.querySelector(!hasBookTitle(row.title)?'[data-batch-field="title"]':'[data-review-verify]')?.focus();return}
  // Acquire an atomic cloud lease before approving a shared record.
  // Do not silently bypass this protection if the migration or network is unavailable.
  const reviewLeaseKey=String(row.saveRecordId||'');
@@ -5072,7 +5099,8 @@ $('batchResults').addEventListener('input',event=>{
  const row=reviewRowForForm(form);if(!row||row.saved)return;
  // Keep an immediate in-memory draft even while the asynchronous edit lease is pending.
  // This avoids losing keystrokes during a background synchronization.
- syncReviewFields(form,row);row.error='';row.saveError='';row.reviewApproval='';
+ if(/conflicting ISBN|catalogues disagree/i.test(String(row.error||'')))row.catalogConflict=true;
+ syncReviewFields(form,row);row.error='';row.saveError='';row.reviewApproval='';row.reviewVerification='';
  updateReviewFormState(form,row);setReviewFormFeedback(form,'');
  if(reviewEditLeases.has(String(row.saveRecordId||'')))scheduleReviewDraftSave();
 });
@@ -5083,7 +5111,8 @@ $('batchResults').addEventListener('change',event=>{
   if(batchSaving)return;
   const form=field.closest('[data-review-form]');
   const row=reviewRowForForm(form);if(!row||row.saved)return;syncReviewFields(form,row);
-  row.error='';row.saveError='';row.reviewApproval='';
+  if(/conflicting ISBN|catalogues disagree/i.test(String(row.error||'')))row.catalogConflict=true;
+  row.error='';row.saveError='';row.reviewApproval='';row.reviewVerification='';
   row.duplicate=batchDuplicate(row.barcode,row);
   updateReviewFormState(form,row);
   if(reviewEditLeases.has(String(row.saveRecordId||'')))scheduleReviewDraftSave();
