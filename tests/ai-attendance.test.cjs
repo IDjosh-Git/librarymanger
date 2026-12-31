@@ -1,0 +1,2 @@
+'use strict';const {test}=require('node:test'),assert=require('node:assert/strict');const a=require('../lib/library-ai-attendance.cjs');
+test('attendance routes aggregate requests, never identity questions',async()=>{assert(a.requested('How many visits were recorded?'));assert(!a.requested('List visitor names and count visits'));assert(!a.requested('How do I check in?'));await assert.rejects(a.totals({role:'user'}),{status:403});});

@@ -1,0 +1,3 @@
+# V8.3.5 — Premium workspace hero system
+
+Reproduces the reported Inventory stretched actions and Scan nested background from the supplied mobile screenshots. Explicitly scoped hero component classes retain legacy IDs, classes and event bindings. A named CSS cascade layer gives the hero structure precedence over incompatible older mobile declarations. One photographic background, transparent content, natural-height actions with 44px targets, short mobile copy and consistent section spacing. Mobile regression checks use the Executive Blue gradient theme, 320/360/390/412 widths and all four font sizes for the reported pages. No database change; preview deployment disabled.
