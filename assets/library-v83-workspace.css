@@ -460,3 +460,5 @@
 
 @layer lm-editorial{ :root body .editorial-chapters[hidden]{display:none!important} :root body #featuredAdmin .editorial-auto{margin:6px 0 10px} :root body #featuredAdmin .editorial-auto button{min-height:44px} :root body #guideDiscuss{min-height:44px;padding:8px 12px;color:var(--text-accent);background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--lm-radius-control)} }
 @layer lm-intelligence{ :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-prompts{display:none!important} :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-welcome{display:none!important} }
+
+@layer lm-editorial{ :root body .guide-hero #guideEdition{background:var(--app-brand)!important;color:var(--app-on-brand)!important;border:1px solid var(--app-on-brand)!important;box-shadow:none!important} }
