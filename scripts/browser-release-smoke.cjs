@@ -301,8 +301,39 @@ async function run(){
     await page.locator('#review [data-review-view]').click();
     await page.locator('#scanReviewSearch').fill('unknown-cover');
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===1);
+    assert.equal(await page.locator('#reviewPrioritySummary').textContent(),'Showing 1 of 2 pending books');
+    await page.locator('#reviewPrioritySort').selectOption('missing');
+    await page.locator('#reviewResetFilters').click();
+    await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===2);
+    assert.equal(await page.locator('#scanReviewSearch').inputValue(),'');
+    assert.equal(await page.locator('#reviewPrioritySort').inputValue(),'original');
+    assert.equal(await page.locator('#reviewPrioritySummary').textContent(),'Showing 2 of 2 pending books');
+    assert(await page.locator('#reviewResetFilters').isDisabled());
+    await page.locator('#scanReviewSearch').fill('unknown-cover');
     await page.locator('#scanReviewSearchClear').click();
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===2);
+    const tools=page.locator('#reviewQueueTools'),bulkTools=page.locator('#reviewBulkTools');
+    await tools.evaluate(el=>el.open=true);
+    await bulkTools.evaluate(el=>el.open=true);
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     for(const width of [320,390,768,1440]){
+      await page.setViewportSize({width,height:900});
+      for(const size of ['standard','xlarge']){
+       await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
+       const geometry=await tools.evaluate(el=>{const r=el.getBoundingClientRect(),controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {id:x.id,height:b.height,left:b.left,right:b.right};});return {left:r.left,right:r.right,controls,overflow:document.documentElement.scrollWidth-innerWidth,bulkOpen:el.querySelector('#reviewBulkTools').open};});
+       assert(geometry.left>=-2&&geometry.right<=width+2&&geometry.overflow<=3&&geometry.bulkOpen&&geometry.controls.every(c=>c.height>=43&&c.left>=geometry.left-2&&c.right<=geometry.right+2),'V856 review toolbar '+JSON.stringify({engine,mode,width,size,geometry}));
+       console.log('V856 REVIEW TOOLS',JSON.stringify({engine,mode,width,size,controls:geometry.controls.length}));
+       if(size==='standard'&&(width===390||width===1440)){await tools.scrollIntoViewIfNeeded();await visual(page,'review-tools-'+mode+'-'+width);await auditPage(page,'Review tools '+mode+' '+width);}
+      }
+     }
+    }
+    await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
+    await page.setViewportSize({width:390,height:844});
+    await bulkTools.locator('summary').first().click();assert(await page.locator('#reviewSaveCorrected').isHidden());assert(await page.locator('#scanReviewSearch').isVisible());await tools.scrollIntoViewIfNeeded();await visual(page,'review-tools-mobile-collapsed');
+    await page.setViewportSize({width:1440,height:900});assert(!(await bulkTools.evaluate(el=>el.open)),'resize must preserve manual collapse');
+    await bulkTools.locator('summary').first().click();assert(await page.locator('#reviewSaveCorrected').isVisible());
+    await switchTheme(page,'light');
     await page.locator('#review .review-queue-item').first().click();
     for(const mode of ['light','dark']){
      await switchTheme(page,mode);

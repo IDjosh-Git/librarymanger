@@ -1,7 +1,7 @@
 name: Library Manager release validation
 on:
   push:
-    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish, hotfix/v854-quick-tools, hotfix/v855-mobile-visual-polish]
+    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish, hotfix/v854-quick-tools, hotfix/v855-mobile-visual-polish, hotfix/v856-review-command]
   workflow_dispatch:
 permissions:
   contents: read

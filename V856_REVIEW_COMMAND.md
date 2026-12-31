@@ -1,0 +1,3 @@
+# V8.5.6 — Review command centre
+
+Search and filter first, always expanded on initial entry, with accurate filtered/total count and reset. Bulk actions in a separate disclosure: compact save and recognition panels, explicit full-queue scope, retained recognition help and admin team tools. The disclosure defaults to collapsed on mobile and expanded on desktop, with user-controlled state preserved on resizing. Existing IDs, permissions, review validation, and action handlers remain. Uses semantic theme tokens and 44px controls; no database changes. Regression tests cover search/reset, disclosure, toolbar widths 320/390/768/1440, light/dark and standard/extra-large text, plus visual screenshots. Preview disabled.
