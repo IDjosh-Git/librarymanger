@@ -15,7 +15,7 @@ const mockSupabase='('+function(settings,pick){
  const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
  const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
  const loans=[];window.__fixtureCalls=[];
- const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'',authors:'',barcode:'',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
+ const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'Re a = % 4 —— 4 — = ¢ i OR — BA WW Rh TN g TE NR',authors:'',barcode:'156098693X',error:'Conflicting ISBN catalogue records.',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
   const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;if(table==='library_app_settings'&&window.__fixtureBrandRestricted)return {data:null,error:{status:402,message:'Project restricted'}};return {data:table==='library_app_settings'?settings:null,error:null};};
@@ -261,6 +261,10 @@ async function run(){
     assert.equal(await page.locator('#reviewIncompleteCount').textContent(),'1');
     await page.locator('#review .review-queue-item').nth(1).click();
     assert(await page.locator('#review .scan-title-review-card:not(.review-card-inactive) .review-approve-button').isDisabled());
+    const uncertain=page.locator('#review .scan-title-review-card:visible');
+    assert.equal(await uncertain.locator('.batch-book-state').textContent(),'Verify details');
+    assert(await uncertain.locator('[data-review-verification]').isVisible());
+    assert.equal(await uncertain.locator('[data-review-verify]').getAttribute('aria-pressed'),'false');
     await page.locator('#review .review-queue-item').first().click();
     assert(!await page.locator('#review .scan-title-review-card:not(.review-card-inactive) .review-approve-button').isDisabled());
     await page.locator('#review [data-review-view]').click();
@@ -274,8 +278,8 @@ async function run(){
       assert.equal(await cards.count(),2);
       for(const card of await cards.all()){
        for(const summary of await card.locator('details>summary').all())if(await summary.isVisible()&&!(await summary.locator('..').getAttribute('open')!==null))await summary.click();
-       const g=await card.evaluate(el=>{const rect=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect();const controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {tag:x.tagName,label:x.textContent.trim().slice(0,50),left:b.left,right:b.right,height:b.height};});return {width:rect.width,left:rect.left,right:rect.right,formWidth:form.width,coverWidth:cover.width,controls,overflow:document.documentElement.scrollWidth-innerWidth};});
-       assert(g.left>=-2&&g.right<=width+2&&g.overflow<=3&&g.formWidth>0&&g.controls.every(x=>x.left>=g.left-2&&x.right<=g.right+2&&x.height>=43),'V852 review '+JSON.stringify({size,width,g}));
+       const g=await card.evaluate(el=>{const rect=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect();const controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {tag:x.tagName,label:x.textContent.trim().slice(0,50),left:b.left,right:b.right,height:b.height};});const fields=[...el.querySelectorAll('.review-extra-fields .batch-book-field input')].filter(x=>x.getClientRects().length).map(x=>{const b=x.getBoundingClientRect(),group=x.closest('details').getBoundingClientRect();return {inside:b.left>=group.left-1&&b.right<=group.right+1,weight:getComputedStyle(x).fontWeight}});return {width:rect.width,left:rect.left,right:rect.right,formWidth:form.width,coverWidth:cover.width,controls,fields,summaryBorder:getComputedStyle(el.querySelector('.scan-card-more summary')).borderLeftWidth,overflow:document.documentElement.scrollWidth-innerWidth};});
+       assert(g.left>=-2&&g.right<=width+2&&g.overflow<=3&&g.formWidth>0&&g.summaryBorder==='0px'&&g.fields.every(x=>x.inside&&Number(x.weight)<=500)&&g.controls.every(x=>x.left>=g.left-2&&x.right<=g.right+2&&x.height>=43),'V852 review '+JSON.stringify({size,width,g}));
        console.log('V852 REVIEW',JSON.stringify({engine,size,width,cardWidth:g.width,formWidth:g.formWidth,controls:g.controls.length}));
        for(const summary of await card.locator('details[open]>summary').all())if(await summary.isVisible())await summary.click();
       }

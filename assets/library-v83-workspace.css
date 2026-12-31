@@ -582,3 +582,55 @@
   :root body[data-account=in] #accountCard .workspace-account{padding:10px!important}
  }
 }
+
+/* V8.5.3 — flat review form, clear visual hierarchy and verification before approval.
+   Reuse the named layer so these rules supersede V8.5.2 without a new cascade. */
+@layer lm-account-review{
+ :root body[data-account=in] #libraryArea #review .review-editor-section{padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card{padding:10px!important;border-color:var(--border-default)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card:focus-within{border-color:var(--border-default)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .batch-book-head{padding:0 0 8px!important;background:transparent!important;border-radius:0!important;border-bottom:1px solid var(--border-default)!important;margin:0 0 8px!important;gap:6px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .batch-book-source strong{font-weight:700!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .batch-book-source .batch-path{font-weight:400!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-card-head-actions{justify-content:flex-start!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-card-head-actions .review-delete-image{margin-inline-start:auto!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-book-photo{padding:0!important;aspect-ratio:auto!important;width:100%!important;height:auto!important;max-height:190px!important;object-fit:contain!important;border:0!important;background:transparent!important;border-radius:5px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-open{height:auto!important;min-height:44px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-photo-placeholder{padding:6px!important;border:1px solid var(--border-default)!important;background:var(--surface-raised)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form{gap:8px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form :is(.batch-book-field,.multi-photo-inputs label){box-sizing:border-box!important;margin:0!important;padding:0!important;font-weight:600!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form :is(input,select,textarea){box-sizing:border-box!important;display:block!important;max-width:100%!important;min-width:0!important;width:100%!important;margin:0!important;font-weight:400!important;letter-spacing:normal!important;border:1px solid var(--border-strong)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form input::placeholder{font-weight:400!important;color:var(--text-muted)!important;opacity:1!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form :is(input,select,textarea):focus{border-color:var(--text-accent)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-details-hint{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card :is(.multi-photo-review,.scan-card-more,.review-optional-tools,.ocr-text){padding:0!important;border:0!important;border-top:1px solid var(--border-default)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card :is(.multi-photo-review,.scan-card-more,.review-optional-tools,.ocr-text)>summary{box-sizing:border-box!important;padding:6px 0!important;margin:0!important;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;font-weight:650!important;color:var(--text-primary)!important;min-height:44px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card :is(.multi-photo-review,.scan-card-more,.review-optional-tools,.ocr-text)>summary::before{content:none!important;display:none!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-disclosure-toggle{width:24px!important;height:24px!important;min-width:24px!important;border:0!important;box-shadow:none!important;background:transparent!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card :is(.review-extra-fields,.multi-photo-inputs){box-sizing:border-box!important;width:100%!important;max-width:100%!important;padding:0!important;margin:6px 0 8px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-primary-lookup{padding:4px 0!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-card-footer{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:8px 0 0!important;gap:6px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-save-feedback:not(:empty){padding:8px!important;margin:0!important;line-height:1.4!important;font-weight:500!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-save-feedback[data-status=error]:not(:empty){background:var(--state-error-bg)!important;color:var(--state-error-ink)!important;border-color:var(--state-error-border)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-save-feedback[data-status=success]:not(:empty){background:var(--state-success-bg)!important;color:var(--state-success-ink)!important;border-color:var(--state-success-border)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-verification{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;padding:8px!important;background:var(--state-warning-bg)!important;color:var(--state-warning-ink)!important;border:1px solid var(--state-warning-border)!important;border-radius:var(--lm-radius-control)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-verification[hidden]{display:none!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-verification p{margin:4px 0 6px!important;font-size:.78rem!important;line-height:1.4!important;color:var(--state-warning-ink)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-verification strong{font-size:.83rem!important;line-height:1.4!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-verification button{font-weight:650!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-approve-button:disabled{background:var(--surface-raised)!important;color:var(--text-muted)!important;border:1px solid var(--border-default)!important;opacity:1!important;cursor:not-allowed!important}
+ :root body[data-account=in] #libraryArea #review .review-pager{margin:10px 0!important;padding:0!important;gap:6px!important;min-height:0!important}
+ @container lm-review-card (max-width:580px){
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-book-photo{width:78px!important;max-width:78px!important;max-height:116px!important;flex:none!important}
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-photo-placeholder{width:104px!important;max-width:104px!important;min-height:70px!important}
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-card-head-actions{justify-content:flex-start!important;gap:5px!important}
+ }
+ @container lm-review-card (min-width:310px) and (max-width:580px){
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-extra-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-extra-fields .batch-book-field:first-child,:root body[data-account=in] #libraryArea #review .scan-title-review-card .review-extra-fields .batch-book-field:nth-child(2),:root body[data-account=in] #libraryArea #review .scan-title-review-card .review-extra-fields .batch-book-field:last-child{grid-column:1/-1!important}
+ }
+ @media(max-width:480px){
+  :root body[data-account=in] #libraryArea #review .review-editor-section{padding:0!important}
+  :root body[data-account=in] #libraryArea #review .scan-title-review-card{padding:8px!important}
+ }
+}
