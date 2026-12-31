@@ -66,7 +66,7 @@
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
-<script defer src="assets/book-guide.js?v=v81-auth-visibility2"></script>
+<script defer src="assets/book-guide.js?v=v85"></script>
 <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=v832">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
@@ -294,7 +294,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=9">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=10">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -758,15 +758,15 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </details>
 </section>
 </div>
-<div id="featuredAdmin" class="panel featured-admin-page" aria-labelledby="featuredAdminTitle"><div class="featured-admin-intro lm-workspace-hero"><span class="shelf-kicker">LIBRARY EDITORIAL</span><h2 id="featuredAdminTitle">Book of the Week</h2><p>A title from Inventory is featured each week. The catalogue rotation keeps the feature available, and staff can save a backup choice.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">View the public feature ↗</a></div><details id="spotlightManager" class="spotlight-admin-manager" open>
-<summary><span class="spotlight-admin-icon" aria-hidden="true">✦</span><span><strong>Book of the Week</strong><small>A real inventory title, with a reason readers can understand.</small></span></summary>
+<div id="featuredAdmin" class="panel featured-admin-page" aria-labelledby="featuredAdminTitle"><div class="featured-admin-intro lm-workspace-hero"><span class="shelf-kicker">LIBRARY EDITORIAL</span><h2 id="featuredAdminTitle">Book of the Week</h2><p>Curate this week’s reading recommendation from your catalogue.</p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">View the public feature ↗</a></div><section class="editorial-current" aria-label="Current public recommendation"><img id="editorialCurrentCover" src="assets/book-stack-fallback.jpg" alt="" loading="lazy"><div><span class="editorial-kicker">CURRENT PUBLIC FEATURE</span><h3 id="editorialCurrentTitle">Checking the published recommendation…</h3><p id="editorialCurrentMeta" role="status"></p><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">Open public feature ↗</a></div></section><details id="spotlightManager" class="spotlight-admin-manager" open>
+<summary><span class="spotlight-admin-icon" aria-hidden="true">✦</span><span><strong>Editorial Studio</strong><small>Weekly selection and publication settings</small></span></summary>
 <div class="spotlight-admin-body">
   <div class="spotlight-ai-workbench">
     <div class="spotlight-ai-copy"><span class="spotlight-ai-kicker">✦ WEEKLY SELECTION</span><h3>Generate a weekly pick</h3><p>Choose a recommendation from your inventory and publish a short reading note.</p></div>
     <button id="spotlightAiPick" class="spotlight-ai-button" type="button"><span aria-hidden="true">✦</span> Generate a recommendation</button>
   </div>
   <div id="spotlightAiPreview" class="spotlight-ai-preview" aria-live="polite" hidden><span class="spotlight-ai-kicker" id="spotlightAiOrigin">WEEKLY RECOMMENDATION</span><h3 id="spotlightAiTitle"></h3><p id="spotlightAiReason"></p><span id="spotlightAiWeek" class="spotlight-ai-meta"></span></div>
-  <div class="spotlight-manual-caption"><span>MANUAL FALLBACK</span><span class="spotlight-caption-rule"></span></div>
+  <details class="editorial-manual"><summary>Manual backup selection</summary>
   <div class="spotlight-admin-fields">
     <label for="spotlightSearch">Find a book <input id="spotlightSearch" type="search" placeholder="Search the catalog by title or author…" autocomplete="off"></label>
     <label for="spotlightSelect">Select a title <select id="spotlightSelect"><option value="">Choose a book to feature…</option></select></label>
@@ -774,7 +774,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <label for="spotlightCoverUrl" class="spotlight-field-full">Cover photo URL <span class="spotlight-optional">(optional; valid ISBN covers are used automatically)</span><input id="spotlightCoverUrl" type="url" placeholder="https://…/cover.jpg" autocomplete="url"></label>
   </div>
   <div class="spotlight-admin-footer"><button id="spotlightPublish" type="button" class="green">Save manual fallback</button><button id="spotlightAuto" type="button" class="light">Use this week’s auto pick</button><a href="book-of-the-week.html" target="_blank" rel="noopener noreferrer">Preview public page ↗</a></div>
-  <p id="spotlightPublishStatus" role="status" aria-live="polite" class="spotlight-admin-status">A new pick is scheduled for Monday. You can also save a backup title from your catalogue.</p>
+  </details><p id="spotlightPublishStatus" role="status" aria-live="polite" class="spotlight-admin-status">A new pick is scheduled for Monday. You can also save a backup title from your catalogue.</p>
 </div>
 </details>
 </div>
@@ -863,7 +863,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 </div>
 <div id="adminDirectory" class="panel admin-directory-panel" aria-labelledby="adminDirectoryTitle">
   <section class="admin-directory-hero lm-workspace-hero">
-    <div class="admin-directory-hero-copy lm-hero-content"><span class="eyebrow">ACCESS CONTROL · VERIFIED ADMIN ACCOUNTS</span><h2 id="adminDirectoryTitle">Manage your administrators.</h2><p>View every email-confirmed account with approved Administrator privileges, including new administrators who have not opened the workspace yet. Revoke access securely when it is no longer needed.</p><div class="admin-directory-hero-actions lm-hero-actions"><span class="admin-directory-secure"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Server-verified access</span><button type="button" id="adminDirectoryRefresh" class="admin-directory-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg>Refresh directory</button></div></div>
+    <div class="admin-directory-hero-copy lm-hero-content"><span class="eyebrow">ACCESS CONTROL · VERIFIED ADMIN ACCOUNTS</span><h2 id="adminDirectoryTitle">Manage your administrators.</h2><p>View verified administrators and manage their access securely.</p><div class="admin-directory-hero-actions lm-hero-actions"><span class="admin-directory-secure"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg> Server-verified access</span><button type="button" id="adminDirectoryRefresh" class="admin-directory-refresh"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg>Refresh directory</button></div></div>
     <div class="admin-directory-hero-number" aria-label="Registered administrators"><small>VERIFIED ADMINS</small><strong id="adminDirectoryTotal">—</strong><span>Approved Admin accounts</span></div>
   </section>
   <section class="admin-directory-access" aria-label="Administrator invitation codes">
@@ -1428,7 +1428,7 @@ $('spotlightPublish').addEventListener('click',async()=>{
  try{const {error}=await sb.from(SPOTLIGHT_TABLE).upsert(payload,{onConflict:'id'});if(error)throw error;
   feedback.textContent='Manual fallback saved: '+b.title+'. It will appear when no weekly recommendation is available for this week.';msg('Manual fallback saved.','ok');
  }catch(e){feedback.textContent='Unable to publish: '+(e.message||e)+'. Check the Book of the Week SQL setup and Admin permissions.';msg(feedback.textContent,'err')}
- finally{button.disabled=false}
+ finally{button.disabled=false;void refreshEditorialCurrent()}
 });
 
 function spotlightWeekUTC(){const d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
@@ -1471,8 +1471,24 @@ async function enableWeeklySelection({regenerate=false}={}){
   feedback.textContent=(aiWorked?'Selected ':'Catalogue fallback selected ')+body.pick.title+'. Your saved backup remains available.';
   msg('Book of the Week updated: '+body.pick.title,'ok');
  }catch(e){feedback.textContent=e.message||String(e);msg('Could not enable the weekly pick: '+feedback.textContent,'err')}
- finally{ai.disabled=false;auto.disabled=false;ai.innerHTML=original}
+ finally{ai.disabled=false;auto.disabled=false;ai.innerHTML=original;void refreshEditorialCurrent()}
 }
+let editorialReadVersion=0;
+async function refreshEditorialCurrent(){
+ if(!isAdmin()||!session?.user)return;
+ const version=++editorialReadVersion,actor=session.user.id;
+ try{
+  let result=await sb.rpc('library_public_weekly_spotlight_v2');
+  if(result.error)result=await sb.rpc('library_public_featured_book');
+  if(version!==editorialReadVersion||!isAdmin()||session?.user?.id!==actor)return;
+  if(result.error)throw result.error;
+  const pick=result.data?.[0];
+  $('editorialCurrentTitle').textContent=pick?.title||'No published title yet';
+  $('editorialCurrentMeta').textContent=pick?[pick.authors,pick.week_start?'Week of '+pick.week_start:'',pick.selection_source==='manual'?'Manual fallback':'Published recommendation'].filter(Boolean).join(' · '):'Generate or save a weekly selection.';
+  const img=$('editorialCurrentCover');img.src=/^https:\/\/[^\s]+$/i.test(pick?.cover_url||'')?pick.cover_url:'assets/book-stack-fallback.jpg';img.onerror=()=>{img.onerror=null;img.src='assets/book-stack-fallback.jpg'};
+ }catch(_){if(version===editorialReadVersion){$('editorialCurrentTitle').textContent='Published feature unavailable';$('editorialCurrentMeta').textContent='Open the public page to verify.';}}
+}
+new MutationObserver(()=>{if($('featuredAdmin').classList.contains('active'))void refreshEditorialCurrent();}).observe($('featuredAdmin'),{attributes:true,attributeFilter:['class']});
 $('spotlightAiPick').addEventListener('click',()=>enableWeeklySelection({regenerate:true}));
 $('spotlightAuto').addEventListener('click',()=>enableWeeklySelection({regenerate:false}));
 

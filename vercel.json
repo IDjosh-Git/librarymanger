@@ -55,7 +55,7 @@
       "maxDuration": 30
     },
     "api/book-chat.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/isbn-ai.js": {
       "maxDuration": 30
