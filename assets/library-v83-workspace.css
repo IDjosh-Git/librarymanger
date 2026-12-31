@@ -462,3 +462,5 @@
 @layer lm-intelligence{ :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-prompts{display:none!important} :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-welcome{display:none!important} }
 
 @layer lm-editorial{ :root body .guide-hero #guideEdition{background:var(--app-brand)!important;color:var(--app-on-brand)!important;border:1px solid var(--app-on-brand)!important;box-shadow:none!important} }
+
+@layer lm-editorial{ :root body .guide-panel #guideDiscuss{background:var(--surface-card)!important;color:var(--text-accent)!important;border:1px solid var(--border-strong)!important;box-shadow:none!important} }
