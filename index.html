@@ -294,7 +294,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=17">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=18">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -726,19 +726,28 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
  <section class="review-workspace-hero lm-workspace-hero"><div class="lm-hero-content"><span class="eyebrow">REVIEW · AUTOMATIC INTAKE</span><h2 id="reviewWorkspaceTitle">Review Studio</h2><p>Verify, enrich and approve books for your catalogue.</p><div class="review-hero-actions lm-hero-actions"><button id="reviewBackToScan" type="button" class="light">← Scan more</button><button id="reviewCloudRefresh" type="button">Refresh queue</button></div></div></section>
  <div class="review-stats" aria-live="polite"><span class="review-stat-pending"><strong id="reviewPendingCount">0</strong> Awaiting review</span><span><strong id="reviewReadyCount">0</strong> Ready to save</span><span><strong id="reviewIncompleteCount">0</strong> Incomplete</span><span class="review-stat-saved"><strong id="reviewSavedAttentionCount">0</strong> Saved corrections</span></div>
  <section class="review-editor-section" aria-label="Pending book corrections">
-  <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve.</p></div></div><details id="reviewQueueTools" class="review-queue-tools"><summary>Search, filters &amp; bulk tools</summary><div class="review-queue-tools-body"><button id="reviewSaveCorrected" type="button" class="green">Save all ready books</button>
-  <p class="review-simple-steps" aria-label="Three steps to review a book"><span><b>1</b> Find a book</span><span><b>2</b> Check or auto-fill details</span><span><b>3</b> Save to Inventory</span></p>
-  <div class="review-assist-toolbar" aria-label="Review book recognition tools">
-   <div class="review-assist-copy"><span class="review-assist-symbol" aria-hidden="true">✦</span><div><strong>Find missing book details</strong><small>Use the book cover or ISBN to suggest missing information</small></div></div>
-   <div class="review-assist-controls"><button id="reviewAutoFillAll" type="button" class="review-auto-fill"><span aria-hidden="true">✦</span> Auto-fill missing details</button></div>
+  <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve.</p></div></div><details id="reviewQueueTools" class="review-queue-tools lm-review-command" open>
+ <summary><span class="lm-command-heading"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span><strong>Search, filters &amp; bulk tools</strong><small>Find books and manage your review queue</small></span></span><span class="lm-command-chevron" aria-hidden="true">⌄</span></summary>
+ <div class="review-queue-tools-body">
+  <div class="lm-command-find" role="group" aria-label="Find and filter pending books">
+   <div class="scan-review-controls"><label for="scanReviewSearch">Search books</label><div class="review-search-input"><input id="scanReviewSearch" type="search" maxlength="180" autocomplete="off" placeholder="Title, author or ISBN"><button id="scanReviewSearchClear" type="button" class="light" aria-label="Clear search">Clear</button></div></div>
+   <div class="review-priority-controls"><label for="reviewPrioritySort">Filter by status</label><select id="reviewPrioritySort" aria-label="Filter pending review books"><option value="original">All pending books</option><option value="missing">Needs verification</option><option value="ready">Ready to save</option><option value="team">Being handled by another admin</option><option value="duplicate">Possible matching ISBNs</option></select></div>
   </div>
-  <details class="compact-inline-help review-assist-help"><summary><span class="help-mark" aria-hidden="true">+</span> How cover recognition works</summary><p>We look for a matching ISBN first. Text recognition reads the cover on your device. If online cover reading is enabled, the photo may be sent for a second check. Uncertain matches stay in Review.</p></details>
-
-  <div class="review-assignment-bar" id="reviewAssignmentBar" hidden><button type="button" id="openAutomationCenter" class="light smallbtn"><span aria-hidden="true">⚙</span> Automation centre</button><button type="button" id="reviewClaimNext" class="light smallbtn"><span aria-hidden="true">↗</span> Assign next book</button><button type="button" id="reviewReleaseMine" class="light smallbtn" hidden>Release my assignment</button><span id="reviewAssignmentStatus" role="status" aria-live="polite"></span></div>
-  <div class="scan-review-controls"><label for="scanReviewSearch">Search books</label><div class="review-search-input"><span class="review-search-icon" aria-hidden="true"><svg class="app-icon sm"><use href="assets/icons.svg#search"></use></svg></span><input id="scanReviewSearch" type="search" maxlength="180" autocomplete="off" placeholder="Type a title, author or ISBN…"><button id="scanReviewSearchClear" type="button" class="light">Clear search</button></div></div>
-  <p class="review-simple-note">Your edits are retained while you review. Each book can be handled independently.</p>
-  <div class="review-priority-controls" role="group" aria-label="Review queue priority and sorting"><label for="reviewPrioritySort">Filter books</label><select id="reviewPrioritySort" aria-label="Sort pending review books"><option value="original">All books (queue order)</option><option value="missing">Books missing a title</option><option value="ready">Ready to save</option><option value="team">Being handled by another admin</option><option value="duplicate">Possible matching ISBNs</option></select><span id="reviewPrioritySummary" role="status" aria-live="polite"></span></div>
-  </div></details><p class="review-action-status" id="reviewActionStatus" role="status" aria-live="polite"></p>
+  <div class="lm-command-results"><span id="reviewPrioritySummary" role="status" aria-live="polite">Loading pending books…</span><button type="button" class="light" id="reviewResetFilters">Reset filters</button></div>
+  <details id="reviewBulkTools" class="lm-command-bulk">
+   <summary><span><strong>Bulk actions &amp; team tools</strong><small>Work across the entire queue</small></span><span class="lm-command-chevron" aria-hidden="true">⌄</span></summary>
+   <div class="lm-command-bulk-body">
+    <div class="lm-command-actions">
+     <div class="lm-command-action"><h4><span aria-hidden="true">✓</span> Save reviewed books</h4><p id="reviewBulkReadySummary">Save ready books to Inventory. Unverified books stay in Review.</p><button id="reviewSaveCorrected" type="button" class="green">Save all ready books</button></div>
+     <div class="lm-command-action"><h4><span aria-hidden="true">✦</span> Fill missing details</h4><p>Suggest book information from cover photos or ISBN.</p><button id="reviewAutoFillAll" type="button" class="review-auto-fill light">Auto-fill missing details</button></div>
+    </div>
+    <p class="lm-command-scope">Bulk actions apply to eligible books across the queue, not just the current search or filter.</p>
+    <details class="compact-inline-help review-assist-help"><summary><span class="help-mark" aria-hidden="true">+</span> How cover recognition works</summary><p>We look for a matching ISBN first. Text recognition reads the cover on your device. If online cover reading is enabled, the photo may be sent for a second check. Uncertain matches stay in Review.</p></details>
+    <div class="review-assignment-bar" id="reviewAssignmentBar" hidden><button type="button" id="openAutomationCenter" class="light smallbtn"><span aria-hidden="true">⚙</span> Automation centre</button><button type="button" id="reviewClaimNext" class="light smallbtn"><span aria-hidden="true">↗</span> Assign next book</button><button type="button" id="reviewReleaseMine" class="light smallbtn" hidden>Release my assignment</button><span id="reviewAssignmentStatus" role="status" aria-live="polite"></span></div>
+   </div>
+  </details>
+ </div>
+</details><p class="review-action-status" id="reviewActionStatus" role="status" aria-live="polite"></p>
   <div id="batchResults" class="batch-review" aria-live="polite"><div class="empty">Loading your saved review queue…</div></div>
   <div id="savedReviewResults" class="saved-review-panel" aria-live="polite"></div>
   <dialog id="reviewCoverDialog" class="review-cover-dialog" aria-labelledby="reviewCoverDialogTitle"><div class="review-cover-dialog-head"><h3 id="reviewCoverDialogTitle">Cover reference</h3><button type="button" id="reviewCoverClose" class="light">Close</button></div><img id="reviewCoverLarge" alt="Selected book cover"></dialog>
@@ -3075,6 +3084,7 @@ function updateReviewFormState(form,row){
  if(approve)approve.disabled=!ready||busy;
  const bulk=$('reviewSaveCorrected');
  if(bulk)bulk.disabled=batchActive||batchSaving||batchZipLoading||batchExcelLoading||reviewCardJobs.size>0||!batchItems.some(item=>item.reviewStaged&&batchValid(item));
+ const bulkReady=batchItems.filter(item=>item.reviewStaged&&batchValid(item)).length,summary=$('reviewBulkReadySummary');if(summary)summary.textContent=bulkReady?`${bulkReady} reviewed book${bulkReady===1?' is':'s are'} ready to save. Unverified books stay in Review.`:'No reviewed books ready to save yet.';
 }
 function setReviewFormFeedback(form,message,kind='info'){
  const status=form?.querySelector('[data-review-feedback]');
@@ -3284,17 +3294,18 @@ function renderBatch(){
  const duplicateCandidate=x=>{const isbn=String(x.barcode||'').replace(/[^0-9X]/gi,'').toUpperCase();return !!isbn&&(duplicateISBNs.has(isbn)||(isbnCounts.get(isbn)||0)>1)};
  const score=({x})=>priority==='missing'?Number(!reviewCanApprove(x)):priority==='ready'?Number(reviewCanApprove(x)):priority==='team'?Number(!!x.reviewOwnerId&&x.reviewOwnerId!==session?.user?.id):priority==='duplicate'?Number(duplicateCandidate(x)):0;
  const unidentified=priority==='original'?reviewMatches:reviewMatches.slice().sort((a,b)=>score(b)-score(a)||a.i-b.i).filter(item=>score(item)>0);
- const prioritySummary=$('reviewPrioritySummary');if(prioritySummary)prioritySummary.textContent=priority==='original'?'Showing all pending books':`${unidentified.length} book${unidentified.length===1?'':'s'} in this filter`;
+ const prioritySummary=$('reviewPrioritySummary');if(prioritySummary)prioritySummary.textContent=`Showing ${unidentified.length} of ${reviewItems.length} pending books`;const resetFilters=$('reviewResetFilters');if(resetFilters)resetFilters.disabled=!reviewQuery&&priority==='original';
 
  const scanUnstaged=allUnidentified.filter(({x})=>!x.reviewStaged);
  const reviewCounts={pending:reviewItems.length,saved:books.filter(b=>bookQuality(b).attention).length};
  if($('reviewPendingCount'))$('reviewPendingCount').textContent=String(reviewCounts.pending);
  if($('reviewSavedAttentionCount'))$('reviewSavedAttentionCount').textContent=String(reviewCounts.saved);
  const readyReview=reviewItems.filter(({x})=>batchValid(x)).length;
+ const bulkReady=reviewItems.filter(({x})=>x.reviewStaged&&batchValid(x)).length;const readySummary=$('reviewBulkReadySummary');if(readySummary)readySummary.textContent=bulkReady?`${bulkReady} reviewed book${bulkReady===1?' is':'s are'} ready to save. Unverified books stay in Review.`:'No reviewed books ready to save yet.';
  $('reviewReadyCount').textContent=String(readyReview);$('reviewIncompleteCount').textContent=String(reviewItems.length-readyReview);
  const navBadge=$('reviewNavCount');if(navBadge)navBadge.textContent=String(reviewCounts.pending);
  const mobileNavBadge=$('mobileReviewNavCount');if(mobileNavBadge)mobileNavBadge.textContent=String(reviewCounts.pending);
- const corrected=$('reviewSaveCorrected');if(corrected)corrected.disabled=locked||reviewCardJobs.size>0||!reviewItems.some(({x})=>batchValid(x));
+ const corrected=$('reviewSaveCorrected');if(corrected)corrected.disabled=locked||reviewCardJobs.size>0||!reviewItems.some(({x})=>x.reviewStaged&&batchValid(x));
  const bulkFill=$('reviewAutoFillAll');if(bulkFill)bulkFill.disabled=locked||(!reviewItems.some(({x})=>!hasBookTitle(x.title)&&(validIsbn(x.barcode)||x.file||x.thumbnailData))&&!books.some(b=>bookQuality(b).attention&&validIsbn(b.barcode)));
  const scanInbox=$('scanReviewCandidates');
  if(scanInbox&&!$('scanLegacyControls').hidden){
@@ -4967,9 +4978,8 @@ $("batchResults").addEventListener('change',e=>{
  }else row.multiPhotoStatus='Front cover added. Add a back-cover or title-page photo to check the edition.';
  renderBatch();
 });
-const reviewToolsMedia=matchMedia('(min-width: 901px)');
-function syncReviewTools(){ $('reviewQueueTools').open=reviewToolsMedia.matches; }
-syncReviewTools();reviewToolsMedia.addEventListener('change',syncReviewTools);
+// Start with search visible on every device; never overwrite manual disclosure state on resize.
+$('reviewBulkTools').open=matchMedia('(min-width: 901px)').matches;
 $('reviewCoverClose').addEventListener('click',()=>$('reviewCoverDialog').close());
 $('reviewCoverDialog').addEventListener('close',()=>$('reviewCoverLarge').removeAttribute('src'));
 $("batchResults").addEventListener('click',e=>{
@@ -5055,6 +5065,7 @@ window.LibraryOperationsIntegration?.init({supabase:sb,isAdmin:()=>isAdmin()});
 window.LibraryMemberReservations?.init({supabase:sb});
 $('scanReviewSearch').addEventListener('input',()=>{reviewPage=1;savedAttentionPage=1;activeReviewKey=null;activeReviewPosition=0;clearTimeout(reviewSearchTimer);reviewSearchTimer=setTimeout(renderBatch,100)});
 $('scanReviewSearchClear').onclick=()=>{$('scanReviewSearch').value='';reviewPage=1;savedAttentionPage=1;activeReviewKey=null;activeReviewPosition=0;clearTimeout(reviewSearchTimer);renderBatch();$('scanReviewSearch').focus()};
+$('reviewResetFilters').onclick=()=>{$('reviewPrioritySort').value='original';$('scanReviewSearchClear').click()};
 $("batchResults").addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.matches('[data-batch-field="barcode"]')){e.preventDefault();batchLookupInCard(reviewStableIndex(e.target,e.target.dataset.batchIndex))}
 });
