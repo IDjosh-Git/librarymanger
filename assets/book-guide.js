@@ -4,8 +4,8 @@
 'use strict';
 let books=[],current=null,visible=true,ready=false,busy=false,publicCatalogCache=null,publicCatalogPromise=null,featured=null;
 let activeSession=null,cloudLoaded=false,cloudLoading=null,chatEpoch=0,cloudUser=null;
-let lockedPage=null,returnFocus=null,activeThreadId=null,activeRequest=null,savedThreads=[];
-function currentPage(){return document.body.dataset.publicSpotlight==='true'?'spotlight':document.querySelector('#libraryArea .panel.active')?.id||'';}
+let lockedPage=null,returnFocus=null,activeThreadId=null,activeRequest=null;
+function currentPage(){return document.body.classList.contains('reading-guide-page')?'guide':document.body.dataset.publicSpotlight==='true'?'spotlight':document.querySelector('#libraryArea .panel.active')?.id||'';}
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').trim().slice(0,350);
 function safeBook(b){return {title:norm(b?.title),authors:norm(b?.authors),isbn:norm(b?.isbn),shelf:norm(b?.shelf),publisher:norm(b?.publisher),year:norm(b?.year),subject:norm(b?.subject),pages:norm(b?.pages),recordId:norm(b?.recordId),description:norm(b?.description).slice(0,1200)};}
@@ -237,7 +237,7 @@ function setSession(next){
  cloudUser=activeSession?.user?.id||null;
  if(oldId!==cloudUser){activeRequest?.abort();activeRequest=null;activeThreadId=null;chatEpoch++;cloudLoaded=false;cloudLoading=null;busy=false;
   if(ready){$('bookGuideSend').disabled=true;clearChatView();}
-  if(cloudUser&&!$('bookGuidePanel')?.hidden){void loadCloud();}else if(!cloudUser&&ready){authNotice();}
+  if(cloudUser&&ready&&!$('bookGuidePanel')?.hidden){void loadCloud();}else if(!cloudUser&&ready){authNotice();}
  }else if(cloudUser&&!cloudLoaded&&!cloudLoading&&!$('bookGuidePanel')?.hidden){void loadCloud();}
 }
 async function showAdminInsights(){
@@ -250,14 +250,14 @@ async function showAdminInsights(){
 }
 function filterThreads(){const q=($('bookGuideHistorySearch')?.value||'').trim().toLowerCase();for(const entry of document.querySelectorAll('.book-guide-thread-entry'))entry.hidden=!entry.querySelector('.book-guide-thread-item')?.textContent.toLowerCase().includes(q);}
 function renderThreads(threads){
- savedThreads=threads;
+
  const select=$('bookGuideThreads');if(!select)return;
  select.replaceChildren();for(const thread of threads){const option=new Option(String(thread.title||'Untitled chat').slice(0,80),thread.id);select.add(option);}
  if(activeThreadId)select.value=activeThreadId;
  if(!activeThreadId)select.selectedIndex=-1;
  const list=$('bookGuideThreadList');if(!list)return;list.replaceChildren();
  if(!threads.length){const empty=document.createElement('p');empty.className='book-guide-empty-history';empty.textContent='No saved conversations yet.';list.append(empty);return;}
- for(const thread of threads){const button=document.createElement('button');button.type='button';button.className='book-guide-thread-item';button.textContent=String(thread.title||'Untitled chat').slice(0,80);button.title=button.textContent;button.dataset.threadId=thread.id;button.setAttribute('aria-current',String(thread.id===activeThreadId));button.addEventListener('click',()=>{if(thread.id===activeThreadId)return;activeThreadId=thread.id;cloudLoaded=false;chatEpoch++;void loadCloud();if(window.matchMedia('(max-width: 899px)').matches)$('bookGuideSidebarClose').click();});const entry=document.createElement('div');entry.className='book-guide-thread-entry';entry.append(button);const del=document.createElement('button');del.type='button';del.className='book-guide-thread-delete';del.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h4.4A1.8 1.8 0 0 1 16 4.8V6"/><path d="M18 6l-.85 12.1A2 2 0 0 1 15.16 20H8.84a2 2 0 0 1-1.99-1.9L6 6"/><path d="M10 10.2v5.6M14 10.2v5.6"/></svg>';del.title='Delete conversation';del.setAttribute('aria-label','Delete '+button.textContent);del.addEventListener('click',()=>{void deleteConversation(thread.id);});entry.append(del);list.append(entry);}
+ for(const thread of threads){const button=document.createElement('button');button.type='button';button.className='book-guide-thread-item';button.textContent=String(thread.title||'Untitled chat').slice(0,80);button.title=button.textContent;button.dataset.threadId=thread.id;button.setAttribute('aria-current',String(thread.id===activeThreadId));button.addEventListener('click',()=>{if(busy||thread.id===activeThreadId)return;activeThreadId=thread.id;cloudLoaded=false;chatEpoch++;void loadCloud();if(window.matchMedia('(max-width: 899px)').matches)$('bookGuideSidebarClose').click();});const entry=document.createElement('div');entry.className='book-guide-thread-entry';entry.append(button);const del=document.createElement('button');del.type='button';del.className='book-guide-thread-delete';del.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h4.4A1.8 1.8 0 0 1 16 4.8V6"/><path d="M18 6l-.85 12.1A2 2 0 0 1 15.16 20H8.84a2 2 0 0 1-1.99-1.9L6 6"/><path d="M10 10.2v5.6M14 10.2v5.6"/></svg>';del.title='Delete conversation';del.setAttribute('aria-label','Delete '+button.textContent);del.addEventListener('click',()=>{void deleteConversation(thread.id);});entry.append(del);list.append(entry);}
  filterThreads();
 }
 async function deleteConversation(threadId){
@@ -301,10 +301,11 @@ function syncPagePrompts(){
  shelfScan:['How do I scan, review and save a book?','How do I fix book recognition errors?'],
  review:['How do I scan, review and save a book?','How do I correct missing book details?'],
  lend:['How do I lend or return a library book?'],return:['How do I lend or return a library book?'],
- attendance:['How do I check in, record books read, and check out of the library?'],
+ attendance:['How many library visits were recorded in the last 7 days?','How do I check in, record books read, and check out of the library?'],
  dailyLog:['How do I check in, record books read, and check out of the library?'],
  featuredAdmin:['What is the current Book of the Week?','How do I publish the Book of the Week?'],
  spotlight:['What is the current Book of the Week?','What is this book about?'],
+ guide:['What is the current Book of the Week?','Suggest discussion questions for this book.'],
  accountSettings:['How do I use Library Manager?','How do I change the theme in account settings?']
  };
  const defaults=['Find a book in the library catalogue','What is the current Book of the Week?','What are some current developments in digital libraries?','How do I use Library Manager?'];
@@ -316,14 +317,15 @@ function syncPagePrompts(){
 async function ask(question){
  if(!ready)init();if(busy)return;question=String(question||'').trim().slice(0,1200);if(!question)return;
  if(!activeSession?.user){authNotice();return;}
- if(!cloudLoaded){await loadCloud();if(!cloudLoaded)return;}
+ if(!cloudLoaded){await loadCloud();if(!cloudLoaded){$('bookGuideInput').value=question;fitComposer();return;}}
  const epoch=chatEpoch;
+ const request=new AbortController();activeRequest=request;
  addMessage('user',question);
  const searchRequested=!!$('bookGuideWebSearch')?.checked;
  const pending=addMessage('assistant',searchRequested?'Searching and preparing your answer…':'Thinking…');
  busy=true;$('bookGuideSend').disabled=true;$('bookGuideNewChat').disabled=true;
  try{
-  const request=new AbortController();activeRequest=request;$('bookGuideStop').hidden=false;
+  $('bookGuideStop').hidden=false;
   let partial='';
   const response=await cloudRequest('POST','/api/book-chat',{book:current||null,question,searchWeb:searchRequested,threadId:activeThreadId,newConversation:!activeThreadId,page:currentPage(),stream:true},{signal:request.signal,onDelta:piece=>{if(epoch!==chatEpoch)return;partial+=piece;pending.querySelector('.book-guide-message-body').textContent=partial;},onReset:()=>{partial='';if(epoch===chatEpoch)setMessageText(pending,'Trying another available model…');}});
   if(request.signal.aborted)return;
@@ -331,13 +333,13 @@ async function ask(question){
   if(!response.cloud||typeof response.reply!=='string')throw Error('Cloud persistence was not confirmed.');
   setMessageText(pending,response.reply);addSources(pending,response);addResponseActions(pending,response.reply,question);
   if(response.mode==='inventory'||response.mode==='inventory-research')renderBookResults(current?.title||'');
-  const names={gemini:'Gemini',openrouter:'OpenRouter',groq:'Groq','app-help':'Verified app guide','live-catalogue':'Live library spotlight','inventory':'Live inventory','inventory-research':'Inventory + verified external catalogues'};
-  $('bookGuideProvider').textContent=['inventory','inventory-research','live-catalogue','app-help'].includes(response.mode)?'Answered with '+names[response.mode]:'AI response · verify important details';
+  const names={gemini:'Gemini',openrouter:'OpenRouter',groq:'Groq','app-help':'Verified app guide','live-catalogue':'Live library spotlight','inventory':'Live inventory','inventory-research':'Inventory + verified external catalogues','attendance-summary':'Verified visit totals'};
+  $('bookGuideProvider').textContent=['inventory','inventory-research','live-catalogue','app-help','attendance-summary'].includes(response.mode)?'Answered with '+names[response.mode]:'AI response · verify important details';
   setCloudConnected(true);
   if(response.threadId){activeThreadId=response.threadId;void cloudRequest('GET','/api/library-ai-history?thread='+encodeURIComponent(activeThreadId)).then(data=>{if(epoch===chatEpoch)renderThreads(data.threads||[]);}).catch(()=>{});}
  }catch(error){
   if(epoch!==chatEpoch)return;
-  if(activeRequest?.signal.aborted){setMessageText(pending,'Generation stopped. Reopen conversation history to check saved messages.');cloudLoaded=false;$('bookGuideInput').value=question;fitComposer();addResponseActions(pending,null,question);return;}
+  if(request.signal.aborted){setMessageText(pending,'Generation stopped. Reopen conversation history to check saved messages.');cloudLoaded=false;$('bookGuideInput').value=question;fitComposer();addResponseActions(pending,null,question);return;}
   $('bookGuideInput').value=question;fitComposer();
   const saved=error?.userSaved===true;
   const cloudFailure=['AI_CLOUD_ERROR','AI_CLOUD_UNAVAILABLE','AUTH_REQUIRED'].includes(error?.code);
@@ -346,6 +348,7 @@ async function ask(question){
   setCloudConnected(saved&&!cloudFailure);
   if(cloudFailure)cloudLoaded=false;
  }finally{
+  if(activeRequest!==request)return;
   activeRequest=null;$('bookGuideStop').hidden=true;
   busy=false;$('bookGuideNewChat').disabled=false;$('bookGuideSend').disabled=!cloudLoaded;
   if($('bookGuidePanel')&&!$('bookGuidePanel').hidden)$('bookGuideInput').focus({preventScroll:true});
@@ -457,7 +460,7 @@ async function loadPublicCatalog(){
 }
 root.LibraryBookGuide={setVisible,setBooks,addBook,openBook,openGeneral,loadPublicCatalog,setSession};
 root.addEventListener('offline',()=>{setCloudConnected(false);cloudLoaded=false;if(ready)$('bookGuideSend').disabled=true;});
-root.addEventListener('online',()=>{if(activeSession?.user && !busy && !cloudLoading)void loadCloud();});
+root.addEventListener('online',()=>{if(activeSession?.user && ready&&!$('bookGuidePanel').hidden&&!busy&&!cloudLoading)void loadCloud();});
 document.addEventListener('DOMContentLoaded',()=>{init();setVisible(true);
  if(document.body.dataset.publicSpotlight==='true' && root.supabase?.createClient){
   const db=root.supabase.createClient('https://hotysnqorkqbiconjskl.supabase.co','sb_publishable_OL7r2hmR6n7OOWY5m-3bRw_Peft2X9q',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});

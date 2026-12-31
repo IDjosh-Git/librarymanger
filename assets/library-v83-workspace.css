@@ -457,3 +457,6 @@
  :root body .book-guide-root .book-guide-fab{right:max(12px,env(safe-area-inset-right))!important}
  @media(max-width:899px){:root body[data-account=in] .book-guide-root .book-guide-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
 }
+
+@layer lm-editorial{ :root body .editorial-chapters[hidden]{display:none!important} :root body #featuredAdmin .editorial-auto{margin:6px 0 10px} :root body #featuredAdmin .editorial-auto button{min-height:44px} :root body #guideDiscuss{min-height:44px;padding:8px 12px;color:var(--text-accent);background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--lm-radius-control)} }
+@layer lm-intelligence{ :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-prompts{display:none!important} :root body .book-guide-root .book-guide-panel.has-conversation .book-guide-welcome{display:none!important} }

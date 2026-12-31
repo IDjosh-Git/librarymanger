@@ -27,7 +27,9 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
 
-<script defer src="assets/reading-guide.js?v=rc99"></script>
+<script defer src="assets/book-guide-format.js"></script>
+<script defer src="assets/book-guide.js?v=v85-2"></script>
+<script defer src="assets/reading-guide.js?v=rc99-v85"></script>
   <link rel="stylesheet" href="assets/reading-v542.css?v=rc65">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
 <link rel="stylesheet" href="assets/library-theme-rc65-contrast.css?v=rc66">
@@ -58,9 +60,9 @@
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=1">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=10">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=11">
 </head>
-<body class="reading-guide-page">
+<body class="reading-guide-page" data-public-spotlight="true">
 <a href="#guideMain" class="skip-link">Skip to the reading guide</a>
 <header class="spotlight-topbar"><div class="spotlight-container spotlight-top-inner"><a href="index.html" class="spotlight-brand" data-library-brand-home><span class="spotlight-brand-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden data-library-brand-logo alt="" width="42" height="42"></span><span><strong data-library-brand-name>Library Manager</strong><small>Reading room</small></span></a><nav class="spotlight-top-actions" aria-label="Reading guide navigation"><a href="book-of-the-week.html" class="spotlight-back">← Book of the Week</a><button type="button" id="guideTheme" aria-label="Change appearance">◐</button></nav></div></header>
 <main class="guide-main" id="guideMain">
@@ -72,12 +74,12 @@
    <div class="guide-hero-copy"><div class="guide-edition" id="guideEdition">A new reading recommendation</div><h1 id="guideTitle">A closer look at this week’s book.</h1><p class="guide-author" id="guideByline">Discover its story and why it matters.</p><p class="guide-teaser" id="guideIntro">A considered pick from the library shelves, chosen to spark curiosity and conversation.</p><div class="guide-hero-actions"><a href="#guideWhy" class="guide-primary">Why it's worth reading <span aria-hidden="true">↓</span></a><a href="book-of-the-week.html" class="guide-secondary">Back to featured book</a><button id="guideShare" type="button" class="guide-secondary">Share guide ↗</button></div></div>
   </section>
   <div class="guide-status" id="guideStatus" role="status" aria-live="polite">Loading this week's reading guide…</div>
-  <nav class="editorial-chapters" aria-label="Reading guide chapters"><a href="#guideOverviewTitle">About</a><a href="#guideWhy">Why read</a><a href="#guideThemesTitle">Topics</a><a href="#guideDiscussionTitle">Reflect</a></nav><div class="guide-content" hidden>
+  <nav class="editorial-chapters" aria-label="Reading guide chapters" hidden><a href="#guideOverviewTitle">About</a><a href="#guideWhy">Why read</a><a href="#guideThemesTitle">Topics</a><a href="#guideDiscussionTitle">Reflect</a></nav><div class="guide-content" hidden>
    <div class="guide-story">
     <section class="guide-panel" aria-labelledby="guideOverviewTitle"><span class="guide-step">01 / DISCOVER</span><h2 id="guideOverviewTitle">About the book</h2><p id="guideSummary">Checking trusted catalogue information…</p><div class="guide-evidence" id="guideEvidence">Descriptions and edition information are verified against public book records when available.</div></section>
     <section class="guide-panel guide-why" id="guideWhy" aria-labelledby="guideWhyTitle"><span class="guide-step">02 / THE EDITORIAL NOTE</span><h2 id="guideWhyTitle">Why read this book now?</h2><p id="guideReason">The reason behind this week's choice will appear here.</p><p class="guide-smallprint">This recommendation is based on the library catalogue.</p></section>
     <section class="guide-panel" aria-labelledby="guideThemesTitle"><span class="guide-step">03 / EXPLORE</span><h2 id="guideThemesTitle">Topics to explore</h2><div class="guide-subjects" id="guideSubjects">Loading topics…</div><div class="guide-reading-tip"><strong>A better way to read</strong><p>Before you begin, note one question you hope the book answers. As you read, mark the passages that change or challenge your understanding. Share what you learned with another reader.</p></div></section>
-    <section class="guide-panel" aria-labelledby="guideDiscussionTitle"><span class="guide-step">04 / REFLECT</span><h2 id="guideDiscussionTitle">A question to take with you</h2><p class="guide-question" id="guideQuestion">What will you discover?</p><p class="guide-smallprint">Use this question for a reading group, classroom conversation, or a personal reading journal.</p><a class="guide-source-link" href="book-of-the-week.html?discuss=1">Discuss this week’s book ↗</a></section>
+    <section class="guide-panel" aria-labelledby="guideDiscussionTitle"><span class="guide-step">04 / REFLECT</span><h2 id="guideDiscussionTitle">A question to take with you</h2><p class="guide-question" id="guideQuestion">What will you discover?</p><p class="guide-smallprint">Use this question for a reading group, classroom conversation, or a personal reading journal.</p><button type="button" class="guide-secondary" id="guideDiscuss">Discuss this week’s book ↗</button></section>
    </div>
    <aside class="guide-side" aria-label="Guide details and references">
     <section class="guide-aside-card"><span class="guide-aside-label">WHO IT'S FOR</span><h2>Who should read it?</h2><p id="guideAudience">Readers looking for a new perspective.</p></section>

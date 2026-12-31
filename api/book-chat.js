@@ -6,6 +6,7 @@ const appContext = require('../lib/library-ai-context.cjs');
 const inventory = require('../lib/library-ai-inventory.cjs');
 const bookResearch = require('../lib/library-ai-research.cjs');
 const routing = require('../lib/library-ai-routing.cjs');
+const attendance = require('../lib/library-ai-attendance.cjs');
 const clean=(v,max=400)=>typeof v==='string'?v.replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,max):'';
 const safeSource=(item)=>{
  const uri=item?.web?.uri,title=item?.web?.title;
@@ -139,6 +140,14 @@ module.exports=async function handler(req,res){
  try{await cloud.insertUserMessage(member,thread,question)}
  catch(e){return res.status(e.status||503).json({error:e.message||'Unable to save your question.',code:e.code||'AI_CLOUD_ERROR',userSaved:false});}
  const userSaved=true;
+ if(attendance.requested(question)){
+  let reply;
+  if(member.role!=='admin')reply='Library-wide visit statistics are available to verified administrators only.';
+  else try{const counts=await attendance.totals(member);reply='**Recorded library visits — last 7 days (UTC)**\n\nTotal visit records: '+counts.visits+'\nCompleted visits: '+counts.completed+'\n\nThese counts represent visit records, not distinct people. No visitor identities or notes are included.';}catch{reply='I could not verify the last seven days of visit totals. Please check the Attendance report. No counts were guessed.';}
+  if(disconnect.signal.aborted)return;
+  const result={reply,mode:'attendance-summary',sources:[],searchRequested:false,searchUnavailable:false,grounded:false};
+  try{await cloud.insertAssistantMessage(member,thread,result);return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});}catch(e){return finish(e.status||503,{error:'The response could not be saved.',code:e.code,userSaved:true});}
+ }
  // Resolve title and physical-copy data from Supabase using this authenticated
  // member's JWT. Browser-selected bibliographic context is only a lookup hint.
  const inventoryAsked=!weeklyAsked&&inventory.shouldLookUp(question,book,history);

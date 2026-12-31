@@ -94,7 +94,11 @@
   return {summary,summarySource,subjects,link};
  }
  function linkButton(el,url,label){if(!el)return;el.href=url;el.textContent=label;el.hidden=false}
+ let discussionBook=null;
+ $('guideDiscuss')?.addEventListener('click',()=>{if(discussionBook)window.LibraryBookGuide?.openBook(discussionBook);});
  function render(book){
+  discussionBook={title:book.title,authors:book.authors,isbn:book.isbn,shelf:book.shelf,description:book.why_selected||book.description};window.LibraryBookGuide?.addBook(discussionBook);
+  const chapters=document.querySelector('.editorial-chapters');if(chapters)chapters.hidden=false;
   const title=String(book.title||'').trim();if(!title)return;
   const authors=String(book.authors||'Unknown author').trim();
   const why=String(book.why_selected||book.description||'Our library selected this title for readers to discover.').trim();
