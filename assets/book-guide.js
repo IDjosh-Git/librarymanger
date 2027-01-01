@@ -4,7 +4,7 @@
 'use strict';
 let books=[],current=null,visible=true,ready=false,busy=false,publicCatalogCache=null,publicCatalogPromise=null,featured=null;
 let activeSession=null,cloudLoaded=false,cloudLoading=null,chatEpoch=0,cloudUser=null;
-let lockedPage=null,returnFocus=null,activeThreadId=null,activeRequest=null;
+let lockedPage=null,returnFocus=null,activeThreadId=null,activeRequest=null,latestThreads=[],aiSamples=[];
 function currentPage(){return document.body.classList.contains('reading-guide-page')?'guide':document.body.dataset.publicSpotlight==='true'?'spotlight':document.querySelector('#libraryArea .panel.active')?.id||'';}
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').trim().slice(0,350);
@@ -20,7 +20,7 @@ function init(){if(ready)return;ready=true;
    <aside class="book-guide-sidebar" id="bookGuideSidebar" aria-label="Conversation history and tools" aria-hidden="true" inert>
     <div class="book-guide-sidebar-head"><strong>Library Assistant</strong><button type="button" id="bookGuideExpand" aria-label="Expand assistant" aria-pressed="false" title="Expand assistant">⛶</button><button type="button" id="bookGuideSidebarClose" aria-label="Collapse sidebar" title="Close sidebar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
     <button type="button" id="bookGuideSideNew" class="book-guide-side-new"><span aria-hidden="true"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg></span> New chat</button>
-    <div class="book-guide-sidebar-scroll"><h3>Conversations</h3><label class="sr-only" for="bookGuideHistorySearch">Search conversations</label><input type="search" class="book-guide-history-search" id="bookGuideHistorySearch" placeholder="Search conversations"><nav id="bookGuideThreadList" class="book-guide-thread-list" aria-label="Saved conversations"><p class="book-guide-empty-history">Your conversations appear here.</p></nav><h3>Tools &amp; preferences</h3>
+    <div class="book-guide-sidebar-scroll"><h3>Conversations</h3><label class="sr-only" for="bookGuideHistorySearch">Search conversations</label><input type="search" class="book-guide-history-search" id="bookGuideHistorySearch" placeholder="Search conversations"><nav id="bookGuideThreadList" class="book-guide-thread-list" aria-label="Saved conversations"><p class="book-guide-empty-history">Your conversations appear here.</p></nav><p id="bookGuideHistoryStatus" role="status" class="v88-history-status"></p><h3>Tools &amp; preferences</h3><details id="bookGuidePerformance" class="v88-performance"><summary>AI performance</summary><p id="bookGuidePerformanceStats" aria-live="polite">No measured responses in this session.</p><small>Session-only metrics. Token counts are shown only if reported by the provider; quotas are not available.</small></details>
   <details class="book-guide-settings" id="bookGuideSettings"><summary><span class="book-guide-options-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.25" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="2.25" fill="currentColor" stroke="none"/></svg></span><span class="book-guide-options-copy"><strong>Chat options</strong><small>Search &amp; context</small></span><svg class="book-guide-options-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></summary><div class="book-guide-settings-body"><details class="book-guide-context" id="bookGuideContext"><summary><span>Library book context <small>Optional</small></span><span id="bookGuideContextLabel">Add a book</span></summary><div class="book-guide-selection"><div class="book-guide-selection-top"><label for="bookGuideSelect">OPTIONAL BOOK CONTEXT</label><span class="book-guide-count" id="bookGuideCount" role="status" aria-live="polite">Loading books…</span></div><label class="sr-only" for="bookGuideSearch">Search the library catalogue</label><input type="search" id="bookGuideSearch" autocomplete="off" placeholder="Find a library title (optional)…" aria-label="Search library titles and authors"><select id="bookGuideSelect" aria-label="Select optional book context"><option value="">No book selected — ask anything</option></select><p id="bookGuideDetails" class="book-guide-book-note">No book required. Select a title only when you want the assistant to use its catalogue details.</p></div></details>
   <div class="book-guide-capabilities"><span class="book-guide-live"><span aria-hidden="true">●</span> Online assistance</span><label for="bookGuideWebSearch" class="book-guide-web-switch"><input id="bookGuideWebSearch" type="checkbox"><span class="book-guide-web-slider" aria-hidden="true"></span><span class="book-guide-web-copy"><strong>Search the web</strong><small>Include broader web results in replies.</small></span></label></div></div></details>
   <div class="book-guide-threadbar" hidden><select id="bookGuideThreads" aria-label="Select saved conversation"><option value="">Current conversation</option></select><button type="button" id="bookGuideCreateThread" aria-label="New conversation">＋ New</button></div>
@@ -237,7 +237,7 @@ function setSession(next){
  if(ready)$('bookGuideAdminInsights').hidden=true;
  cloudUser=activeSession?.user?.id||null;
  if(oldId!==cloudUser){activeRequest?.abort();activeRequest=null;activeThreadId=null;chatEpoch++;cloudLoaded=false;cloudLoading=null;busy=false;
-  if(ready){$('bookGuideSend').disabled=true;$('bookGuideInput').value='';fitComposer();clearChatView();}
+  latestThreads=[];aiSamples=[];if(ready){renderThreads([]);renderPerformance();$('bookGuideHistoryStatus').textContent='';$('bookGuideSend').disabled=true;$('bookGuideInput').value='';fitComposer();clearChatView();}
   if(cloudUser&&ready&&!$('bookGuidePanel')?.hidden){void loadCloud();}else if(!cloudUser&&ready){authNotice();}
  }else if(cloudUser&&!cloudLoaded&&!cloudLoading&&!$('bookGuidePanel')?.hidden){void loadCloud();}
 }
@@ -250,15 +250,36 @@ async function showAdminInsights(){
  }catch{setMessageText(pending,'Administrator insights are unavailable for this account or connection.');}
 }
 function filterThreads(){const q=($('bookGuideHistorySearch')?.value||'').trim().toLowerCase();for(const entry of document.querySelectorAll('.book-guide-thread-entry'))entry.hidden=!entry.querySelector('.book-guide-thread-item')?.textContent.toLowerCase().includes(q);}
+function pinnedIds(){try{return new Set(JSON.parse(localStorage.getItem('lm-ai-pins-v88:'+cloudUser)||'[]').filter(x=>typeof x==='string'))}catch{return new Set()}}
+function historyStatus(message){$('bookGuideHistoryStatus').textContent=message;}
+function togglePin(id){if(!cloudUser)return;const pins=pinnedIds();pins.has(id)?pins.delete(id):pins.add(id);try{localStorage.setItem('lm-ai-pins-v88:'+cloudUser,JSON.stringify([...pins]));renderThreads(latestThreads);historyStatus('Pin preferences saved on this device.')}catch{historyStatus('Unable to save pin preference on this device.');}}
+async function renameConversation(thread){
+ if(busy||!cloudUser)return;const owner=cloudUser,title=root.prompt('Rename conversation (up to 80 characters)',thread.title||'');
+ if(title===null||!title.trim()||title.trim().length>80)return;
+ try{const data=await cloudRequest('PATCH','/api/library-ai-history?thread='+encodeURIComponent(thread.id),{title:title.trim()});if(owner!==cloudUser)return;renderThreads(latestThreads.map(t=>t.id===thread.id?{...t,title:data.thread.title}:t));historyStatus('Conversation renamed across devices.')}catch{if(owner===cloudUser)historyStatus('Could not rename the conversation.');}
+}
+async function exportConversation(thread){
+ if(!cloudUser)return;const owner=cloudUser;
+ try{const data=await cloudRequest('GET','/api/library-ai-history?export=1&thread='+encodeURIComponent(thread.id));if(owner!==cloudUser)return;
+ const content=[data.thread?.title||thread.title||'Conversation',data.truncated?'Export limited to the first 1,000 messages.':'',...(data.messages||[]).map(m=>String(m.role).toUpperCase()+' '+String(m.created_at||'')+'\n'+String(m.content||'')+(Array.isArray(m.sources)&&m.sources.length?'\nSources: '+m.sources.map(x=>String(x.url||'')).join(', '):''))].join('\n\n');
+ const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='library-conversation-'+thread.id.slice(0,8)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);historyStatus(data.truncated?'Exported first 1,000 messages.':'Conversation exported.');}catch{if(owner===cloudUser)historyStatus('Conversation export unavailable.');}
+}
+function renderPerformance(){
+ if(!ready)return;const n=aiSamples.length,good=aiSamples.filter(x=>x.ok),latencies=good.map(x=>x.ms).sort((a,b)=>a-b),tokens=good.filter(x=>Number.isSafeInteger(x.tokens)),first=good.filter(x=>Number.isFinite(x.first)),modes={};
+ good.forEach(x=>{modes[x.mode]=(modes[x.mode]||0)+1});
+ const sec=ms=>(ms/1000).toFixed(2)+' s';
+ $('bookGuidePerformanceStats').textContent=n?`${n} recent requests · ${good.length} completed · ${aiSamples.filter(x=>!x.ok&&!x.cancelled).length} failed · ${aiSamples.filter(x=>x.cancelled).length} stopped. Median response: ${latencies.length?sec(latencies[Math.ceil(latencies.length/2)-1]):'not measured'}. Mean first token: ${first.length?sec(first.reduce((v,x)=>v+x.first,0)/first.length):'not measured'}. Reported tokens: ${tokens.length?tokens.reduce((v,x)=>v+x.tokens,0).toLocaleString()+' ('+tokens.length+' responses)':'not reported'}. Routes: ${Object.entries(modes).map(([k,v])=>k+' '+v).join(', ')||'none'}.`:'No measured responses in this session.';
+}
+function recordPerformance(sample){aiSamples.push(sample);if(aiSamples.length>100)aiSamples.shift();renderPerformance();}
 function renderThreads(threads){
-
+ latestThreads=Array.isArray(threads)?threads.slice():[];const pins=pinnedIds();threads=[...latestThreads].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)));
  const select=$('bookGuideThreads');if(!select)return;
  select.replaceChildren();for(const thread of threads){const option=new Option(String(thread.title||'Untitled chat').slice(0,80),thread.id);select.add(option);}
  if(activeThreadId)select.value=activeThreadId;
  if(!activeThreadId)select.selectedIndex=-1;
  const list=$('bookGuideThreadList');if(!list)return;list.replaceChildren();
  if(!threads.length){const empty=document.createElement('p');empty.className='book-guide-empty-history';empty.textContent='No saved conversations yet.';list.append(empty);return;}
- for(const thread of threads){const button=document.createElement('button');button.type='button';button.className='book-guide-thread-item';button.textContent=String(thread.title||'Untitled chat').slice(0,80);button.title=button.textContent;button.dataset.threadId=thread.id;button.setAttribute('aria-current',String(thread.id===activeThreadId));button.addEventListener('click',()=>{if(busy||thread.id===activeThreadId)return;activeThreadId=thread.id;cloudLoaded=false;chatEpoch++;void loadCloud();if(window.matchMedia('(max-width: 899px)').matches)$('bookGuideSidebarClose').click();});const entry=document.createElement('div');entry.className='book-guide-thread-entry';entry.append(button);const del=document.createElement('button');del.type='button';del.className='book-guide-thread-delete';del.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h4.4A1.8 1.8 0 0 1 16 4.8V6"/><path d="M18 6l-.85 12.1A2 2 0 0 1 15.16 20H8.84a2 2 0 0 1-1.99-1.9L6 6"/><path d="M10 10.2v5.6M14 10.2v5.6"/></svg>';del.title='Delete conversation';del.setAttribute('aria-label','Delete '+button.textContent);del.addEventListener('click',()=>{void deleteConversation(thread.id);});entry.append(del);list.append(entry);}
+ for(const thread of threads){const button=document.createElement('button');button.type='button';button.className='book-guide-thread-item';button.textContent=String(thread.title||'Untitled chat').slice(0,80);button.title=button.textContent;button.dataset.threadId=thread.id;button.setAttribute('aria-current',String(thread.id===activeThreadId));button.addEventListener('click',()=>{if(busy||cloudLoading||thread.id===activeThreadId)return;activeThreadId=thread.id;cloudLoaded=false;chatEpoch++;void loadCloud();if(window.matchMedia('(max-width: 899px)').matches)$('bookGuideSidebarClose').click();});const entry=document.createElement('div');entry.className='book-guide-thread-entry';entry.append(button);const del=document.createElement('button');del.type='button';del.className='book-guide-thread-delete';del.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4.8A1.8 1.8 0 0 1 9.8 3h4.4A1.8 1.8 0 0 1 16 4.8V6"/><path d="M18 6l-.85 12.1A2 2 0 0 1 15.16 20H8.84a2 2 0 0 1-1.99-1.9L6 6"/><path d="M10 10.2v5.6M14 10.2v5.6"/></svg>';del.title='Delete conversation';del.setAttribute('aria-label','Delete '+button.textContent);del.addEventListener('click',()=>{void deleteConversation(thread.id);});entry.append(del);const tools=document.createElement('div');tools.className='v88-thread-actions';for(const [label,handler] of [[pins.has(thread.id)?'Unpin':'Pin',()=>togglePin(thread.id)],['Rename',()=>void renameConversation(thread)],['Export',()=>void exportConversation(thread)]]){const control=document.createElement('button');control.type='button';control.textContent=label;control.setAttribute('aria-label',label+' '+button.textContent+(label==='Pin'||label==='Unpin'?' on this device':''));control.onclick=handler;tools.append(control)}entry.append(tools);list.append(entry);}
  filterThreads();
 }
 async function deleteConversation(threadId){
@@ -319,7 +340,7 @@ async function ask(question){
  if(!ready)init();if(busy)return;question=String(question||'').trim().slice(0,1200);if(!question)return;
  if(!activeSession?.user){authNotice();return;}
  if(!cloudLoaded){await loadCloud();if(!cloudLoaded){$('bookGuideInput').value=question;fitComposer();return;}}
- const epoch=chatEpoch;
+ const epoch=chatEpoch,started=performance.now();let firstDelta=null;
  const request=new AbortController();activeRequest=request;
  addMessage('user',question);
  const searchRequested=!!$('bookGuideWebSearch')?.checked;
@@ -328,10 +349,11 @@ async function ask(question){
  try{
   $('bookGuideStop').hidden=false;
   let partial='';
-  const response=await cloudRequest('POST','/api/book-chat',{book:current||null,question,searchWeb:searchRequested,threadId:activeThreadId,newConversation:!activeThreadId,page:currentPage(),stream:true},{signal:request.signal,onDelta:piece=>{if(epoch!==chatEpoch)return;partial+=piece;pending.querySelector('.book-guide-message-body').textContent=partial;},onReset:()=>{partial='';if(epoch===chatEpoch)setMessageText(pending,'Trying another available model…');}});
+  const response=await cloudRequest('POST','/api/book-chat',{book:current||null,question,searchWeb:searchRequested,threadId:activeThreadId,newConversation:!activeThreadId,page:currentPage(),stream:true},{signal:request.signal,onDelta:piece=>{if(epoch!==chatEpoch)return;if(firstDelta===null)firstDelta=performance.now()-started;partial+=piece;pending.querySelector('.book-guide-message-body').textContent=partial;},onReset:()=>{partial='';if(epoch===chatEpoch)setMessageText(pending,'Trying another available model…');}});
   if(request.signal.aborted)return;
   if(epoch!==chatEpoch)return;
   if(!response.cloud||typeof response.reply!=='string')throw Error('Cloud persistence was not confirmed.');
+  recordPerformance({ok:true,ms:performance.now()-started,first:firstDelta,tokens:response.usage?.totalTokens??null,mode:response.mode||'unknown'});
   setMessageText(pending,response.reply);addSources(pending,response);addResponseActions(pending,response.reply,question);
   if(response.mode==='inventory'||response.mode==='inventory-research')renderBookResults(current?.title||'');
   const names={gemini:'Gemini',openrouter:'OpenRouter',groq:'Groq','app-help':'Verified app guide','live-catalogue':'Live library spotlight','inventory':'Live inventory','inventory-research':'Inventory + verified external catalogues','attendance-summary':'Verified visit totals'};
@@ -340,6 +362,7 @@ async function ask(question){
   if(response.threadId){activeThreadId=response.threadId;void cloudRequest('GET','/api/library-ai-history?thread='+encodeURIComponent(activeThreadId)).then(data=>{if(epoch===chatEpoch)renderThreads(data.threads||[]);}).catch(()=>{});}
  }catch(error){
   if(epoch!==chatEpoch)return;
+  recordPerformance({ok:false,cancelled:request.signal.aborted,ms:performance.now()-started});
   if(request.signal.aborted){setMessageText(pending,'Generation stopped. Reopen conversation history to check saved messages.');cloudLoaded=false;$('bookGuideInput').value=question;fitComposer();addResponseActions(pending,null,question);return;}
   $('bookGuideInput').value=question;fitComposer();
   const saved=error?.userSaved===true;

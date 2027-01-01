@@ -247,6 +247,14 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   if(role==='admin'){
+    await page.locator('#dashboardPersonalize summary').click();await page.locator('#dashboardPeriod').selectOption('30');
+    assert.equal(await page.locator('#dashboardTrendTitle').textContent(),'Last 30 days');
+    assert.equal(await page.locator('#dashboardGrowth .v88-growth-day').count(),30);
+    await page.locator('[data-dashboard-widget="growth"]').uncheck();assert(await page.locator('[data-dashboard-section="growth"]').isHidden());
+    await page.locator('#dashboardResetView').click();assert.equal(await page.locator('#dashboardPeriod').inputValue(),'7');assert(await page.locator('[data-dashboard-section="growth"]').isVisible());
+    await page.locator('#dashboardPersonalize summary').click();
+   }
    const fab=page.locator('#quickAssistant');await fab.waitFor({state:'visible'});
    assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
    assert(await page.locator('#bookGuideFab').isHidden(),'floating AI must not overlay workspace');

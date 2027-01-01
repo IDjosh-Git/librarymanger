@@ -37,6 +37,10 @@ function availableProviders(){
  if(process.env.GROQ_API_KEY)all.push('groq');
  return all;
 }
+function providerUsage(data,gemini=false){
+ const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+ return {inputTokens:count(gemini?data?.promptTokenCount:data?.prompt_tokens),outputTokens:count(gemini?data?.candidatesTokenCount:data?.completion_tokens),totalTokens:count(gemini?data?.totalTokenCount:data?.total_tokens)};
+}
 async function generateGemini(base,search,signal){
  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(process.env.GEMINI_CHAT_MODEL||process.env.GEMINI_MODEL||'gemini-3.5-flash-lite')+':generateContent';
  async function generate(withSearch){
@@ -55,7 +59,7 @@ async function generateGemini(base,search,signal){
  const grounding=searchUnavailable?null:candidate?.groundingMetadata;
  const sources=(grounding?.groundingChunks||[]).map(safeSource).filter(Boolean).filter((s,i,a)=>a.findIndex(t=>t.url===s.url)===i).slice(0,6);
  const searchSuggestions=typeof grounding?.searchEntryPoint?.renderedContent==='string'?grounding.searchEntryPoint.renderedContent.slice(0,10000):'';
- return {reply:reply.slice(0,9500),mode:'gemini',searchUnavailable,grounded:!!(grounding&&(sources.length||searchSuggestions)),sources,searchSuggestions};
+ return {reply:reply.slice(0,9500),usage:providerUsage(result?.usageMetadata,true),mode:'gemini',searchUnavailable,grounded:!!(grounding&&(sources.length||searchSuggestions)),sources,searchSuggestions};
 }
 async function generateCompatible(provider,messages,signal){
  // The OpenRouter free router restricts model selection to providers advertising zero-token-cost models.
@@ -69,7 +73,7 @@ async function generateCompatible(provider,messages,signal){
  const data=await response.json();const value=data?.choices?.[0]?.message?.content;
  const reply=typeof value==='string'?value.trim():Array.isArray(value)?value.map(x=>x?.text||'').join('').trim():'';
  if(!reply)throw createError(provider+' returned no text',502);
- return {reply:reply.slice(0,9500),mode:provider,searchUnavailable:true,grounded:false,sources:[],searchSuggestions:''};
+ return {reply:reply.slice(0,9500),usage:providerUsage(data?.usage),mode:provider,searchUnavailable:true,grounded:false,sources:[],searchSuggestions:''};
 }
 async function generateStream(provider,base,messages,signal,onDelta){
  const gemini=provider==='gemini',router=provider==='openrouter';
@@ -78,15 +82,15 @@ async function generateStream(provider,base,messages,signal,onDelta){
  const headers=gemini?{'Content-Type':'application/json','x-goog-api-key':process.env.GEMINI_API_KEY}:{'Content-Type':'application/json','Authorization':'Bearer '+(router?process.env.OPENROUTER_API_KEY:process.env.GROQ_API_KEY)};
  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(gemini?base:{model,messages,max_tokens:1100,temperature:.55,stream:true}),signal});
  if(!response.ok)throw createError(provider+' '+response.status,response.status);
- let reply='',finished=false;
+ let reply='',finished=false,usage=null;
  await routing.readSSE(response.body,data=>{
-  const candidate=data?.candidates?.[0],choice=data?.choices?.[0];
+  const candidate=data?.candidates?.[0],choice=data?.choices?.[0];if(data?.usageMetadata||data?.usage)usage=providerUsage(data.usageMetadata||data.usage,gemini);
   if(candidate?.finishReason||choice?.finish_reason)finished=true;
   const delta=gemini?(candidate?.content?.parts||[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join(''):choice?.delta?.content;
   if(typeof delta==='string'&&delta&&reply.length<9500){const piece=delta.slice(0,9500-reply.length);reply+=piece;onDelta(piece);}
  });
  if(!reply.trim()||!finished)throw createError('Incomplete AI stream',502);
- return {reply:reply.trim(),mode:provider,searchUnavailable:false,grounded:false,sources:[],searchSuggestions:''};
+ return {reply:reply.trim(),usage,mode:provider,searchUnavailable:false,grounded:false,sources:[],searchSuggestions:''};
 }
 async function failover(providers,base,messages,searchRequested,options={}){
  const ordered=routing.providerOrder(providers,{search:searchRequested,question:options.question});
@@ -115,7 +119,7 @@ module.exports=async function handler(req,res){
  res.on?.('close',()=>{if(!res.writableEnded){disconnect.abort();console.info('library-ai-response',JSON.stringify({cancelled:true,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));}});
  const wantsStream=req.body?.stream===true&&typeof res.write==='function';
  const emit=(type,data)=>{if(disconnect.signal.aborted)return;if(type==='delta'&&firstDeltaMs===null)firstDeltaMs=Date.now()-requestStart;if(!streamed){res.setHeader('Content-Type','application/x-ndjson; charset=utf-8');res.setHeader('X-Accel-Buffering','no');streamed=true;}res.write(JSON.stringify({type,data})+'\n');};
- const finish=(status,data)=>{if(disconnect.signal.aborted)return;if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
+ const finish=(status,data)=>{if(disconnect.signal.aborted)return;const performance={elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,mode:data.mode||null};data={...data,performance};if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
  const question=clean(req.body?.question,1200);if(!question)return res.status(400).json({error:'Enter a question up to 1,200 characters.'});
  // Browser-provided history/user IDs are deliberately ignored. The cloud holds
  // the complete conversation for this authenticated Library Manager account.
@@ -146,7 +150,7 @@ module.exports=async function handler(req,res){
   else try{const counts=await attendance.totals(member);reply='**Recorded library visits — last 7 days (UTC)**\n\nTotal visit records: '+counts.visits+'\nCompleted visits: '+counts.completed+'\n\nThese counts represent visit records, not distinct people. No visitor identities or notes are included.';}catch{reply='I could not verify the last seven days of visit totals. Please check the Attendance report. No counts were guessed.';}
   if(disconnect.signal.aborted)return;
   const result={reply,mode:'attendance-summary',sources:[],searchRequested:false,searchUnavailable:false,grounded:false};
-  try{await cloud.insertAssistantMessage(member,thread,result);console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});}catch(e){return finish(e.status||503,{error:'The response could not be saved.',code:e.code,userSaved:true});}
+  try{await cloud.insertAssistantMessage(member,thread,result);console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,usage:result.usage||null}));return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});}catch(e){return finish(e.status||503,{error:'The response could not be saved.',code:e.code,userSaved:true});}
  }
  // Resolve title and physical-copy data from Supabase using this authenticated
  // member's JWT. Browser-selected bibliographic context is only a lookup hint.
@@ -232,7 +236,7 @@ module.exports=async function handler(req,res){
   // Confirm the AI reply has also been persisted before acknowledging success.
   if(disconnect.signal.aborted)return;
   await cloud.insertAssistantMessage(member,thread,result);
-  console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));
+  console.info('library-ai-response',JSON.stringify({mode:result.mode,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,usage:result.usage||null}));
   return finish(200,{...result,threadId:thread.id,cloud:true,userSaved:true});
  }catch(e){
   if(disconnect.signal.aborted)return;
