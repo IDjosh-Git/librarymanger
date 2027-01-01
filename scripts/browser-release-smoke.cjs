@@ -363,7 +363,7 @@ async function run(){
     }
     await page.setViewportSize({width:1440,height:900});await page.locator('[data-tab="dashboard"]:visible').first().click();
    }
-   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');
+   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelectorAll('#v813PinnedLinks > [data-tab]').length===1);const pinnedId=await page.locator('#v813PinnedLinks > [data-tab]').getAttribute('data-tab');assert.equal(await page.locator('#workspaceNavigation [data-tab="'+pinnedId+'"]').count(),1,'V814 pinning must move, not duplicate, a navigation item');
    if(role==='admin'){
     for(const module of ['review','scanned','notifications','history','attendance']){
      await page.locator('[data-tab="'+module+'"]:visible').first().click();await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());

@@ -32,7 +32,7 @@
   :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section[data-v813-closed=true]>.tab:not([hidden]){display:flex!important}
-  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section .v813-group-toggle,:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-pinned{display:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section .v813-group-toggle{display:none!important}
   :root body[data-account=in][data-role=user][data-workspace-nav=collapsed] #accountCard .workspace-nav [data-v813-admin=true]{display:none!important}
  }
  :root body #mobileNavSheet:not([hidden]){border-radius:24px 0 0 24px!important;box-shadow:0 12px 48px color-mix(in srgb,var(--palette-dark) 18%,transparent)!important}
@@ -238,4 +238,16 @@
  :root body[data-account=in] #accountCard #workspaceNavToggle{background:transparent!important;background-image:none!important;border-radius:8px!important;box-shadow:none!important;min-height:44px!important;margin-bottom:8px!important;color:var(--text-primary)!important;font-weight:600!important}
  :root body[data-account=in] #accountCard .workspace-utilities summary{min-height:44px!important;border-radius:8px!important}
  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle{display:none!important}
+}
+
+@layer lm-v813{
+ :root body[data-account=in] #accountCard.auth .workspace-nav-section:not(:has(>button:not([hidden]),>a:not([hidden]))){display:none!important}
+ :root body[data-account=in] #accountCard.auth #v813PinnedLinks{display:grid!important;gap:2px!important}
+ :root body[data-account=in] #accountCard.auth #v813PinnedLinks>.tab{width:100%!important}
+ :root body[data-account=in] #accountCard #v813Pinned[hidden]{display:none!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth #v813Pinned>.workspace-nav-label{display:none!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth #v813Pinned:not([hidden]){display:block!important}
+ :root body[data-account=in] #accountCard #memberAccountFooter{display:none!important}
+ :root body #libraryArea #v813ReviewToolsJump[hidden]{display:none!important}
+ :root body #libraryArea #inventory .responsive-view-switch #viewAuto{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:50px!important;width:auto!important;padding-inline:6px!important}
 }
