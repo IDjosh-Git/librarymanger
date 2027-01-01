@@ -549,8 +549,8 @@ async function run(){
     assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded);
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
-    await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
-    assert.equal(await page.locator('#bookTable input[data-inventory-edit="title"]').first().inputValue(),'Validation Copy');
+    const titleCell=page.locator('#bookTable td[data-label="Title"] .v814-cell-value').first();await titleCell.waitFor({state:'visible'});assert.equal(await titleCell.textContent(),'Validation Copy');
+    await titleCell.click();const titleEditor=page.locator('#bookTable input[data-inventory-edit="title"]').first();await titleEditor.waitFor({state:'visible'});assert.equal(await titleEditor.inputValue(),'Validation Copy');await page.keyboard.press('Escape');await titleCell.waitFor({state:'visible'});
     await auditPage(page,'admin Inventory light');
     await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();
