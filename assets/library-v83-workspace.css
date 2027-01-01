@@ -824,5 +824,5 @@
  :root body[data-account=in] #libraryArea #shelfScan .scan-auto-destinations button{flex:0 1 auto!important;min-height:44px!important;height:auto!important}
  @container lm-scan (max-width:780px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
  @container lm-scan (max-width:460px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice{min-height:64px!important;padding:9px!important}:root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple input{width:100%!important}}
- @media(min-width:901px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
+ @media(min-width:1024px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
 }

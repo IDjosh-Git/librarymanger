@@ -501,6 +501,8 @@ async function run(){
     await page.locator('#viewGrid').click();await page.setViewportSize({width:320,height:568});assert.equal(await page.locator('#inventoryCatalog').getAttribute('data-inventory-view'),'grid');
     await page.setViewportSize({width:960,height:720});await page.locator('#mobileMenuToggle').click();assert(await page.locator('#mobileNavSheet').isVisible(),'tablet navigation sheet');await page.locator('#mobileMenuClose').click();
     await page.locator('[data-tab="shelfScan"]').first().evaluate(el=>el.click());assert(await page.locator('#takeCoverPhoto').isVisible());assert.equal(await page.locator('#inventoryCamera').getAttribute('capture'),'environment');
+    await page.setViewportSize({width:1024,height:768});assert(await page.locator('#takeCoverPhoto').isHidden());
+    await page.setViewportSize({width:960,height:720});assert(await page.locator('#takeCoverPhoto').isVisible());
     await page.locator('#viewAuto').evaluate(el=>el.click());
    }
    await page.setViewportSize({width:390,height:844});
