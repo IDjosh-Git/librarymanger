@@ -362,9 +362,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <div id="loggedIn" hidden>
 <button type="button" id="workspaceNavToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Collapse navigation"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#panel-left"></use></svg><span>Collapse navigation</span></button>
 <nav id="workspaceNavigation" class="workspace-nav" aria-label="Library workspace">
-  <div class="workspace-nav-header"><span class="workspace-nav-eyebrow">WORKSPACE</span><strong>Library navigation</strong></div><section id="v813Pinned" class="v813-pinned" hidden aria-label="Pinned pages"><p class="workspace-nav-label">PINNED</p><div id="v813PinnedLinks"></div></section>
+  <section id="v813Pinned" class="v813-pinned" hidden aria-label="Pinned pages"><p class="workspace-nav-label">PINNED</p><div id="v813PinnedLinks"></div></section>
   <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">OVERVIEW</p>
     <button class="tab active" type="button" data-tab="dashboard" aria-pressed="true" aria-current="page"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span>Overview</span><span class="nav-current-mark" aria-hidden="true"></span></button>
   </div>
   <div class="workspace-nav-section nav-admin-only">
@@ -386,7 +385,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </div>
   <div class="workspace-nav-section nav-admin-only">
     <p class="workspace-nav-label">MANAGEMENT</p>
-    <button class="tab" type="button" data-tab="featuredAdmin" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg><span>Book of the Week</span></button>
+    <button class="tab" type="button" data-tab="featuredAdmin" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg><span>Manage weekly pick</span></button>
     <button class="tab" type="button" data-tab="adminDirectory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Administrators</span></button>
     <button class="tab" type="button" data-tab="contactSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Contact &amp; social links</span></button><button class="tab" type="button" data-tab="accountSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Account settings</span></button>
   </div>
@@ -395,7 +394,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button class="tab" type="button" data-tab="dailyLog" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Check in / out</span></button>
   </div>
     <details class="workspace-utilities nav-admin-only">
-    <summary><span class="utility-summary-icon"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg></span><span><strong>Quick actions</strong><small>Navigate the library workspace</small></span><svg class="app-icon utility-chevron" aria-hidden="true"><use href="assets/icons.svg#chevron-down"></use></svg></summary>
+    <summary><span class="utility-summary-icon"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg></span><span><strong>Quick actions</strong></span><svg class="app-icon utility-chevron" aria-hidden="true"><use href="assets/icons.svg#chevron-down"></use></svg></summary>
     <div class="workspace-nav-section nav-quick-section">
     <button type="button" class="workspace-nav-action" data-nav-action="add"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg><span>Add a book</span></button>
     
@@ -404,7 +403,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   </details>
   <div class="workspace-nav-section nav-discovery-section">
     <p class="workspace-nav-label">DISCOVER</p>
-    <a class="workspace-spotlight-link" href="book-of-the-week.html"><span class="spotlight-nav-mark" aria-hidden="true">✦</span><span>Book of the week<small>Featured reading pick</small></span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
+    <a class="workspace-spotlight-link" href="book-of-the-week.html"><span class="spotlight-nav-mark" aria-hidden="true">✦</span><span>Public reading pick</span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
   </div>
 </nav>
 <div class="v813-account-footer"><div class="workspace-account" aria-label="Current account">
@@ -1004,7 +1003,7 @@ function canAccess(page,role=memberRole){return role==='admin'?ADMIN_PAGES.has(p
 function isAdmin(){return memberRole==='admin'}
 function isCirculationUser(){return memberRole==='user'||memberRole==='admin'}
 function roleLanding(){const wanted=decodeURIComponent(location.hash.slice(1));return canAccess(wanted)?wanted:(isAdmin()?'dashboard':'dailyLog')}
-function authUI(){const signedIn=!!session?.user,ready=signedIn&&(memberRole==='admin'||memberRole==='user');window.LibraryBookGuide?.setSession(ready?session:null);document.body.dataset.account=signedIn?'in':'out';document.body.dataset.role=memberRole||'pending';window.LibraryBookGuide?.setVisible(ready);$('authBadge').textContent=ready?(isAdmin()?'Administrator':'Library Member'):signedIn?'Checking access':'Own account required';$('authBadge').className=ready?'badge ok':'badge';$('loggedOut').hidden=signedIn;$('loggedIn').hidden=!ready;$('libraryArea').hidden=!ready;if(!ready){document.body.removeAttribute('data-workspace-nav');if(!$('commandBackdrop').hidden)closeCommands();}$('notificationBell').hidden=!ready||!isAdmin();$('who').textContent=ready?session.user.email||'Signed in':'';$('memberRolePill').textContent=isAdmin()?'ADMIN WORKSPACE':'LIBRARY MEMBER';$('v813ProfileSettings').hidden=!ready||!isAdmin();if(!ready){$('v813PinnedLinks').replaceChildren();$('v813Pinned').hidden=true;}else renderV813Pinned();$('roleGate').hidden=!signedIn||ready;$('adminInvitePanel').hidden=!ready||!isAdmin();const adminSettingsVisible=ready&&isAdmin();$('accountCard').querySelector('.account-tools').hidden=!adminSettingsVisible;$('accountCard').querySelector('.lookupbox').hidden=!adminSettingsVisible;$('memberAccountFooter').hidden=!ready||isAdmin();$('mobileAccountJump').hidden=!adminSettingsVisible;$('mobileMemberSignOut').hidden=!ready||isAdmin();if(!adminSettingsVisible)$('accountCard').querySelector('.account-tools').open=false;$('roleGateText').textContent=signedIn&&!ready?'Checking account permissions…':'';
+function authUI(){const signedIn=!!session?.user,ready=signedIn&&(memberRole==='admin'||memberRole==='user');window.LibraryBookGuide?.setSession(ready?session:null);document.body.dataset.account=signedIn?'in':'out';document.body.dataset.role=memberRole||'pending';window.LibraryBookGuide?.setVisible(ready);$('authBadge').textContent=ready?(isAdmin()?'Administrator':'Library Member'):signedIn?'Checking access':'Own account required';$('authBadge').className=ready?'badge ok':'badge';$('loggedOut').hidden=signedIn;$('loggedIn').hidden=!ready;$('libraryArea').hidden=!ready;if(!ready){document.body.removeAttribute('data-workspace-nav');if(!$('commandBackdrop').hidden)closeCommands();}$('notificationBell').hidden=!ready||!isAdmin();$('who').textContent=ready?session.user.email||'Signed in':'';$('memberRolePill').textContent=isAdmin()?'Administrator':'Library member';$('v813ProfileSettings').hidden=true;if(!ready){$('v813PinnedLinks').replaceChildren();$('v813Pinned').hidden=true;}else renderV813Pinned();$('roleGate').hidden=!signedIn||ready;$('adminInvitePanel').hidden=!ready||!isAdmin();const adminSettingsVisible=ready&&isAdmin();$('accountCard').querySelector('.account-tools').hidden=!adminSettingsVisible;$('accountCard').querySelector('.lookupbox').hidden=!adminSettingsVisible;$('memberAccountFooter').hidden=!ready||isAdmin();$('mobileAccountJump').hidden=!adminSettingsVisible;$('mobileMemberSignOut').hidden=!ready||isAdmin();if(!adminSettingsVisible)$('accountCard').querySelector('.account-tools').open=false;$('roleGateText').textContent=signedIn&&!ready?'Checking account permissions…':'';
  window.LibraryDailyVisits?.setContext(ready?session:null,ready?memberRole:null);window.LibraryBranding?.setContext(ready?session:null,ready?memberRole:null);
  document.querySelectorAll('[data-tab],[data-gotab],[data-mobile-tab]').forEach(b=>{b.hidden=!canAccess(b.dataset.tab||b.dataset.gotab||b.dataset.mobileTab)});
  $('navImportShelf').hidden=!isAdmin();
@@ -3137,7 +3136,7 @@ function reviewFingerprint(x){return JSON.stringify(['title','authors','publishe
 // contain punctuation: explicit human verification is the fallback.
 function reviewQuestionableTitle(value){
  const title=String(value||'').trim(),unusual=(title.match(/[=%¢|_~^<>]/g)||[]).length;
- return title.length>=12&&unusual>=3&&unusual/title.length>=.07;
+ return /^(?:IMG|DSC|PXL|SCAN|Screenshot)[_ -]?\d[\w .-]*\.(?:jpe?g|png|webp|heic)$/i.test(title)||/\b(?:co-owns a home|all rights reserved|printed in|about the author)\b/i.test(title)||(title.length>=12&&unusual>=3&&unusual/title.length>=.07);
 }
 function reviewNeedsVerification(row){return row.catalogConflict===true||row.coverMismatch===true||row.isbnAmbiguous===true||/conflicting ISBN|catalogues disagree|cover mismatch|more than one ISBN/i.test([row.error,row.lookup_status].join(' '))||reviewQuestionableTitle(row.title);}
 function reviewVerificationKey(row){return JSON.stringify([reviewFingerprint(row),String(row.edition||''),String(row.lookup_status||''),row.catalogConflict===true,row.coverMismatch===true,row.isbnAmbiguous===true]);}
