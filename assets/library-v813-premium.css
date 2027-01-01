@@ -398,3 +398,20 @@
  @keyframes v816-menu-enter{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
  @media(prefers-reduced-motion:reduce){:root body #mobileNavSheet:not([hidden]),:root body #mobileNavSheet *{animation:none!important;transition:none!important}}
 }
+
+/* V8.17 one feedback surface per event. The hidden status remains readable by application code,
+   but never announces the same event alongside a toast or an existing inline receipt. */
+@layer lm-v813{
+ :root body #status:is([data-v817-channel="toast"],[data-v817-channel="local"]){display:none!important}
+ :root body #toast[hidden]{display:none!important}
+ :root body #toast:not([hidden]){max-width:min(440px,calc(100vw - 24px))!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.45!important}
+ @media(max-width:1023px){:root body[data-account=in] #toast:not([hidden]){bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important}}
+ :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]),
+ :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){
+  background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;opacity:1!important;transition:box-shadow 160ms ease!important
+ }
+ :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page])>:is(span,.app-icon),
+ :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page])>:is(span,.app-icon){
+  color:var(--text-primary)!important;opacity:1!important;transition:none!important
+ }
+}

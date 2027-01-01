@@ -32,7 +32,7 @@
   }
   function elapsed(start,end){if(!start)return '—';const n=Date.parse(end||new Date().toISOString())-Date.parse(start);if(!Number.isFinite(n)||n<0)return '—';const min=Math.floor(n/60000);const h=Math.floor(min/60);return h?`${h}h ${String(min%60).padStart(2,'0')}m`:`${min} min`}
   function errText(error){let str=String(error?.message||error||'Unknown error');if(error?.code==='23505')return 'You already have an open visit. Check out of that visit before starting another.';if(/function.*does not exist|schema cache|PGRST202|42P01/i.test(str))return 'The visit register is unavailable. Contact your library administrator.';return str}
-  function message(kind,text,id='vlMyMessage'){const el=$(id);if(el){el.textContent=text;el.dataset.kind=kind}if(kind==='error')notify(text,'err');else if(kind==='success')notify(text,'ok')}
+  function message(kind,text,id='vlMyMessage'){const el=$(id);if(el){el.textContent=text;el.dataset.kind=kind}if(kind==='error')notify(text,'err',true,el);else if(kind==='success')notify(text,'ok',true,el)}
   function active(){return memberRows.find(v=>!v.completed&&!v.checked_out_at)||null}
   function titles(row){const b=Array.isArray(row?.library_visit_books)?row.library_visit_books:[];return b.map(x=>x.book_title).filter(Boolean)}
   function safeBooks(items){return [...new Set((items||[]).map(x=>String(x||'').trim()).filter(x=>x.length>=2&&x.length<=240).map(x=>x))].slice(0,MAX_BOOKS)}
