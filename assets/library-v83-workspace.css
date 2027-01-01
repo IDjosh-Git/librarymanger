@@ -841,9 +841,13 @@
  :root[data-ui-density=compact]:has(body[data-account=in]){--lm-panel-gap:12px;--lm-section-gap:16px}
  :root[data-ui-density=spacious]:has(body[data-account=in]){--lm-panel-gap:20px;--lm-section-gap:28px}
  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) :is(#mainContent,header .head,footer.footer){max-width:2048px!important;margin-inline:auto!important}
+ @media(min-width:1024px){
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) :is(#mainContent,header .head,footer.footer){padding-inline:max(clamp(24px,2.5vw,64px),env(safe-area-inset-left,0px)) max(clamp(24px,2.5vw,64px),env(safe-area-inset-right,0px))!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{gap:clamp(12px,1.5vw,24px)!important}
+ }
  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{
   box-sizing:border-box!important;max-width:1920px!important;margin-inline:auto!important;
-  padding:var(--v87-shell-padding)!important;gap:var(--lm-layout-gap)!important;
+  padding:var(--v87-shell-padding)!important;
   background:var(--surface-raised)!important;border:1px solid var(--border-default)!important;
   border-radius:24px!important;align-items:start!important;min-width:0!important;
  }
@@ -872,7 +876,7 @@
  }
  @media(max-width:1023px){
   :root:has(body[data-account=in]:is([data-role=admin],[data-role=user])){--lm-page-gutter:clamp(8px,1vw,10px);--v87-shell-padding:0px;--v87-main-padding:0px;--lm-layout-gap:8px;--lm-panel-gap:10px;--lm-section-gap:12px;--v86-shell-gap:8px}
-  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;gap:8px!important}
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea{border:0!important;border-radius:0!important;background:transparent!important}
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea>.pad{padding:0!important}
  }
