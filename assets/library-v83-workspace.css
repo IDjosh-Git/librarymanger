@@ -722,3 +722,107 @@
   :root body[data-account=in] #libraryArea #review .lm-review-command .review-queue-tools-body{padding:0 8px 8px!important}
  }
 }
+
+/* V8.6 — one workspace rhythm, compact desktop shell, and discreet scrollbar chrome.
+   Keep specialist component layers intact; use the existing layers for their overrides.
+   Scroll containers retain their overflow semantics, keyboard and touch scrolling. */
+:root:has(body[data-account=in]){scrollbar-width:none!important;scrollbar-gutter:auto!important}
+:root:has(body[data-account=in])::-webkit-scrollbar{width:0;height:0;display:none}
+:root body[data-account=in],:root body[data-account=in] #accountCard,:root body[data-account=in] #accountCard .workspace-nav{scrollbar-width:none!important;scrollbar-gutter:auto!important}
+:root body[data-account=in]::-webkit-scrollbar,:root body[data-account=in] #accountCard::-webkit-scrollbar,:root body[data-account=in] #accountCard .workspace-nav::-webkit-scrollbar{width:0;height:0;display:none}
+:root:has(body[data-account=in]){--lm-layout-gap:12px;--lm-card-padding:16px;--lm-panel-gap:12px;--lm-section-gap:16px;--lm-form-gap:12px;--v86-hero-padding:20px;--v86-shell-gap:12px;--v86-upload-gap:12px}
+:root[data-ui-density=compact]:has(body[data-account=in]){--lm-card-padding:12px;--lm-layout-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--v86-hero-padding:16px;--v86-shell-gap:8px;--v86-upload-gap:8px}
+:root[data-ui-density=spacious]:has(body[data-account=in]){--lm-card-padding:20px;--lm-layout-gap:16px;--lm-panel-gap:16px;--lm-section-gap:20px;--lm-form-gap:16px;--v86-hero-padding:24px;--v86-shell-gap:16px;--v86-upload-gap:16px}
+@media(max-width:767px){
+ :root:has(body[data-account=in]){--lm-card-padding:10px;--lm-layout-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--v86-hero-padding:12px;--v86-shell-gap:8px;--v86-upload-gap:8px}
+ :root[data-ui-density=compact]:has(body[data-account=in]){--lm-card-padding:8px;--lm-section-gap:8px}
+ :root[data-ui-density=spacious]:has(body[data-account=in]){--lm-card-padding:14px;--lm-section-gap:16px;--v86-upload-gap:12px}
+}
+@layer lm-premium-hero{
+ @media(min-width:1024px){
+  :root body[data-account=in] #libraryArea .lm-workspace-hero{padding:var(--v86-hero-padding)!important;min-height:148px!important;margin:0 0 var(--lm-section-gap)!important;border-radius:var(--lm-radius-card)!important}
+  :root body[data-account=in] #libraryArea .lm-workspace-hero h2{font-size:clamp(1.55rem,2.1vw,2rem)!important;line-height:1.18!important;margin:4px 0 6px!important}
+  :root body[data-account=in] #libraryArea .lm-workspace-hero p{font-size:.95rem!important;line-height:1.45!important}
+  :root body[data-account=in] #libraryArea .lm-workspace-hero .lm-hero-actions{margin-top:10px!important;gap:8px!important}
+  :root body[data-account=in] #libraryArea .lm-workspace-hero :is(button,a){font-size:.85rem!important}
+ }
+ @media(max-width:767px){:root body[data-account=in] #libraryArea .lm-workspace-hero{margin-bottom:var(--lm-section-gap)!important}}
+}
+@layer lm-quick-tools{
+ @media(min-width:1024px){
+  :root body[data-account=in] header .head #workspaceQuickTools:not([hidden]){flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;gap:6px!important;margin:0!important;padding:0!important;justify-content:flex-end!important;flex-wrap:nowrap!important}
+  :root body[data-account=in] header .head #workspaceQuickTools>button:not([hidden]){flex:0 0 auto!important;width:auto!important;min-height:44px!important;background:transparent!important;color:var(--app-on-gradient)!important;border:1px solid var(--app-on-gradient)!important;padding:8px 10px!important;white-space:nowrap!important}
+  :root body[data-account=in] header .head #workspaceQuickTools>button svg{color:inherit!important}
+  :root body[data-account=in] header .head #workspaceQuickTools>button:focus-visible{outline-color:var(--app-on-gradient)!important}
+ }
+ @media(min-width:1024px) and (max-width:1259px){
+  :root body[data-account=in] header .head #workspaceQuickTools>button:not([hidden]){width:44px!important;padding:8px!important}
+  :root body[data-account=in] header .head #workspaceQuickTools>button span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+ }
+}
+@layer lm-workspace-rhythm{
+ @media(min-width:1024px){
+  :root body[data-account=in] header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
+  :root body[data-account=in] header::before,:root body[data-account=in] header::after{content:none!important;display:none!important}
+  :root body[data-account=in] header .head{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;min-height:64px!important;height:auto!important;max-height:none!important;padding-block:8px!important;margin:0!important}
+  :root body[data-account=in] header .brand{display:flex!important;align-items:center!important;flex:1 1 240px!important;gap:10px!important;min-width:0!important;margin:0!important;padding:0!important}
+  :root body[data-account=in] header .brand .logo{flex:0 0 40px!important;width:40px!important;height:40px!important;max-width:40px!important;margin:0!important}
+  :root body[data-account=in] header .brand-wordmark{min-width:0!important;max-width:100%!important}
+  :root body[data-account=in] header .brand-wordmark h1{font-size:clamp(1.1rem,1.5vw,1.5rem)!important;line-height:1.25!important;margin:0!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in] header .brand-wordmark .brand-overline{font-size:.65rem!important;line-height:1.25!important;margin:0 0 2px!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in] header .brand-wordmark p{display:none!important}
+  :root body[data-account=in] header .header-context{flex:0 1 auto!important;min-width:0!important;max-width:220px!important;padding:0!important;margin:0!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in] header .header-context :is(span,strong){color:var(--app-on-gradient)!important}
+  :root body[data-account=in] header .head-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}
+  :root body[data-account=in] header .head-actions>button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:8px!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in] #mainContent{margin:0!important;padding-top:var(--v86-shell-gap)!important;padding-bottom:16px!important}
+  :root body[data-account=in] #mainContent .layout{gap:var(--lm-layout-gap)!important;align-items:start!important;margin-top:0!important}
+  :root body[data-account=in] #accountCard.auth{margin-top:0!important;align-self:start!important}
+  :root body[data-account=in] #libraryArea{margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+  :root body[data-account=in] #libraryArea>.pad{margin:0!important;padding:0!important}
+  :root body[data-account=in] #libraryArea>.pad>.panel{margin:0!important;padding:0!important;min-width:0!important}
+ }
+ @media(min-width:1024px) and (max-width:1259px){:root body[data-account=in] header .header-context{display:none!important}}
+ :root body[data-account=in] #libraryArea :is(.dashboard-main-grid,.dashboard-metrics,.dashboard-insight-strip,.inventory-stats-grid,.inventory-dashboard-grid,.book-grid,.history-stats,.review-stats,.scan-auto-stat-grid,.circulation-form-modern,.v83-settings-grid){gap:var(--lm-panel-gap)!important}
+ :root body[data-account=in] #libraryArea :is(.dashboard-section-header,.inventory-panel-heading,.scan-review-heading){margin-block:var(--lm-form-gap)!important}
+ :root body[data-account=in] #libraryArea :is(.dashboard-surface,.inventory-workspace-card,.inventory-command-card,.scanned-data-card,.circulation-form-modern,.history-data-surface,.admin-directory-card,.public-settings-card){min-width:0!important;box-sizing:border-box!important;padding:var(--lm-card-padding)!important}
+ :root body[data-account=in] #libraryArea>.pad>.panel>:is(section,.section,.dashboard-main-grid,.dashboard-metrics,.inventory-stats-grid,.history-stats,.review-stats):not(.lm-workspace-hero){margin-block-start:0!important;margin-block-end:var(--lm-section-gap)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .inventory-secondary-section{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer{margin:0!important;padding:0!important;border:1px solid var(--border-default)!important;background:var(--surface-card)!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer>summary{box-sizing:border-box!important;min-height:44px!important;padding:10px var(--lm-card-padding)!important;gap:8px!important;margin:0!important;color:var(--text-primary)!important;background:transparent!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer>summary strong{font-size:.95rem!important;line-height:1.35!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer>summary small{font-size:.79rem!important;line-height:1.35!important;color:var(--text-muted)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer>summary .drawer-chevron{display:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer .inventory-dashboard-grid{padding:0 var(--lm-card-padding) var(--lm-card-padding)!important;margin:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .quick-add-drawer .manual-entry-section{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scanned-review-section{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-automation-workspace{container:lm-scan / inline-size;box-sizing:border-box!important;min-width:0!important;width:100%!important;margin:0!important;padding:var(--lm-card-padding)!important;border:1px solid var(--border-default)!important;background:var(--surface-card)!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .batch-body{display:grid!important;gap:var(--lm-section-gap)!important;min-width:0!important;margin:0!important;padding:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stephead{box-sizing:border-box!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;margin:0!important;padding:0 0 8px!important;border-bottom:1px solid var(--border-default)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stephead>div:first-child{min-width:0!important;gap:8px!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-step-index{flex:0 0 36px!important;width:36px!important;height:36px!important;color:var(--text-primary)!important;background:var(--surface-selected)!important;border-radius:var(--lm-radius-control)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stephead h4{font-size:1rem!important;line-height:1.35!important;margin:0!important;color:var(--text-primary)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stephead p{font-size:.8rem!important;line-height:1.4!important;margin:3px 0 0!important;color:var(--text-muted)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stephead button{min-height:44px!important;white-space:normal!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:var(--v86-upload-gap)!important;margin:0!important;padding:0!important;min-width:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice{box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:88px!important;height:auto!important;grid-column:auto!important;margin:0!important;padding:12px!important;text-align:left!important;background:var(--surface-raised)!important;background-image:none!important;border:1px solid var(--border-strong)!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important;color:var(--text-primary)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice:is([hidden],.responsive-camera-choice[hidden]){display:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice:is(:hover,:focus-within,:focus-visible){border-color:var(--text-accent)!important;background:var(--surface-selected)!important;transform:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-icon{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;color:var(--text-accent)!important;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;border-radius:var(--lm-radius-control)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-copy{display:grid!important;flex:1 1 0!important;min-width:0!important;gap:4px!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-copy strong{font-size:.95rem!important;line-height:1.35!important;color:var(--text-primary)!important;overflow-wrap:anywhere}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-copy small{font-size:.78rem!important;line-height:1.4!important;color:var(--text-muted)!important;overflow-wrap:anywhere}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-chevron{position:static!important;flex:none!important;margin-left:auto!important;color:var(--text-accent)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-inline-options{margin:0!important;padding:0!important;gap:var(--lm-form-gap)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;min-width:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple label{font-size:.84rem!important;color:var(--text-primary)!important;margin:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple input{box-sizing:border-box!important;min-height:44px!important;width:min(100%,300px)!important;max-width:100%!important;margin:0!important;padding:8px 10px!important;font-size:1rem!important;color:var(--text-primary)!important;background:var(--surface-input)!important;border-color:var(--border-strong)!important}
+ :root body[data-account=in] #libraryArea #shelfScan :is(.scan-auto-outcomes,.scan-auto-progress-shell,.scan-auto-cloud){margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-outcomes .scan-auto-stephead{margin-bottom:var(--lm-form-gap)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-stat{padding:10px!important;min-height:0!important;box-shadow:none!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-destinations{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:var(--lm-form-gap)!important}
+ :root body[data-account=in] #libraryArea #shelfScan .scan-auto-destinations button{flex:0 1 auto!important;min-height:44px!important;height:auto!important}
+ @container lm-scan (max-width:780px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+ @container lm-scan (max-width:460px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice{min-height:64px!important;padding:9px!important}:root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple input{width:100%!important}}
+ @media(min-width:1024px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
+}

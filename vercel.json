@@ -127,7 +127,8 @@
       "hotfix/v853-review-polish": false,
       "hotfix/v854-quick-tools": false,
       "hotfix/v855-mobile-visual-polish": false,
-      "hotfix/v856-review-command": false
+      "hotfix/v856-review-command": false,
+      "feature/v86-workspace-rhythm": false
     }
   },
   "buildCommand": "npm run build:css",
