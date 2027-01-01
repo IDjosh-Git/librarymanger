@@ -1,0 +1,3 @@
+# V8.15 Collection Overview
+
+Remove repeated Overview heading and introduction, move refresh and featured book to hero, use compact settings disclosure, and provide a dedicated administrator-only Collection Overview route linked from Collection snapshot. Move existing classification, quality, growth, shelf and borrowing analytics without duplicating data or IDs. Shared reporting period and account preferences remain intact. Export summary, classification, selected growth period, top shelves and most-borrowed results to Excel; no borrower identifiers. Expanded desktop sidebar increases exactly four CSS pixels, collapsed and mobile unchanged. No database migration or preview deployment.
