@@ -751,9 +751,9 @@
  }
 }
 @layer lm-workspace-rhythm{
- :root body[data-account=in] header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
- :root body[data-account=in] header::before,:root body[data-account=in] header::after{content:none!important;display:none!important}
- :root body[data-account=in] header .head{box-sizing:border-box!important;min-height:60px!important;height:auto!important;max-height:none!important;padding-block:max(8px,env(safe-area-inset-top,0px)) 8px!important;margin:0!important}
+ :root body[data-account=in]>header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
+ :root body[data-account=in]>header::before,:root body[data-account=in]>header::after{content:none!important;display:none!important}
+ :root body[data-account=in]>header .head{box-sizing:border-box!important;min-height:60px!important;height:auto!important;max-height:none!important;padding-block:max(8px,env(safe-area-inset-top,0px)) 8px!important;margin:0!important}
  :root body[data-account=in] #mainContent{position:relative!important;margin:0!important;padding-top:var(--v86-shell-gap)!important;padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))!important}
  :root body[data-account=in] #mainContent .layout{gap:var(--lm-layout-gap)!important;align-items:start!important;margin-top:0!important}
  :root body[data-account=in] #libraryArea{margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
@@ -763,32 +763,26 @@
  :root body[data-account=in] #dashboard .overview-toolbar{margin:0 0 var(--lm-section-gap)!important;padding:0!important}
  :root body[data-account=in] #accountCard .pad.auth-content{scrollbar-width:none!important}
  :root body[data-account=in] #accountCard .pad.auth-content::-webkit-scrollbar{width:0;height:0;display:none}
- @media(max-width:1023px){:root body[data-account=in] header .head{flex-wrap:wrap!important}:root body[data-account=in] header .brand-wordmark p{display:none!important}:root body[data-account=in] #mainContent .layout{display:flex!important;flex-direction:column!important}:root body[data-account=in] #libraryArea{width:100%!important}}
+ @media(max-width:1023px){:root body[data-account=in]>header .head{flex-wrap:wrap!important}:root body[data-account=in]>header .brand-wordmark p{display:none!important}:root body[data-account=in] #mainContent .layout{display:flex!important;flex-direction:column!important}:root body[data-account=in] #libraryArea{width:100%!important}}
  @media(min-width:1024px){:root body[data-account=in] #mainContent .layout{display:grid!important;grid-template-columns:minmax(0,clamp(218px,19vw,280px)) minmax(0,1fr)!important}}
  :root[data-keyboard-open=true] body[data-account=in] #mainContent{padding-bottom:24px!important}
 
  @media(min-width:1024px){
-  :root body[data-account=in] header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
-  :root body[data-account=in] header::before,:root body[data-account=in] header::after{content:none!important;display:none!important}
-  :root body[data-account=in] header .head{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;min-height:64px!important;height:auto!important;max-height:none!important;padding-block:8px!important;margin:0!important}
-  :root body[data-account=in] header .brand{display:flex!important;align-items:center!important;flex:1 1 240px!important;gap:10px!important;min-width:0!important;margin:0!important;padding:0!important}
-  :root body[data-account=in] header .brand .logo{flex:0 0 40px!important;width:40px!important;height:40px!important;max-width:40px!important;margin:0!important}
-  :root body[data-account=in] header .brand-wordmark{min-width:0!important;max-width:100%!important}
-  :root body[data-account=in] header .brand-wordmark h1{font-size:clamp(1.1rem,1.5vw,1.5rem)!important;line-height:1.25!important;margin:0!important;color:var(--app-on-gradient)!important}
-  :root body[data-account=in] header .brand-wordmark .brand-overline{font-size:.65rem!important;line-height:1.25!important;margin:0 0 2px!important;color:var(--app-on-gradient)!important}
-  :root body[data-account=in] header .brand-wordmark p{display:none!important}
-  :root body[data-account=in] header .header-context{flex:0 1 auto!important;min-width:0!important;max-width:220px!important;padding:0!important;margin:0!important;color:var(--app-on-gradient)!important}
-  :root body[data-account=in] header .header-context :is(span,strong){color:var(--app-on-gradient)!important}
-  :root body[data-account=in] header .head-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}
-  :root body[data-account=in] header .head-actions>button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:8px!important;color:var(--app-on-gradient)!important}
-  :root body[data-account=in] #mainContent{margin:0!important;padding-top:var(--v86-shell-gap)!important;padding-bottom:16px!important}
-  :root body[data-account=in] #mainContent .layout{gap:var(--lm-layout-gap)!important;align-items:start!important;margin-top:0!important}
+  :root body[data-account=in]>header .head{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;min-height:64px!important;height:auto!important;max-height:none!important;padding-block:8px!important;margin:0!important}
+  :root body[data-account=in]>header .brand{display:flex!important;align-items:center!important;flex:1 1 240px!important;gap:10px!important;min-width:0!important;margin:0!important;padding:0!important}
+  :root body[data-account=in]>header .brand .logo{flex:0 0 40px!important;width:40px!important;height:40px!important;max-width:40px!important;margin:0!important}
+  :root body[data-account=in]>header .brand-wordmark{min-width:0!important;max-width:100%!important}
+  :root body[data-account=in]>header .brand-wordmark h1{font-size:clamp(1.1rem,1.5vw,1.5rem)!important;line-height:1.25!important;margin:0!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in]>header .brand-wordmark .brand-overline{font-size:.65rem!important;line-height:1.25!important;margin:0 0 2px!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in]>header .brand-wordmark p{display:none!important}
+  :root body[data-account=in]>header .header-context{flex:0 1 auto!important;min-width:0!important;max-width:220px!important;padding:0!important;margin:0!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in]>header .header-context :is(span,strong){color:var(--app-on-gradient)!important}
+  :root body[data-account=in]>header .head-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}
+  :root body[data-account=in]>header .head-actions>button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:8px!important;color:var(--app-on-gradient)!important}
+  :root body[data-account=in] #mainContent{padding-bottom:16px!important}
   :root body[data-account=in] #accountCard.auth{margin-top:0!important;align-self:start!important}
-  :root body[data-account=in] #libraryArea{margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
-  :root body[data-account=in] #libraryArea>.pad{margin:0!important;padding:0!important}
-  :root body[data-account=in] #libraryArea>.pad>.panel{margin:0!important;padding:0!important;min-width:0!important}
  }
- @media(min-width:1024px) and (max-width:1259px){:root body[data-account=in] header .header-context{display:none!important}}
+ @media(min-width:1024px) and (max-width:1259px){:root body[data-account=in]>header .header-context{display:none!important}}
  :root body[data-account=in] #libraryArea :is(.dashboard-main-grid,.dashboard-metrics,.dashboard-insight-strip,.inventory-stats-grid,.inventory-dashboard-grid,.book-grid,.history-stats,.review-stats,.scan-auto-stat-grid,.circulation-form-modern,.v83-settings-grid){gap:var(--lm-panel-gap)!important}
  :root body[data-account=in] #libraryArea :is(.dashboard-section-header,.inventory-panel-heading,.scan-review-heading){margin-block:var(--lm-form-gap)!important}
  :root body[data-account=in] #libraryArea :is(.dashboard-surface,.inventory-workspace-card,.inventory-command-card,.scanned-data-card,.circulation-form-modern,.history-data-surface,.admin-directory-card,.public-settings-card){min-width:0!important;box-sizing:border-box!important;padding:var(--lm-card-padding)!important}

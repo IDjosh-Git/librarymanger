@@ -11,7 +11,7 @@ test('all HTML pages load the current shared theme after their base stylesheet',
   const html=read(page);
   const theme=html.indexOf('assets/library-theme-rc62.css?v=rc65');
   assert.ok(theme>=0,`${page}: shared theme missing`);
-  const base=[...html.matchAll(/assets\/(?:library-manager-v542|reading-v542|book-of-week-v542)\.css\?v=(?:rc65|v832)/g)].map(x=>x.index);
+  const base=[...html.matchAll(/assets\/(?:library-manager-v542|reading-v542|book-of-week-v542)\.css\?v=(?:rc65|v832|v86)/g)].map(x=>x.index);
   assert.ok(base.length&&base.every(i=>i<theme),`${page}: theme must follow base CSS`);
   assert.ok(html.includes('assets/library-theme-rc65-contrast.css?v=rc66'),`${page}: contrast fixes missing`);
   assert.ok(html.includes('assets/library-theme-rc68-ai-layout.css?v=rc68'),`${page}: RC68 AI layout missing`);
@@ -78,9 +78,9 @@ test('shared layout aligns page containers and fits default desktop inventory co
  assert.match(css,/width: 100% !important;\s*min-width: 100% !important;\s*max-width: none !important;\s*table-layout: auto !important/);
  for(const page of pages){
   const html=read(page);
-  assert.ok(html.indexOf('assets/library-layout-rc90.css?v=rc90')>html.indexOf('assets/library-workflow.css?v=3'),`${page}: shared layout must load after the existing page overrides`);
+  assert.ok(html.indexOf('assets/library-layout-rc90.css?v=')>html.indexOf('assets/library-workflow.css?v=3'),`${page}: shared layout must load after the existing page overrides`);
  }
- assert.ok(read('sw.js').includes('/assets/library-layout-rc90.css?v=rc90'));
+ assert.ok(read('sw.js').includes('/assets/library-layout-rc90.css?v=v86'));
 });
 
 test('RC70 notification hero fix loads after responsive styles and is scoped',()=>{
