@@ -16,12 +16,12 @@ const mockSupabase='('+function(settings,pick){
  const uid='00000000-0000-0000-0000-000000000001';
  const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
  const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
- const loans=[];window.__fixtureCalls=[];
+ const loans=[];const reservations=role?[{id:'fixture-reservation',member_user_id:uid,book_record_id:'fixture-copy',status:'waiting',created_at:'2026-12-01T00:00:00Z'}]:[];window.__fixtureCalls=[];
  const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'Re a = % 4 —— 4 — = ¢ i OR — BA WW Rh TN g TE NR',authors:'',barcode:'156098693X',error:'Conflicting ISBN catalogue records.',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
   const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;if(table==='library_app_settings'&&window.__fixtureBrandRestricted)return {data:null,error:{status:402,message:'Project restricted'}};return {data:table==='library_app_settings'?settings:null,error:null};};
-  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
+  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_reservations'?reservations.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
   return p;
@@ -31,6 +31,12 @@ const mockSupabase='('+function(settings,pick){
     from:query,rpc:async(name,args)=>{
       window.__fixtureCalls.push({name,args});
       if(name==='library_resolve_my_role')return {data:role,error:null};
+      if(name==='library_my_reservations')return {data:reservations.map(x=>({...x})),error:null};
+      if(name==='library_cancel_my_reservation'||name==='library_admin_close_reservation'){
+       const record=reservations.find(x=>x.id===args.p_id);
+       if(!record||(name==='library_admin_close_reservation'&&(role!=='admin'||record.status!==args.p_expected)))return {data:false,error:null};
+       record.status=args.p_target||'cancelled';return {data:true,error:null};
+      }
       if(name==='library_lend_copy_atomic'){
        const book=books.find(x=>x.record_id===args.p_record_id);
        if(!['admin','user'].includes(role)||!book||book.book_status!=='Available')return {data:null,error:{message:'Unavailable'}};
@@ -307,7 +313,19 @@ async function run(){
    await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
-   await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});assert.equal(await page.locator('[data-reservation-filter]').count(),6);if(role==='admin')assert(await page.locator('.v813-reservation-admin').isVisible());else assert(await page.locator('.v813-reservation-admin').isHidden());await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
+   await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});assert.equal(await page.locator('[data-reservation-filter]').count(),6);if(role==='admin')assert(await page.locator('.v813-reservation-admin').isVisible());else assert(await page.locator('.v813-reservation-admin').isHidden());const cancelReservation=page.locator('.reservation-history-row .reservation-cancel').first();
+   await cancelReservation.waitFor({state:'visible'});
+   await cancelReservation.click();const confirmation=page.locator('#v813ReservationConfirm');
+   await confirmation.waitFor({state:'visible'});assert.equal(await confirmation.locator('h2').textContent(),'Cancel reservation?');
+   assert(await confirmation.getByRole('button',{name:'Keep reservation'}).evaluate(el=>document.activeElement===el));
+   await page.keyboard.press('Escape');await confirmation.waitFor({state:'hidden'});
+   assert(await cancelReservation.evaluate(el=>document.activeElement===el),'cancel action focus restored');
+   assert.equal(await page.evaluate(()=>window.__fixtureCalls.filter(c=>c.name==='library_cancel_my_reservation').length),0);
+   await cancelReservation.click();await confirmation.waitFor({state:'visible'});await visual(page,role+'-v813-reservation-confirm');
+   await confirmation.getByRole('button',{name:'Cancel reservation',exact:true}).click();
+   await page.locator('.reservation-history-row').getByText(/Cancelled/).waitFor({state:'visible'});
+   assert.equal(await page.evaluate(()=>window.__fixtureCalls.filter(c=>c.name==='library_cancel_my_reservation').length),1);
+   await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
    await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');const navIcon=await page.locator('#workspaceNavigation .tab:visible .app-icon').first().evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,opacity:getComputedStyle(el).opacity,visibility:getComputedStyle(el).visibility}));assert(navIcon.width>=18&&navIcon.height>=18&&navIcon.opacity==='1'&&navIcon.visibility==='visible','V813 visible compact navigation icon '+JSON.stringify(navIcon));const compact=await page.locator('#accountCard').boundingBox();assert(compact.width<=88,'V87 compact navigation '+JSON.stringify(compact));await visual(page,role+'-desktop-nav-collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
