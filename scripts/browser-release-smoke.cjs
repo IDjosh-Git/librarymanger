@@ -437,6 +437,7 @@ async function run(){
       for(const size of ['standard','xlarge']){
        await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
        const geometry=await tools.evaluate(el=>{const r=el.getBoundingClientRect(),controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {id:x.id,height:b.height,left:b.left,right:b.right};});return {left:r.left,right:r.right,controls,overflow:document.documentElement.scrollWidth-innerWidth,bulkOpen:el.querySelector('#reviewBulkTools').open};});
+       assert(await page.evaluate(()=>document.getElementById('reviewQueueTools').getBoundingClientRect().top<document.getElementById('batchResults').getBoundingClientRect().top),'V814 review toolbar precedes queue');
        assert(geometry.left>=-2&&geometry.right<=width+2&&geometry.overflow<=3&&geometry.bulkOpen&&geometry.controls.every(c=>c.height>=43&&c.left>=geometry.left-2&&c.right<=geometry.right+2),'V856 review toolbar '+JSON.stringify({engine,mode,width,size,geometry}));
        console.log('V856 REVIEW TOOLS',JSON.stringify({engine,mode,width,size,controls:geometry.controls.length}));
        if(size==='standard'&&(width===390||width===1440)){await tools.scrollIntoViewIfNeeded();await visual(page,'review-tools-'+mode+'-'+width);await auditPage(page,'Review tools '+mode+' '+width);}
@@ -628,6 +629,14 @@ async function run(){
     await page.locator('#viewAuto').click();await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='grid');
     assert(await page.locator('#bookTable .book-card').count()>0,'mobile Auto displays cards');
     await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='table');assert(await page.locator('#bookTable table').count()>0,'desktop Auto displays table');
+    const gridCell=page.locator('#bookTable td[data-label="Title"] .v814-cell-value').first();await gridCell.waitFor({state:'visible'});await gridCell.click();const edit=page.locator('#bookTable input[data-inventory-edit="title"]').first();await edit.waitFor({state:'visible'});assert.equal(await edit.inputValue(),'Validation Copy');await page.keyboard.press('Escape');await gridCell.waitFor({state:'visible'});
+    const handle=page.locator('#bookTable th[data-label="Title"] .v813-column-resize');await handle.waitFor({state:'visible'});const handleStyle=await handle.evaluate(el=>({width:el.getBoundingClientRect().width,bg:getComputedStyle(el).backgroundImage,radius:getComputedStyle(el).borderRadius}));assert(handleStyle.width<=15&&handleStyle.bg==='none'&&handleStyle.radius==='0px','V814 resize handle '+JSON.stringify(handleStyle));
+    await page.locator('#bookTable').scrollIntoViewIfNeeded();await visual(page,'v814-inventory-table-desktop');
+    await page.locator('#viewTable').click();await page.setViewportSize({width:390,height:844});
+    await page.waitForFunction(()=>!Array.from(document.querySelectorAll('#bookTable .v813-column-resize')).some(el=>el.getClientRects().length));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'V814 forced mobile table containment');
+    await page.locator('#bookTable').scrollIntoViewIfNeeded();await visual(page,'v814-inventory-table-mobile');
+    await page.setViewportSize({width:1440,height:900});
     await page.locator('#viewGrid').click();await page.setViewportSize({width:320,height:568});assert.equal(await page.locator('#inventoryCatalog').getAttribute('data-inventory-view'),'grid');
     await page.setViewportSize({width:960,height:720});await page.locator('#mobileMenuToggle').click();assert(await page.locator('#mobileNavSheet').isVisible(),'tablet navigation sheet');await page.locator('#mobileMenuClose').click();
     await page.locator('[data-tab="shelfScan"]').first().evaluate(el=>el.click());assert(await page.locator('#takeCoverPhoto').isVisible());assert.equal(await page.locator('#inventoryCamera').getAttribute('capture'),'environment');
