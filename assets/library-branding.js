@@ -183,6 +183,7 @@
  '--text-muted-on-dark':readableInk(c,[DARK_SURFACES[0]]),
  '--action-primary-hover':actionHover.background,'--action-primary-hover-text':actionHover.foreground,
  '--surface-hover':soft,'--surface-overlay':blend(page,text,.42),
+ '--nav-selected-ink':readableInk(text,[softStrong]),'--nav-hover-ink':readableInk(text,[soft]),'--nav-selected-accent':readableInk(readableAccent,[softStrong]),'--nav-hover-accent':readableInk(readableAccent,[soft]),
  '--chart-complete':chartColors[0],'--chart-partial':chartColors[1],'--chart-missing':chartColors[2],
  '--chart-1':chartColors[3],'--chart-2':chartColors[4],
  '--shadow-color':dark?'rgba(0,0,0,.30)':'rgba(0,0,0,.12)',

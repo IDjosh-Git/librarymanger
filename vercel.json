@@ -147,7 +147,8 @@
       "feature/v814-data-grid": false,
       "hotfix/v814-overview-hero": false,
       "feature/v815-collection-overview": false,
-      "feature/v816-mobile-navigation": false
+      "feature/v816-mobile-navigation": false,
+      "hotfix/v816-navigation-quality": false
     }
   },
   "buildCommand": "npm run build:css",
