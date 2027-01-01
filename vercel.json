@@ -48,6 +48,15 @@
           "value": "no-store, max-age=0"
         }
       ]
+    },
+    {
+      "source": "/release.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
+      ]
     }
   ],
   "functions": {
@@ -130,7 +139,8 @@
       "hotfix/v856-review-command": false,
       "feature/v86-workspace-rhythm": false,
       "hotfix/v861-visual-cleanup": false,
-      "feature/v87-unified-workspace": false
+      "feature/v87-unified-workspace": false,
+      "feature/v88-dashboard-ai-management": false
     }
   },
   "buildCommand": "npm run build:css",

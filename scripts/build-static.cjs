@@ -59,13 +59,19 @@ function build(root,output){
  fs.cpSync(path.join(root,'assets'),path.join(out,'assets'),{recursive:true});
  scaleCopiedStyles(path.join(out,'assets'));
  fs.copyFileSync(path.join(root,'manifest.webmanifest'),path.join(out,'manifest-fallback.webmanifest'));
+ const releaseHash=crypto.createHash('sha256');
+ function addReleaseFiles(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())addReleaseFiles(f);else if(e.isFile()){releaseHash.update(path.relative(rootPath,f));releaseHash.update(fs.readFileSync(f));}}}
+ for(const folder of ['assets','api','lib'])addReleaseFiles(path.join(rootPath,folder));
+ for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
+ const release=releaseHash.digest('hex').slice(0,32);
+ fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release}));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');
   const result=bundlePage(scaleHtmlTypography(html),p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
   for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
   for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
-  fs.writeFileSync(path.join(out,page),result.html);
+  fs.writeFileSync(path.join(out,page),result.html.replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles});
  }
  let sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
@@ -74,7 +80,7 @@ function build(root,output){
  const existing=[...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
  const cached=[...new Set([...existing.filter(x=>!originals.has(x)||retained.has(x)),...retained,...bundleNames])];
  sw=sw.replace(match[0],'const LOCAL='+JSON.stringify(cached)+';');
- const cacheSuffix=hash([...bundleNames].sort().join('|'));
+ const cacheSuffix=hash(release+'|'+[...bundleNames].sort().join('|'));sw=sw.replace('__LM_RELEASE__',release);
  sw=sw.replace(/(lm-app-shell-[a-zA-Z0-9-]+)/g,'$1-build-'+cacheSuffix);
  fs.writeFileSync(path.join(out,'sw.js'),sw);
  return report;

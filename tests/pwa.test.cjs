@@ -25,8 +25,8 @@ test('offline navigation returns a dedicated no-store error instead of cached ap
 test('all app pages load shared connection-state assets',()=>{
  for(const path of ['index.html','book-of-the-week.html','reading-guide.html']){
   const html=fs.readFileSync(path,'utf8');
-  assert.match(html,/src="\/assets\/pwa-install\.js"/);
-  assert.match(html,/href="\/assets\/connection-state\.css"/);
+  assert.match(html,/src="\/assets\/pwa-install\.js(?:\?v=[^"]+)?"/);
+  assert.match(html,/href="\/assets\/connection-state\.css(?:\?v=[^"]+)?"/);
  }
  const sw=fs.readFileSync('sw.js','utf8');assert.match(sw,/\/assets\/connection-state\.css/);
 });
@@ -46,3 +46,16 @@ test('manifest retains verified release branding on a restricted live API and ac
 });
 
 test('mobile metadata upgrades the complete legacy preset without changing custom colours',()=>{const {manifest}=require('../lib/endpoint-mobile-branding.cjs');assert.equal(manifest({primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#f6f7f9'}).theme_color,'#123ba6');assert.equal(manifest({primary_color:'#03267c',secondary_color:'#1669f8',contrast_color:'#123456'}).theme_color,'#03267c');});
+
+test('release updater defers active work, refreshes once, and never reloads on same release',async()=>{
+ const source=fs.readFileSync('assets/pwa-install.js','utf8'),old='a'.repeat(32),next='b'.repeat(32);
+ let remote=old,now=0,reloads=0,busy=true,notice=null;
+ const listeners={},intervals=[],storage=new Map(),span={},button={};
+ const document={readyState:'complete',hidden:false,querySelector:s=>s.startsWith('meta')?{content:old}:null,addEventListener:(n,f)=>listeners['doc:'+n]=f,getElementById:id=>id==='lm-connection-dialog'?{}:notice,createElement:()=>({setAttribute(){},querySelector:s=>s==='span'?span:button,remove(){notice=null}}),body:{append(el){notice=el}}};
+ const window={isSecureContext:true,LibraryUpdateCanReload:()=>!busy,addEventListener:(n,f)=>listeners[n]=f,confirm:()=>true};
+ vm.runInNewContext(source,{document,window,navigator:{onLine:true},Date:{now:()=>now},fetch:async()=>({ok:true,json:async()=>({release:remote})}),AbortSignal,console,setInterval:f=>intervals.push(f),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{reload:()=>reloads++}});
+ const tick=async()=>{await new Promise(setImmediate);await new Promise(setImmediate)};
+ await tick();assert.equal(reloads,0);assert.equal(notice,null);
+ remote=next;now=10000;listeners.focus();await tick();assert.equal(reloads,0);assert.equal(button.disabled,true);assert.match(span.textContent,/Finish your work/);
+ busy=false;intervals[1]();await tick();assert.equal(reloads,1);intervals[1]();await tick();assert.equal(reloads,1);
+});

@@ -36,7 +36,7 @@
 <script src="assets/scanned-books.js"></script>
 <script src="assets/inventory-grouping.js?v=5.36.0"></script>
 <script src="assets/inventory-column-filters.js"></script>
-<script src="assets/dashboard-metrics.js"></script>
+<script src="assets/dashboard-metrics.js?v=v88"></script>
 <script src="assets/overdue-notifications.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
 
@@ -66,7 +66,7 @@
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
-<script defer src="assets/book-guide.js?v=v87"></script>
+<script defer src="assets/book-guide.js?v=v89-3"></script>
 <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=v861">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
@@ -288,13 +288,13 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-layout-rc90.css?v=v86">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="/assets/connection-state.css">
+<link rel="stylesheet" href="/assets/connection-state.css?v=v89-2">
 <link rel="stylesheet" href="assets/library-v8-defaults.css?v=1-v833">
 <link rel="stylesheet" href="assets/library-v8-theme.css?v=2">
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=2">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=26">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=28">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -491,6 +491,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <section class="card" id="libraryArea" hidden><div class="pad"><div id="workspaceQuickTools" class="workspace-quick-tools" role="group" aria-label="Library quick tools" hidden><button type="button" id="quickAssistant" data-quick-launch="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Library assistant</span></button><button type="button" id="quickReservations" data-quick-launch="memberReservationsOpen" aria-controls="memberReservationsBackdrop" aria-expanded="false" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M5 4.5c2.6-1.2 5.1-.8 7 1 1.9-1.8 4.4-2.2 7-1v14c-2.6-1.2-5.1-.8-7 1-1.9-1.8-4.4-2.2-7-1v-14ZM12 5.5v14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 8v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.6"/></svg><span>Reservations</span></button></div>
 <div id="dashboard" class="panel active dashboard-panel">
  <div class="overview-toolbar"><div class="overview-intro"><span class="overview-kicker"><span class="overview-live-dot"></span> LIBRARY CONTROL CENTER</span><h2>Overview</h2><p>Your collection, circulation and priorities in one clear view.</p></div><div class="overview-toolbar-actions"><button type="button" class="overview-refresh" id="dashboardRefresh"><svg class="app-icon"><use href="assets/icons.svg#refresh"></use></svg> Refresh</button><a href="book-of-the-week.html" class="overview-spotlight-action">✦ Featured book <span aria-hidden="true">↗</span></a></div></div>
+ <details id="dashboardPersonalize" class="dashboard-surface v88-personalize"><summary>Customize overview</summary><div class="v88-dashboard-options"><label for="dashboardPeriod">Reporting period <select id="dashboardPeriod"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label><label><input type="checkbox" data-dashboard-widget="growth" checked> Collection additions</label><label><input type="checkbox" data-dashboard-widget="activity" checked> Recent activity and shortcuts</label><label><input type="checkbox" data-dashboard-widget="insights" checked> Collection intelligence</label><button type="button" id="dashboardResetView" class="light">Reset layout</button><small>Preferences sync to your account when online. <span id="dashboardSyncStatus" role="status"></span></small></div></details>
  <section class="dashboard-hero lm-workspace-hero">
   <div class="dashboard-hero-copy lm-hero-content">
    <span class="eyebrow">TODAY AT THE LIBRARY</span>
@@ -523,7 +524,8 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
    <div class="dashboard-priority-actions"><button type="button" data-dashboard-action="attention" class="light">Review book details <svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button><button type="button" data-dashboard-action="overdue" class="light">View overdue loans <svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg></button></div>
   </section>
  </div>
- <div class="dashboard-main-grid dashboard-lower-grid">
+ <section class="dashboard-surface v88-growth" data-dashboard-section="growth" aria-labelledby="dashboardGrowthTitle"><div class="dashboard-card-heading"><div><span class="eyebrow">COLLECTION ADDITIONS</span><h3 id="dashboardGrowthTitle">New copies over time</h3></div><strong id="dashboardGrowthTotal">0</strong></div><div id="dashboardGrowth" class="v88-growth-bars" role="img" aria-label="Daily additions"></div><p class="dashboard-chart-note">Based on creation dates of copies currently in the inventory, not historical net growth.</p></section>
+ <div class="dashboard-main-grid dashboard-lower-grid" data-dashboard-section="activity">
   <section class="dashboard-surface dashboard-activity" aria-labelledby="dashboardActivityTitle"><div class="dashboard-card-heading"><div><span class="eyebrow">LATEST CHANGES</span><h3 id="dashboardActivityTitle">Recent activity</h3></div><button type="button" class="dashboard-link" data-dashboard-action="history">Loan history →</button></div><div id="dashboardActivity" class="dashboard-activity-list"><p class="dashboard-empty">Activity will appear after you add or lend books.</p></div></section>
   <section class="dashboard-surface dashboard-quick-actions" aria-labelledby="dashboardActionsTitle"><div class="dashboard-card-heading"><div><span class="eyebrow">WORKSPACE SHORTCUTS</span><h3 id="dashboardActionsTitle">Quick actions</h3></div></div>
    <div class="dashboard-shortcut-grid">
@@ -534,7 +536,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
    </div><div class="dashboard-copy-summary"><h4>Copy availability</h4><div class="dashboard-progress" role="img" id="dashboardCopyBar" aria-label="Available versus borrowed copies"><span id="dashboardAvailableBar"></span><span id="dashboardBorrowedBar"></span></div><p id="dashboardCopySummary">No physical copies recorded yet.</p></div>
   </section>
  </div>
- <details class="overview-insights-disclosure" id="overviewInsights"><summary><span class="overview-insights-summary-icon"><svg class="app-icon"><use href="assets/icons.svg#grid"></use></svg></span><span><strong>Explore collection intelligence</strong><small>Catalog quality, shelves, upcoming returns and popular books</small></span></summary><div class="overview-insights-content"><div class="dashboard-section-header dashboard-insights-label"><div><span class="eyebrow">DEEPER INSIGHTS</span><h3>Collection intelligence</h3></div><span class="dashboard-data-note">Based on saved catalog and loan records</span></div>
+ <details class="overview-insights-disclosure" id="overviewInsights" data-dashboard-section="insights"><summary><span class="overview-insights-summary-icon"><svg class="app-icon"><use href="assets/icons.svg#grid"></use></svg></span><span><strong>Explore collection intelligence</strong><small>Catalog quality, shelves, upcoming returns and popular books</small></span></summary><div class="overview-insights-content"><div class="dashboard-section-header dashboard-insights-label"><div><span class="eyebrow">DEEPER INSIGHTS</span><h3>Collection intelligence</h3></div><span class="dashboard-data-note">Based on saved catalog and loan records</span></div>
  <div class="dashboard-main-grid dashboard-analytics-grid">
   <section class="dashboard-surface dashboard-health" aria-labelledby="dashboardHealthTitle">
    <div class="dashboard-card-heading"><div><span class="eyebrow">DATA COMPLETENESS</span><h3 id="dashboardHealthTitle">Catalog health</h3></div><button type="button" class="dashboard-link" data-dashboard-action="attention">Improve details →</button></div>
@@ -978,7 +980,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <script src="assets/automation-centre.js?v=6.0.0-rc99"></script>
 <script src="assets/operations-integration.js?v=6.0.0-rc99"></script>
 <script src="assets/member-reservations.js?v=6.0.0-rc19"></script>
-<script src="assets/daily-visit-register.js?v=6.0.0-rc99"></script>
+<script src="assets/daily-visit-register.js?v=v89"></script>
 <script src="assets/lending-catalogue.js?v=5.46.0"></script>
 <script src="assets/inventory-display.js?v=2"></script>
 <script>
@@ -1154,7 +1156,7 @@ function jumpInventorySection(id){
 $('jumpCatalog').addEventListener('click',()=>jumpInventorySection('inventoryCatalog'));
 $('jumpQuickAdd').addEventListener('click',()=>{$('quickAddDrawer').open=true;jumpInventorySection('inventoryQuickAdd')});
 $('columnFiltersClose').addEventListener('click',()=>setColumnFiltersOpen(false));
-function resetAccountState(){window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
+function resetAccountState(){dashboardPrefOwner=null;dashboardPrefSequence++;window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
 function authRedirectOptions(){if(!/^https?:$/.test(location.protocol))return {};return {emailRedirectTo:location.origin+location.pathname}}
 function isBackendQuotaError(e){
  const code=String(e?.code||e?.error_code||'');
@@ -1919,9 +1921,28 @@ function renderBooks(){
  renderPager('bookPager',bookPage,pages,p=>{bookPage=p;renderBooks();$('bookTable').scrollIntoView({block:'start',behavior:'smooth'})});
 }
 
+let dashboardPrefOwner=null,dashboardPrefSequence=0,dashboardPrefSave=Promise.resolve(),dashboardPrefPending=0;
+async function syncDashboardPreferences(){const owner=session?.user?.id;if(!owner||!isAdmin()||dashboardPrefOwner===owner)return;dashboardPrefOwner=owner;const seq=dashboardPrefSequence;try{const r=await fetch('/api/library-ai-history?preferences=1',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(session?.user?.id!==owner||seq!==dashboardPrefSequence)return;if(data.dashboard){localStorage.setItem('lm-dashboard-v88:'+owner,JSON.stringify(data.dashboard));renderDashboard()}$('dashboardSyncStatus').textContent='Synced.'}catch{if(session?.user?.id===owner){dashboardPrefOwner=null;$('dashboardSyncStatus').textContent='Local preferences only; cloud unavailable.'}}}
+function dashboardPreferences(){
+ const defaults={days:7,growth:true,activity:true,insights:true};if(!session?.user?.id||!isAdmin())return defaults;
+ try{const p=JSON.parse(localStorage.getItem('lm-dashboard-v88:'+session.user.id)||'{}');return {days:LibraryDashboardMetrics.periodDays(p.days),growth:p.growth!==false,activity:p.activity!==false,insights:p.insights!==false}}catch{return defaults}
+}
+function saveDashboardPreferences(reset=false){
+ if(!session?.user?.id||!isAdmin())return;
+ const p={days:LibraryDashboardMetrics.periodDays($('dashboardPeriod').value)};
+ for(const input of document.querySelectorAll('[data-dashboard-widget]'))p[input.dataset.dashboardWidget]=input.checked;
+ try{localStorage.setItem('lm-dashboard-v88:'+session.user.id,JSON.stringify(reset?{days:7,growth:true,activity:true,insights:true}:p))}catch{if(reset){$('dashboardPeriod').value='7';document.querySelectorAll('[data-dashboard-widget]').forEach(el=>el.checked=true)}}
+ const owner=session.user.id,token=session.access_token,seq=++dashboardPrefSequence,desired=reset?{days:7,growth:true,activity:true,insights:true}:p;
+ $('dashboardSyncStatus').textContent='Saving…';
+ dashboardPrefPending++;dashboardPrefSave=dashboardPrefSave.catch(()=>{}).then(async()=>{try{const r=await fetch('/api/library-ai-history?preferences=1',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({dashboard:desired}),cache:'no-store'});if(!r.ok)throw Error();if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Synced.'}catch{if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Saved locally; cloud unavailable.'}finally{dashboardPrefPending--}});
+ renderDashboard()
+}
 function renderDashboard(){
+ void syncDashboardPreferences();const prefs=dashboardPreferences();$('dashboardPeriod').value=String(prefs.days);
+ for(const input of document.querySelectorAll('[data-dashboard-widget]'))input.checked=prefs[input.dataset.dashboardWidget];
+ for(const section of document.querySelectorAll('[data-dashboard-section]'))section.hidden=!prefs[section.dataset.dashboardSection];
  const groups=inventoryGroups().map(g=>({...g,quality:inventoryGroupQuality(g)}));
- const m=LibraryDashboardMetrics.calculate(books,loans,today(),groups.map(g=>({...g,quality:inventoryGroupQuality(g)})));m.attentionBooks=books.filter(b=>bookQuality(b).attention).length;
+ const m=LibraryDashboardMetrics.calculate(books,loans,today(),groups.map(g=>({...g,quality:inventoryGroupQuality(g)})),prefs.days);m.attentionBooks=books.filter(b=>bookQuality(b).attention).length;
  const fields={dashDistinctBooks:m.distinctBooks,dashTotalCopies:m.totalCopies,dashAvailableCopies:m.availableCopies,dashBorrowedCopies:m.borrowedCopies,dashAttentionBooks:m.attentionBooks,dashOverdueLoans:m.overdueLoans,dashDueSoonLoans:m.dueSoonLoans};
  Object.entries(fields).forEach(([id,value])=>{$(id).textContent=Number(value).toLocaleString('en-US')});
  $('dashboardUpdated').textContent=`${m.totalCopies} physical ${m.totalCopies===1?'copy':'copies'} · ${m.distinctBooks} distinct ${m.distinctBooks===1?'book':'books'}`;
@@ -1929,12 +1950,19 @@ function renderDashboard(){
  $('dashboardTrend').innerHTML=m.trend.map(d=>{
    const borrowedHeight=d.borrowed?Math.max(8,Math.round(d.borrowed/maximum*100)):0;
    const returnedHeight=d.returned?Math.max(8,Math.round(d.returned/maximum*100)):0;
-   const label=new Date(d.date+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'short',timeZone:'UTC'});
+   const label=new Date(d.date+'T12:00:00Z').toLocaleDateString(undefined,prefs.days===7?{weekday:'short',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
    return `<div class="dashboard-chart-day" aria-label="${esc(d.date)}: ${d.borrowed} borrowed, ${d.returned} returned"><div class="dashboard-chart-bars"><span class="dashboard-chart-bar borrowed-bar" style="height:${borrowedHeight}%" title="${esc(d.date)}: ${d.borrowed} borrowed"></span><span class="dashboard-chart-bar returned-bar" style="height:${returnedHeight}%" title="${esc(d.date)}: ${d.returned} returned"></span></div><span class="dashboard-chart-daylabel">${esc(label)}</span></div>`;
  }).join('');
  const borrowedWeek=m.trend.reduce((n,d)=>n+d.borrowed,0),returnedWeek=m.trend.reduce((n,d)=>n+d.returned,0);
- $('dashboardTrend').setAttribute('aria-label',`Past seven days: ${borrowedWeek} loans and ${returnedWeek} returns`);
- $('dashboardTrendMeta').textContent=`${borrowedWeek} ${borrowedWeek===1?'loan':'loans'} and ${returnedWeek} ${returnedWeek===1?'return':'returns'} recorded in the last seven days.`;
+ $('dashboardTrendTitle').textContent='Last '+prefs.days+' days';
+ $('dashboardTrend').style.setProperty('--v88-days',String(prefs.days));
+ $('dashboardTrend').setAttribute('aria-label',`Past ${prefs.days} days: ${borrowedWeek} loans and ${returnedWeek} returns`);
+ $('dashboardTrendMeta').textContent=`${borrowedWeek} loans and ${returnedWeek} returns recorded in the last ${prefs.days} days.`;
+ const totalAdded=m.growth.reduce((n,d)=>n+d.added,0),maxAdded=Math.max(1,...m.growth.map(d=>d.added));
+ $('dashboardGrowthTotal').textContent=totalAdded.toLocaleString('en-US')+' added';
+ $('dashboardGrowth').style.setProperty('--v88-days',String(prefs.days));
+ $('dashboardGrowth').setAttribute('aria-label',totalAdded+' currently held copies added in '+prefs.days+' days');
+ $('dashboardGrowth').innerHTML=m.growth.map(d=>`<div class="v88-growth-day" title="${esc(d.date)}: ${d.added} added"><span style="height:${d.added?Math.max(2,d.added/maxAdded*100):0}%"></span><small>${esc(d.date.slice(5))}</small></div>`).join('');
  const labels={borrowed:'Loan recorded',returned:'Book returned',added:'Book added'};
  const icons={borrowed:'arrow-up-right',returned:'arrow-down-left',added:'plus'};
  $('dashboardActivity').innerHTML=m.activity.length?m.activity.map(a=>`<article class="dashboard-activity-item"><span class="dashboard-activity-icon ${esc(a.type)}">${uiIcon(icons[a.type]||'book')}</span><div><strong>${esc(a.title)}</strong><p>${esc(labels[a.type]||'Activity')} · ${esc(a.description)}</p></div><time datetime="${esc(a.date)}">${esc(new Date(a.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}))}</time></article>`).join(''):'<p class="dashboard-empty">No activity yet. Add books or start lending to see changes here.</p>';
@@ -5300,6 +5328,7 @@ document.querySelectorAll('[data-nav-action]').forEach(b=>b.addEventListener('cl
 
 })();
 
+$('dashboardPeriod').addEventListener('change',()=>saveDashboardPreferences());document.querySelectorAll('[data-dashboard-widget]').forEach(el=>el.addEventListener('change',()=>saveDashboardPreferences()));$('dashboardResetView').addEventListener('click',()=>saveDashboardPreferences(true));
 $('dashboardRefresh').addEventListener('click',()=>{if(session?.user&&isAdmin())void reloadAll()});
 let mobileMenuReturnFocus=null;
 function closeMobileMenu(){
@@ -5516,8 +5545,10 @@ $("forgotPassword").onclick=showAccessRecovery;$("resendConfirmation").onclick=r
 $("signOut").onclick=signOut;$("roleGateSignOut").onclick=signOut;$('roleGateRetry').onclick=async()=>{if(await ensureMemberRole())await reloadAll()};$("reload").onclick=reloadAll;$("reloadLoans").onclick=reloadAll;
 $("bookTable").addEventListener("focusout",async e=>{let c=e.target.closest('[contenteditable][data-field="shelf_location"]');if(!c||!session?.user)return;let val=c.innerText.trim();let upd={shelf_location:val||null,updated_at:new Date().toISOString()};let {data,error}=await sb.from(BOOKS).update(upd).eq("record_id",c.dataset.book).select("*").single();if(error)msg(error.message,"err");else{let b=books.find(x=>x.record_id===c.dataset.book);if(b)books=books.map(x=>x.record_id===b.record_id?{...x,[c.dataset.field]:val}:x);msg("Book updated.","ok")}});
 setInterval(()=>{if(session?.user&&!document.hidden)renderNotifications()},60_000);
+window.LibraryUpdateCanReload=()=>!(batchActive||batchSaving||batchZipLoading||batchExcelLoading||scanJournalPreparing||scanJobId||scanResumeJob||scanQueueActive()||reviewSaveTimer||reviewCardJobs.size||autoCommitTask||isbnAutoJob||reviewExportBusy||dashboardPrefPending||editingRecordId||window.LibraryBookGuide?.isBusy?.()||window.LibraryDailyVisits?.isBusy?.());
+function scanQueueActive(){return !!(batchQueue.length||scanJournalWrites.size||scanResumeRestoring)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.user){if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;persistReviewDraft(session.user.id,reviewDraftVersion)}else if(session?.user)reloadAll({background:true,force:!!document.querySelector('#shelfScan.panel.active')})});
-window.addEventListener('focus',()=>{if(session?.user&&document.querySelector('#shelfScan.panel.active'))void reloadAll({background:true,force:true})});
+window.addEventListener('focus',()=>{if(session?.user&&document.querySelector('#shelfScan.panel.active'))void reloadAll({background:true,force:true});if(session?.user&&isAdmin()&&!dashboardPrefPending){dashboardPrefOwner=null;void syncDashboardPreferences()}});
 setInterval(()=>{if(session?.user&&!document.hidden&&document.querySelector('#shelfScan.panel.active')&&!batchActive&&!batchSaving)void reloadAll({background:true,force:true})},30000);$("exportBooks").onclick=()=>exportRows(inventoryGroups().map(g=>{const b=g.representative;return {Barcode:inventoryGroupBarcode(g),Title:b.title,Authors:b.authors,Book_Type:inventoryGroupSummary(g,"book_type"),Subject_Genre:inventoryGroupSummary(g,"subject"),Edition:inventoryGroupSummary(g,"edition"),Copy_Condition:inventoryGroupCondition(g),Acquisition:inventoryGroupAcquisition(g),Publisher:b.publisher,Year:b.publication_year,Available_Copies:g.availableCopies,Total_Copies:g.totalCopies,On_Loan:g.borrowedCopies,Shelves:g.shelves.join("; "),Book_IDs:g.copies.map(c=>c.book_id||"").join("; "),Details_Complete:inventoryGroupQuality(g).full?"Yes":"No"}}),"Library_Books");
 $("exportLoans").onclick=()=>exportRows(loans.map(l=>({Book:l.book_title,Book_ID:l.book_id,Barcode:l.barcode,Borrower:l.borrower_name,Date_Borrowed:l.date_borrowed,Due_Date:l.due_date,Return_Date:l.return_date,Status:isOverdue(l)?"Overdue":l.status})),"Loan_History");
 document.addEventListener('DOMContentLoaded',()=>{
@@ -5544,7 +5575,7 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
 })();
 })();
 </script>
-<script defer src="/assets/pwa-install.js"></script>
+<script defer src="/assets/pwa-install.js?v=v89-2"></script>
 <script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=v83-6"></script>
 </body>
 </html>

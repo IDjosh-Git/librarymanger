@@ -1,6 +1,47 @@
 (() => {
  'use strict';
- const register=()=>{if('serviceWorker' in navigator && window.isSecureContext)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.info('Service worker unavailable:',error?.message||error));};
+ const release=document.querySelector('meta[name="lm-release"]')?.content;
+ let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,registeredOnce=false,workerReady=null,lastInteraction=Date.now();
+ const validRelease=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+ const sw='serviceWorker' in navigator?navigator.serviceWorker:null;
+ const protectedPages=new Set(['shelfScan','review','inventory','lend','return','dailyLog','featuredAdmin','contactSettings','accountSettings','adminDirectory','attendance']);
+ function busy(){try{return window.LibraryUpdateCanReload?.()===false||!!document.querySelector('dialog[open],#bookGuidePanel:not([hidden]),#memberReservationsBackdrop:not([hidden]),#commandBackdrop:not([hidden]),#mobileNavSheet:not([hidden])')}catch{return true}}
+ function capture(e){if(!e.isTrusted)return;lastInteraction=Date.now();const el=e.target;if(!el?.closest)return;
+  const panel=el.closest('#libraryArea .panel');
+  if((panel&&protectedPages.has(panel.id)&&el.closest('input,textarea,select,[contenteditable],button'))||el.closest('#loggedOut input,#recoveryPanel input,#bookGuideInput'))dirty=true;
+ }
+ for(const name of ['input','change','submit','click'])document.addEventListener(name,capture,true);
+ function banner(){let el=document.getElementById('lm-update-notice');if(el)return el;
+  el=document.createElement('aside');el.id='lm-update-notice';el.className='lm-update-notice';el.setAttribute('aria-label','Application update');el.innerHTML='<span role="status" aria-live="polite"></span><button type="button">Refresh when ready</button>';document.body.append(el);
+  el.querySelector('button').onclick=()=>{if(busy())return;if(dirty&&!window.confirm('Refresh Library Manager? Unsaved fields may be lost.'))return;dirty=false;void applyUpdate(true)};return el;
+ }
+ function workerVersion(){return new Promise(resolve=>{const controller=sw?.controller;if(!controller)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(null)},1800);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{controller.postMessage({type:'LM_RELEASE'},[ch.port2])}catch{clearTimeout(timer);resolve(null)}})}
+ async function applyUpdate(manual=false){
+  if(!pendingRelease||reloading||document.hidden||navigator.onLine===false)return;
+  const notice=banner(),blocked=busy()||(!manual&&(dirty||Date.now()-lastInteraction<5000));
+  notice.querySelector('span').textContent=blocked?'Update ready. Finish your work before refreshing.':'New version ready. Updating Library Manager…';
+  notice.querySelector('button').disabled=busy()||workerReady!==pendingRelease;
+  if(blocked||workerReady!==pendingRelease)return;
+  try{if(!manual&&sessionStorage.getItem('lm-reload-attempt')===pendingRelease){notice.querySelector('span').textContent='Update available. Reopen the app if the new version has not loaded.';return;}sessionStorage.setItem('lm-reload-attempt',pendingRelease)}catch{}
+  reloading=true;location.reload();
+ }
+ async function checkRelease(){
+  if(!validRelease(release)||checkingRelease||document.hidden||navigator.onLine===false||reloading)return;
+  checkingRelease=true;
+  try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const remote=(await r.json()).release;
+   if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
+   pendingRelease=remote;
+   if(registration){try{await registration.update()}catch{}workerReady=await workerVersion();}
+   else if(!registering&&(!sw?.controller||registeredOnce))workerReady=sw?.controller?await workerVersion():remote;
+   await applyUpdate();
+  }catch{}finally{checkingRelease=false}
+ }
+ const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});registeredOnce=true;await registration.update()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
+ sw?.addEventListener('controllerchange',()=>{void checkRelease()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkRelease()});
+ window.addEventListener('focus',()=>void checkRelease());window.addEventListener('online',()=>void checkRelease());
+ setInterval(()=>void checkRelease(),60000);
+ setInterval(()=>{if(pendingRelease&&!document.hidden){if(workerReady!==pendingRelease)void checkRelease();else void applyUpdate()}},5000);
  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
  function init(){
   if(document.getElementById('lm-connection-dialog'))return;

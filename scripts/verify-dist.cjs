@@ -14,6 +14,9 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  console.log(page+': '+css(source)+' -> '+css(built)+' local CSS requests');
 }
 const sw=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
+const release=JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release;
+assert.match(release,/^[a-f0-9]{32}$/);assert(sw.includes("const RELEASE='"+release+"'"));
+for(const page of ['index.html','reading-guide.html','book-of-the-week.html'])assert(fs.readFileSync(path.join(dist,page),'utf8').includes('name="lm-release" content="'+release+'"'));
 const local=JSON.parse(sw.match(/const LOCAL=(\[[\s\S]*?\]);/)[1]);
 for(const file of local)assert(fs.existsSync(path.join(dist,file.split('?')[0].replace(/^\//,''))),file+' missing in generated cache');
 assert.match(sw,/lm-app-shell-[^']+-build-[a-f0-9]{16}/);

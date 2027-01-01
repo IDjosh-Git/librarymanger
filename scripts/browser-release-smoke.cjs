@@ -95,6 +95,20 @@ async function run(){
  try{
   console.log('BROWSER ENGINE',engine);
   browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
+  // A real document reload with a synthetic release transition. Disable worker
+  // registration here so the no-worker fallback is exercised on every engine.
+  const updateContext=await browser.newContext({serviceWorkers:'block'});
+  let remoteRelease='a'.repeat(32),loadedRelease=remoteRelease,loads=0;
+  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v89-2"></script></body>'})});
+  await updateContext.route('**/release.json',route=>route.fulfill({json:{release:remoteRelease}}));
+  const updatePage=await updateContext.newPage();
+  await updatePage.goto(origin+'/update-fixture.html');remoteRelease='b'.repeat(32);
+  await updatePage.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await updatePage.locator('#lm-update-notice').waitFor({state:'visible'});
+  assert.equal(loads,1);assert(await updatePage.locator('#lm-update-notice button').isDisabled());
+  await updatePage.evaluate(()=>{window.fixtureBusy=false});
+  await updatePage.waitForFunction(()=>document.querySelector('meta[name="lm-release"]').content==='b'.repeat(32),{},{timeout:15000});
+  assert.equal(loads,2);await updateContext.close();
   const install=await browser.newContext({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,serviceWorkers:'block'});
   const manifestResponse=await install.request.get(origin+'/manifest.webmanifest');const installManifest=await manifestResponse.json();assert.equal(installManifest.theme_color,settings.primary_color);assert.equal(installManifest.background_color,settings.primary_color);
   for(const icon of installManifest.icons){const response=await install.request.get(origin+icon.src);assert.equal(response.status(),200);const bytes=await response.body();assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
@@ -247,6 +261,24 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   if(role==='admin'){
+    await page.locator('#dashboardPersonalize summary').click();await page.locator('#dashboardPeriod').selectOption('30');
+    assert.equal(await page.locator('#dashboardTrendTitle').textContent(),'Last 30 days');
+    assert.equal(await page.locator('#dashboardGrowth .v88-growth-day').count(),30);
+    await page.locator('[data-dashboard-widget="growth"]').uncheck();assert(await page.locator('[data-dashboard-section="growth"]').isHidden());
+    await page.locator('#dashboardResetView').click();assert.equal(await page.locator('#dashboardPeriod').inputValue(),'7');assert(await page.locator('[data-dashboard-section="growth"]').isVisible());
+    await page.locator('#dashboardPersonalize summary').click();
+   }
+   const threadId='22222222-2222-4222-8222-222222222222',otherId='33333333-3333-4333-8333-333333333333';
+   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}];
+   await page.route('**/api/library-ai-history*',async route=>{
+    const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
+    if(route.request().method()==='PATCH'){const patch=route.request().postDataJSON();fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,...patch}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
+    if(u.searchParams.get('metrics')==='1')return route.fulfill({json:{count:2,completed:1,failed:1,p95Ms:250,tokens:42,tokenSamples:1,capped:false}});
+    if(u.searchParams.get('export')==='1')return route.fulfill({json:{thread,messages:[{role:'user',content:'Fixture export text'}],truncated:false}});
+    return route.fulfill({json:{threads:fixtureThreads,thread:thread||null,messages:[],cloud:true}});
+   });
+   await page.route('**/api/book-chat',route=>route.fulfill({json:{cloud:true,threadId,reply:'Fixture AI response',mode:'gemini',usage:{totalTokens:42},performance:{elapsedMs:250,providerAttempts:1}}}));
    const fab=page.locator('#quickAssistant');await fab.waitFor({state:'visible'});
    assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
    assert(await page.locator('#bookGuideFab').isHidden(),'floating AI must not overlay workspace');
@@ -256,6 +288,18 @@ async function run(){
    assert.equal(await page.locator('#bookGuideSidebar').getAttribute('aria-hidden'),'true','V87 default history collapsed');
    assert.equal(await page.locator('#bookGuidePanel').getAttribute('aria-modal'),'true');
    const aiBounds=await page.locator('#bookGuidePanel').evaluate(el=>{const r=el.getBoundingClientRect();return {centerX:r.x+r.width/2,centerY:r.y+r.height/2,w:innerWidth,h:innerHeight,blur:getComputedStyle(document.getElementById('bookGuideBackdrop')).backdropFilter}});assert(Math.abs(aiBounds.centerX-aiBounds.w/2)<=3&&Math.abs(aiBounds.centerY-aiBounds.h/2)<=3,'V87 centered AI '+JSON.stringify(aiBounds));assert(aiBounds.blur.includes('blur'),'V87 blurred backdrop');await visual(page,role+'-desktop-ai-modal');
+   await page.locator('#bookGuideSend').waitFor({state:'visible'});await page.waitForFunction(()=>!document.getElementById('bookGuideSend').disabled);
+   await page.locator('#bookGuideInput').fill('Synthetic request');await page.locator('#bookGuideSend').click();
+   await page.getByText('Fixture AI response',{exact:true}).waitFor();
+   await page.locator('#bookGuideMenu').click();await page.getByRole('button',{name:'Pin Second fixture conversation',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('.book-guide-thread-item')?.textContent==='Second fixture conversation');
+   page.once('dialog',dialog=>dialog.accept('Renamed fixture'));
+   await page.getByRole('button',{name:'Rename Second fixture conversation',exact:true}).click();
+   await page.getByRole('button',{name:'Renamed fixture',exact:true}).waitFor();
+   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export Renamed fixture',exact:true}).click();const downloaded=await downloadPromise;
+   assert.match(downloaded.suggestedFilename(),/^library-conversation-/);const downloadedPath=await downloaded.path();assert.match(fs.readFileSync(downloadedPath,'utf8'),/Fixture export text/);
+   await page.locator('#bookGuidePerformance summary').click();assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/42/);assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/gemini 1/);await page.locator('#bookGuideMetricsRefresh').click();await page.waitForFunction(()=>document.getElementById('bookGuideMetricsHistory').textContent.includes('2 recorded requests'));
+   await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
    await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
