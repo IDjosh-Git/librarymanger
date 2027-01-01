@@ -8,7 +8,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -21,8 +21,11 @@ jobs:
         run: node scripts/audit-colours.cjs
       - name: Install pinned browser test dependency
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3
+      - name: Install pinned Chromium engine and system dependencies
+        run: npx playwright install --with-deps chromium
       - name: Browser accessibility, theme and layout checks
         env:
+          LM_CHROMIUM_BUNDLED: '1'
           LM_VISUAL_CAPTURE: '1'
         run: node scripts/browser-release-smoke.cjs
       - name: Upload synthetic mobile visual evidence
