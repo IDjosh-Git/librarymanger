@@ -15,14 +15,14 @@
     const saved=widths(),rows=all('tr',table);
     for(const th of all('thead th',table)){
      const key=th.dataset.label||th.textContent.trim();if(!key||th.hidden)continue;
-     const apply=n=>{n=Math.max(key==='Title'?180:88,Math.min(520,Math.round(n)));for(const row of rows)for(const cell of row.cells)if(cell.dataset.label===key)cell.style.setProperty('--v814-width',n+'px');return n};
+     const columnCells=rows.flatMap(row=>[...row.cells].filter(cell=>cell.dataset.label===key));const apply=n=>{n=Math.max(key==='Title'?180:88,Math.min(520,Math.round(n)));for(const cell of columnCells)cell.style.setProperty('--v814-width',n+'px');return n};
      if(!resizeMedia.matches){for(const row of rows)for(const cell of row.cells)if(cell.dataset.label===key)cell.style.removeProperty('--v814-width');th.querySelector('.v813-column-resize')?.remove();continue}
      if(th.querySelector('.v813-column-resize'))continue;
      if(Number.isFinite(saved[key]))apply(saved[key]);
      const handle=document.createElement('button');handle.type='button';handle.className='v813-column-resize';handle.setAttribute('aria-label','Resize '+key+' column. Use left or right arrow.');handle.title='Drag or use arrow keys';
      const save=n=>{const current=widths();current[key]=n;try{localStorage.setItem('lm-nav-grid-v814:'+accountKey(),JSON.stringify(current))}catch{}};
      handle.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();save(apply(th.getBoundingClientRect().width+(e.key==='ArrowLeft'?-16:16)))}};
-     handle.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();const x=e.clientX,initial=th.getBoundingClientRect().width;handle.setPointerCapture(e.pointerId);handle.onpointermove=m=>apply(initial+m.clientX-x);handle.onpointerup=m=>{save(apply(initial+m.clientX-x));handle.onpointermove=null;handle.onpointerup=null};handle.onpointercancel=()=>{apply(initial);handle.onpointermove=null;handle.onpointerup=null}};th.append(handle)
+     handle.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();const x=e.clientX,initial=th.getBoundingClientRect().width;handle.setPointerCapture(e.pointerId);let frame=0,next=initial;const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;handle.onpointermove=null;handle.onpointerup=null;handle.onpointercancel=null};handle.onpointermove=m=>{next=initial+m.clientX-x;if(!frame)frame=requestAnimationFrame(()=>{frame=0;apply(next)})};handle.onpointerup=m=>{stop();save(apply(initial+m.clientX-x))};handle.onpointercancel=()=>{stop();apply(initial)}};th.append(handle)
     }
     for(const input of all('input[data-inventory-edit]',table)){
      if(input.closest('.v814-cell-edit')||input.disabled)continue;
@@ -35,11 +35,46 @@
      input.addEventListener('lm-inventory-edit-settled',sync);
     }
    };
-   new MutationObserver(setup).observe(table,{childList:true,subtree:true});resizeMedia.addEventListener('change',setup);setup()
+   let setupFrame=0;const scheduleSetup=()=>{if(!setupFrame)setupFrame=requestAnimationFrame(()=>{setupFrame=0;setup()})};new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(!node.closest('.v814-cell-edit')&&!node.matches('.v813-column-resize')||node.matches('tr,thead,tbody,table')))))scheduleSetup()}).observe(table,{childList:true,subtree:true});resizeMedia.addEventListener('change',scheduleSetup);setup()
   }
   const contact=$('publicContactForm');if(contact){const preview=document.createElement('aside');preview.className='v813-contact-preview';preview.setAttribute('aria-label','Unpublished contact preview');const title=document.createElement('h3');title.textContent='Live preview · not published';const list=document.createElement('dl');preview.append(title,list);contact.append(preview);const update=()=>{list.replaceChildren();for(const input of all('input,textarea',contact)){if(!input.value.trim()||input.type==='hidden')continue;const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=input.labels?.[0]?.textContent.trim()||input.name.replaceAll('_',' ');dd.textContent=input.value;row.append(dt,dd);list.append(row)}if(!list.children.length)list.textContent='Enter a contact detail to preview it.'};contact.addEventListener('input',update);new MutationObserver(update).observe($('publicContactStatus'),{childList:true,characterData:true,subtree:true});update()}
  }else{
   const archive=$('v813PublicArchive');if(archive){void fetch('/api/weekly-pick?archive=1',{cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();const data=await r.json();archive.replaceChildren();for(const pick of data.picks||[]){const card=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small'),reason=document.createElement('p');title.textContent=pick.title;meta.textContent=[pick.authors,pick.week_start].filter(Boolean).join(' · ');reason.textContent=pick.why_selected||'';card.append(title,meta,reason);archive.append(card)}if(!archive.children.length)archive.textContent='No previous recommendations yet.'}).catch(()=>archive.textContent='Earlier recommendations are unavailable.')}
   const main=document.querySelector('main');if(main){const headings=all('h2',main).filter(x=>x.textContent.trim());if(headings.length>1){const region=document.createElement('section');region.className='v813-reading-tools';region.setAttribute('aria-label','Reading navigation');const time=document.createElement('span');const content=main.innerText||main.textContent;time.textContent='About '+Math.max(1,Math.ceil(content.trim().split(/\s+/).length/200))+' min to read';const disclosure=document.createElement('details');const summary=document.createElement('summary');summary.textContent='On this page';const links=document.createElement('nav');links.setAttribute('aria-label','Article sections');for(const [i,h] of headings.entries()){if(!h.id)h.id='reading-section-'+(i+1);const a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();links.append(a)}disclosure.append(summary,links);region.append(time,disclosure);const target=main.querySelector('section,article');if(target)target.after(region);else main.prepend(region)}}
  }
+})();
+/* Shared native-disclosure treatment, also used by dynamically rendered review and reading cards.
+   Only new controls are inspected; no full-document rescans on each keystroke. */
+(()=>{'use strict';
+ const controls='details > summary,button.v813-group-toggle,#scanReadyToggle,#scanReviewToggle,#workspaceNavToggle,#v813SettingsNavToggle';
+ const legacy='.premium-disclosure-chevron,.premium-settings-toggle,.sidebar-settings-chevron,.utility-chevron,.quality-summary-chevron,.drawer-chevron,.lm-command-chevron,.scan-advanced-chevron,.review-disclosure-toggle,.help-mark';
+ const NS='http://www.w3.org/2000/svg';
+ function decorate(control){
+  if(control.tagName==='SUMMARY'&&control.parentElement?.tagName!=='DETAILS')return;
+  if(control.tagName==='SUMMARY'){
+   for(const child of control.children){
+    if(child.matches(legacy)||child.tagName.toLowerCase()==='svg'&&[...child.querySelectorAll('use')].some(use=>/#chevron-(down|up|right|left)$/.test(use.getAttribute('href')||'')))child.classList.add('lm-disclosure-legacy');
+   }
+  }
+  let icon=control.querySelector(':scope > .lm-disclosure-icon');
+  if(!icon){
+   icon=control.querySelector(':scope > .v814-nav-chevron')||document.createElementNS(NS,'svg');
+   icon.classList.add('lm-disclosure-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+   const path=document.createElementNS(NS,'path');path.setAttribute('d','m9 5 7 7-7 7');icon.replaceChildren(path);
+   if(!icon.parentElement)control.append(icon);
+  }
+  control.classList.add('lm-disclosure-control');
+ }
+ function inspect(node){
+  if(node.nodeType!==1)return;
+  if(node.matches(controls))decorate(node);
+  for(const control of node.querySelectorAll(controls))decorate(control);
+ }
+ inspect(document.body);
+ const observer=new MutationObserver(records=>{
+  const parents=new Set();
+  for(const record of records){if(record.target.nodeType===1&&record.target.matches(controls))parents.add(record.target);for(const node of record.addedNodes)inspect(node);}
+  for(const parent of parents)if(parent.isConnected)decorate(parent);
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
 })();

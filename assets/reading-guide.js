@@ -175,5 +175,6 @@
   if(!result.error&&result.data?.[0])displayGuide(result.data[0]);
  }
  const theme=$('guideTheme');theme?.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('library_manager_theme_v2',dark?'dark':'light')}catch(_){}});
- load();
+ const finishLoading=window.LibraryPageLoader?.begin("Loading reading guide");
+ void load().catch(()=>{}).finally(()=>finishLoading?.());
 })();

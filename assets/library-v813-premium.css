@@ -278,7 +278,7 @@
 }
 
 @layer lm-v813{
- @media(min-width:1024px){:root body[data-account=in]:is([data-role=admin],[data-role=user]):not([data-workspace-nav=collapsed]) #mainContent .layout{grid-template-columns:minmax(0,clamp(228px,calc(19.2vw + 4px),276px)) minmax(0,1fr)!important}}
+ @media(min-width:1024px){:root body[data-account=in]:is([data-role=admin],[data-role=user]):not([data-workspace-nav=collapsed]) #mainContent .layout{grid-template-columns:minmax(0,clamp(233px,calc(19.2vw + 9px),281px)) minmax(0,1fr)!important}}
  :root body #dashboard .v815-snapshot-header{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px!important;position:relative}
  :root body #dashboard .v815-snapshot-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
  :root body #dashboard #collectionOverviewLink{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 8px;color:var(--text-accent)!important;text-decoration:underline;font-size:.875rem;font-weight:650}
@@ -414,4 +414,77 @@
  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page])>:is(span,.app-icon){
   color:var(--text-primary)!important;opacity:1!important;transition:none!important
  }
+}
+
+/* V8.18: center authentication and keep review controls full width below the compact cover row. */
+@layer lm-v813{
+ @media(min-width:761px){
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])){min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #mainContent{flex:1 0 auto!important;display:grid!important;align-content:center!important;justify-items:center!important;width:100%!important;max-width:none!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard.auth{width:100%!important;max-width:1120px!important}
+ }
+ :root body[data-account=out] #accountCard .auth-switch button{position:relative;pointer-events:auto!important;touch-action:manipulation}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .batch-book-content{display:block!important;padding:0!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-edit-form{width:100%!important;grid-template-columns:minmax(0,1fr)!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .v818-review-identity{display:grid!important;grid-template-columns:minmax(92px,140px) minmax(0,1fr);align-items:start!important;gap:12px;min-width:0}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .v818-review-fields{display:grid;gap:8px;min-width:0;align-content:start}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column{align-self:start!important;min-height:0!important;height:auto!important;max-width:140px!important;padding:6px!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-book-photo{max-width:128px!important;max-height:160px!important;width:auto!important;height:auto!important;object-fit:contain!important;aspect-ratio:auto!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-open{min-width:44px!important;min-height:44px!important;max-width:100%!important;padding:0!important}
+ @media(max-width:767px){
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .v818-review-identity{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column{max-width:none!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important}
+ :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-book-photo{width:78px!important;max-height:104px!important}
+ }
+}
+
+/* V8.18 — a single rounded, stateful disclosure glyph throughout workspace and public pages.
+   Directional navigation, pagination, dialog launchers and action icons are intentionally unchanged. */
+@layer lm-v813{
+ :root body .lm-disclosure-control{box-sizing:border-box;position:relative!important;list-style:none!important;padding-inline-end:36px!important;min-width:0;min-height:44px}
+ :root body details>summary.lm-disclosure-control::-webkit-details-marker{display:none!important}
+ :root body details>summary.lm-disclosure-control::marker{content:''!important}
+ :root body .lm-disclosure-control::before,:root body .lm-disclosure-control::after{content:none!important;display:none!important}
+ :root body .lm-disclosure-control>.lm-disclosure-legacy{display:none!important}
+ :root body .lm-disclosure-control>.lm-disclosure-icon{
+  position:absolute!important;inset-inline-end:10px!important;top:50%!important;left:auto!important;
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;
+  display:block!important;box-sizing:content-box!important;flex:none!important;margin:0!important;padding:0!important;
+  color:inherit!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none!important;
+  opacity:1!important;transform:translateY(-50%) rotate(0deg)!important;transform-origin:center!important;transition:transform 160ms ease!important
+ }
+ :root body details[open]>summary.lm-disclosure-control>.lm-disclosure-icon,
+ :root body button.lm-disclosure-control[aria-expanded=true]>.lm-disclosure-icon{transform:translateY(-50%) rotate(90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle.lm-disclosure-control{padding-inline-end:32px!important;min-height:36px!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle.lm-disclosure-control>.lm-disclosure-icon{inset-inline-end:4px!important;transform:translateY(-50%) rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle.lm-disclosure-control[aria-expanded=true]>.lm-disclosure-icon{transform:translateY(-50%) rotate(90deg)!important}
+ :root body #dashboard #dashboardPersonalize>summary.lm-disclosure-control{width:64px!important;min-width:64px!important;padding-inline-end:24px!important}
+ :root body #dashboard #dashboardPersonalize>summary.lm-disclosure-control>.lm-disclosure-icon{inset-inline-end:5px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard #workspaceNavToggle.lm-disclosure-control{padding-inline-end:0!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard #workspaceNavToggle.lm-disclosure-control>.lm-disclosure-icon{display:none!important}
+ :root body .lm-disclosure-control:focus-visible{outline:2px solid var(--focus-ring,currentColor)!important;outline-offset:-2px!important}
+ @media(prefers-reduced-motion:reduce){:root body .lm-disclosure-control>.lm-disclosure-icon{transition:none!important}}
+}
+
+/* Shared quality pass: small non-modal activity card and consistent control behavior. */
+@layer lm-v813{
+ :root body .lm-page-loader[hidden]{display:none!important}
+ :root body .lm-page-loader{position:fixed;inset-block-start:max(12px,env(safe-area-inset-top,0px));inset-inline-end:max(12px,env(safe-area-inset-right,0px));z-index:1400;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(310px,calc(100% - 24px));padding:12px 14px;border:1px solid var(--border-default,GrayText);border-radius:14px;background:var(--surface-card,Canvas);color:var(--text-primary,CanvasText);box-shadow:0 10px 28px color-mix(in srgb,var(--text-primary,CanvasText) 16%,transparent);pointer-events:none;animation:lm-loader-enter 140ms ease-out}
+ :root body .lm-loader-emblem{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:10px;background:var(--surface-selected,Canvas);color:var(--text-accent,CanvasText)}
+ :root body .lm-loader-emblem svg{width:28px;height:28px;display:block}
+ :root body .lm-loader-copy{display:grid;gap:4px;min-width:0;flex:1}
+ :root body .lm-loader-copy strong{font-size:.8125rem;font-weight:700;line-height:1.25}
+ :root body .lm-loader-copy [data-lm-loader-label]{font-size:.75rem;line-height:1.35;color:var(--text-primary,CanvasText);overflow-wrap:anywhere}
+ :root body .lm-loader-track{height:3px;border-radius:3px;position:relative;overflow:hidden;background:var(--border-default,GrayText);margin-top:3px}
+ :root body .lm-loader-track::after{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:35%;border-radius:3px;background:var(--text-accent,CanvasText);animation:lm-loader-travel 1.15s ease-in-out infinite alternate}
+ @keyframes lm-loader-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes lm-loader-travel{from{transform:translateX(0)}to{transform:translateX(185%)}}
+ @media(max-width:767px){:root body .lm-page-loader{inset-inline:12px;inset-block-start:max(8px,env(safe-area-inset-top,0px));width:auto;max-width:420px;margin-inline:auto;padding:10px 12px}}
+ @media(prefers-reduced-motion:reduce){:root body .lm-page-loader,:root body .lm-loader-track::after{animation:none!important}:root body .lm-loader-track::after{width:100%}}
+ :root body :is(.dashboard-panel,.review-edit-form,.v815-collection-insights,.v816-menu-group) :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+ :root body :is(.dashboard-panel,.review-edit-form,.v816-menu-group,.workspace-nav) :is(button,a,summary):focus-visible{outline:2px solid var(--focus-ring,currentColor);outline-offset:2px}
+ :root body :is(.dashboard-panel,.review-edit-form) :is(h2,h3,p,small){overflow-wrap:break-word}
+ :root body :is(.review-edit-form,.dashboard-panel) :is(button,summary){scroll-margin-block:12px}
+ @media(hover:none){:root body .lm-disclosure-control{touch-action:manipulation}}
 }

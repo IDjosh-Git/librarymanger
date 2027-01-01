@@ -205,7 +205,7 @@ async function run(){
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom,regions:['header','#mainContent','#accountCard','.auth-showcase','.auth-content','.auth-form-heading','#loggedOut','#accountForm','.auth-links','.v815-signin-public','#status'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,Math.round(r.top),Math.round(r.height)]})}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}
    await quotaPage.evaluate(()=>{window.LibraryNotifications.show('V817 sign-in validation','warn');});assert(await quotaPage.locator('#toast').isHidden());assert.equal(await quotaPage.locator('#status').textContent(),'V817 sign-in validation');await quotaPage.evaluate(()=>window.LibraryNotifications.clear());
-   await quotaPage.locator('#showSignUp').click();
+   await quotaPage.locator('#showSignUp').click();assert.equal(await quotaPage.locator('#loggedOut').getAttribute('data-access-view'),'signup');
    assert(await quotaPage.locator('#signupFields').isVisible());
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at registration');
    await quotaPage.locator('[data-select-role="admin"]').click();
@@ -242,6 +242,15 @@ async function run(){
    console.log('AUTH AI VISIBILITY',mode,'sign-in, registration, verification, recovery and failed sign-in passed');
    assert(!await quotaPage.locator('#authSubmit').isDisabled(),'sign-in must allow a later retry');
    await quotaPage.close();
+   const slowAuth=await context.newPage();
+   await slowAuth.route('**/@supabase/supabase-js@*/**',route=>route.abort());
+   await slowAuth.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await slowAuth.locator('#showSignUp').click();assert.equal(await slowAuth.locator('#loggedOut').getAttribute('data-access-view'),'signup');assert(await slowAuth.locator('#signupFields').isVisible());
+   await slowAuth.locator('#showSignIn').click();assert.equal(await slowAuth.locator('#loggedOut').getAttribute('data-access-view'),'signin');
+   assert.equal(await slowAuth.locator('#accountForm').getAttribute('method'),'post');
+   await slowAuth.unroute('**/@supabase/supabase-js@*/**');await slowAuth.locator('#status').filter({hasText:'Authentication service unavailable'}).waitFor({state:'visible',timeout:15000});
+   await slowAuth.locator('#email').fill('fixture@example.invalid');await slowAuth.locator('#password').fill('fixture-only-password');await slowAuth.locator('#authSubmit').click();
+   await slowAuth.waitForFunction(()=>!!window.LibraryNotifications,{},{timeout:15000});assert.equal(await slowAuth.locator('#email').inputValue(),'fixture@example.invalid');assert(!new URL(slowAuth.url()).searchParams.has('password'));await slowAuth.close();
    console.log('Quota restriction message and fail-closed authentication passed',mode);
    const offlinePage=await context.newPage();
    await offlinePage.goto(origin+'/',{waitUntil:'load'});
@@ -274,6 +283,13 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   await page.waitForFunction(()=>!!window.LibraryPageLoader);
+   await page.evaluate(()=>{window.LibraryPageLoader.clear();window.__lmFinishA=window.LibraryPageLoader.begin('Preparing fixture');window.__lmFinishB=window.LibraryPageLoader.begin('Loading fixture');});
+   const activity=page.locator('#lmPageLoader');await activity.waitFor({state:'visible'});
+   assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Loading fixture');assert.equal(await activity.evaluate(el=>getComputedStyle(el).pointerEvents),'none');assert.equal(await activity.count(),1);
+   await page.evaluate(()=>window.__lmFinishB());assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Preparing fixture');
+   await page.evaluate(()=>window.__lmFinishA());await activity.waitFor({state:'hidden'});
+   await page.evaluate(()=>{const done=window.LibraryPageLoader.begin('Fast fixture');done()});await page.waitForTimeout(220);assert(await activity.isHidden(),'fast work should not flash the loader');
    // Test the actual shared notification outlet without mutating any live data.
    const single=await page.evaluate(()=>{const n=window.LibraryNotifications,t=document.getElementById('toast'),s=document.getElementById('status');n.clear();n.show('V817 duplicate check','ok');const first=t.firstChild;n.show('V817   duplicate check','ok');const duplicate=first===t.firstChild&&t.textContent==='V817 duplicate check';const hiddenStatus=getComputedStyle(s).display==='none'&&s.getAttribute('aria-live')==='off';n.show('V817 distinct error','err');const distinct=t.textContent==='V817 distinct error'&&!t.hidden&&t.classList.contains('err');n.show('V817 duplicate check','ok');const interleaved=t.textContent==='V817 distinct error';n.show('Background refresh','',false);const quiet=t.textContent==='V817 distinct error';n.clear();return {duplicate,hiddenStatus,distinct,interleaved,quiet,cleared:t.hidden&&s.textContent===''};});assert(Object.values(single).every(Boolean),'V817 single notification '+JSON.stringify(single));
 
@@ -349,7 +365,7 @@ async function run(){
    assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');
    const headings=await page.locator('#workspaceNavigation .v813-group-toggle:visible').evaluateAll(nodes=>nodes.map(el=>({bg:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,height:el.getBoundingClientRect().height})));assert(headings.every(h=>h.bg==='none'&&h.height>=24),'V814 quiet accessible group headings '+JSON.stringify(headings));
    const disclosure=page.locator('#workspaceNavigation .v813-group-toggle:visible').first();
-   if(await disclosure.count()){const icon=disclosure.locator('.v814-nav-chevron');assert.equal(await icon.count(),1);const size=await icon.boundingBox();assert(size.width>=15&&size.height>=15,'V814 chevron drawing area');const expanded=await disclosure.getAttribute('aria-expanded');await disclosure.click();assert.notEqual(await disclosure.getAttribute('aria-expanded'),expanded);await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),expanded);}
+   if(await disclosure.count()){const icon=disclosure.locator('.v814-nav-chevron.lm-disclosure-icon');assert.equal(await icon.count(),1);const size=await icon.boundingBox();assert(size.width>=15&&size.height>=15,'V814 chevron drawing area');const expanded=await disclosure.getAttribute('aria-expanded');await disclosure.click();assert.notEqual(await disclosure.getAttribute('aria-expanded'),expanded);await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),expanded);}
    const inactiveNav=page.locator('#workspaceNavigation .tab:visible:not(.active)').first();
    if(await inactiveNav.count()){await inactiveNav.hover();await page.waitForTimeout(200);const hover=await inactiveNav.evaluate(el=>({background:getComputedStyle(el).backgroundColor,shadow:getComputedStyle(el).boxShadow,transform:getComputedStyle(el).transform}));assert(hover.background!=='rgba(0, 0, 0, 0)'&&hover.transform==='none','V814 nav hover '+JSON.stringify(hover));await visual(page,role+'-v814-nav-hover');}
 
@@ -425,6 +441,7 @@ async function run(){
       for(const card of await cards.all()){
        for(const summary of await card.locator('details>summary').all())if(await summary.isVisible()&&!(await summary.locator('..').getAttribute('open')!==null))await summary.click();
        const g=await card.evaluate(el=>{const rect=el.getBoundingClientRect(),form=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect();const controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {tag:x.tagName,label:x.textContent.trim().slice(0,50),left:b.left,right:b.right,height:b.height};});const fields=[...el.querySelectorAll('.review-extra-fields .batch-book-field input')].filter(x=>x.getClientRects().length).map(x=>{const b=x.getBoundingClientRect(),group=x.closest('details').getBoundingClientRect();return {inside:b.left>=group.left-1&&b.right<=group.right+1,weight:getComputedStyle(x).fontWeight}});return {width:rect.width,left:rect.left,right:rect.right,formWidth:form.width,coverWidth:cover.width,controls,fields,summaryBorder:getComputedStyle(el.querySelector('.scan-card-more summary')).borderLeftWidth,overflow:document.documentElement.scrollWidth-innerWidth};});
+       const compactReview=await card.evaluate(el=>{const f=el.querySelector('form').getBoundingClientRect(),cover=el.querySelector('.review-cover-column').getBoundingClientRect(),tools=el.querySelector('.multi-photo-review').getBoundingClientRect();return {full:tools.width>=f.width-4,below:tools.top>=cover.bottom-2,coverHeight:cover.height};});assert(compactReview.full&&compactReview.below&&compactReview.coverHeight<=230,'V818 compact review '+JSON.stringify(compactReview));
        assert(g.left>=-2&&g.right<=width+2&&g.overflow<=3&&g.formWidth>0&&g.summaryBorder==='0px'&&g.fields.every(x=>x.inside&&Number(x.weight)<=500)&&g.controls.every(x=>x.left>=g.left-2&&x.right<=g.right+2&&x.height>=43),'V852 review '+JSON.stringify({size,width,g}));
        console.log('V852 REVIEW',JSON.stringify({engine,size,width,cardWidth:g.width,formWidth:g.formWidth,controls:g.controls.length}));
        if(width===390&&size==='standard'){
@@ -627,6 +644,7 @@ async function run(){
      const control=page.locator('[data-tab="'+destination+'"]').first();
      await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
      if(viewport.width===390||viewport.width===1440){const unique=await page.evaluate(destination=>{const n=window.LibraryNotifications,t=document.getElementById('toast'),s=document.getElementById('status');n.clear();n.show('V817 '+destination,'ok');const child=t.firstChild;n.show('V817 '+destination,'ok');const ok=document.querySelectorAll('#toast:not([hidden])').length===1&&t.firstChild===child&&getComputedStyle(s).display==='none';n.clear();return ok;},destination);assert(unique,'V817 one notification on '+destination);}
+     if(viewport.width===390||viewport.width===1440){const disclosures=await page.evaluate(destination=>[...document.getElementById(destination).querySelectorAll('details > summary')].filter(el=>el.getClientRects().length).map(el=>{const icons=el.querySelectorAll(':scope > .lm-disclosure-icon'),icon=icons[0],legacy=[...el.querySelectorAll(':scope > .lm-disclosure-legacy')].every(n=>getComputedStyle(n).display==='none');return {label:el.textContent.trim().slice(0,60),count:icons.length,visible:!!icon?.getClientRects().length,legacy};}),destination);assert(disclosures.every(x=>x.count===1&&x.visible&&x.legacy),'V818 unified disclosure '+JSON.stringify({destination,disclosures}));}
      if(destination==='dashboard'){const order=await page.evaluate(()=>{const panel=document.getElementById('dashboard'),hero=panel.querySelector('.dashboard-hero'),h=hero.getBoundingClientRect(),toolbar=panel.querySelector('.overview-stats-header').getBoundingClientRect(),metrics=panel.querySelector('.dashboard-metrics').getBoundingClientRect();return {first:panel.firstElementChild===hero,heroBottom:h.bottom,toolbarTop:toolbar.top,metricsTop:metrics.top,heroHeight:h.height};});assert(order.first&&order.heroHeight>0&&order.heroBottom<=order.toolbarTop+1&&order.heroBottom<=order.metricsTop+1,'Overview hero must precede toolbar and metrics '+JSON.stringify({viewport,order}));}
      if(viewport.width===390||viewport.width===1440){await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-v813-'+destination+'-'+viewport.width)}
      if(viewport.width<=412){
@@ -715,4 +733,5 @@ async function run(){
   assert.equal(accessibilityFailures.length,0,JSON.stringify(accessibilityFailures));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
-run().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={mockSupabase,settings};
+if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});
