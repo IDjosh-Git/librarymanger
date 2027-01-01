@@ -9,7 +9,7 @@
   const table=$('bookTable');if(table){
    const resizeMedia=matchMedia('(min-width: 768px) and (pointer: fine)');
    const widths=()=>{try{return JSON.parse(localStorage.getItem('lm-nav-grid-v814:'+accountKey())||'{}')}catch{return {}}};
-   const suspicious=(field,value)=>{const s=String(value||'').trim();return !!s&&(s.length>160||/\\b(?:co-owns a home|lives (?:in|with)|all rights reserved|printed in|copyright|about the author)\\b/i.test(s)||(/^[a-z]/.test(s)&&/\\b(?:and (?:she|he|they)|has been|is a|was born)\\b/i.test(s))|| (field==='title'&&s.length>30&&(s.match(/[=—_]/g)||[]).length>=4))};
+   const suspicious=(field,value)=>{const s=String(value||'').trim();return !!s&&(s.length>160||/\b(?:co-owns a home|lives (?:in|with)|all rights reserved|printed in|copyright|about the author)\b/i.test(s)||(/^[a-z]/.test(s)&&/\b(?:and (?:she|he|they)|has been|is a|was born)\b/i.test(s))|| (field==='title'&&s.length>30&&(s.match(/[=—_]/g)||[]).length>=4))};
    const setup=()=>{
     if(document.body.dataset.role!=='admin')return;
     const saved=widths(),rows=all('tr',table);
