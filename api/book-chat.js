@@ -119,7 +119,7 @@ module.exports=async function handler(req,res){
  res.on?.('close',()=>{if(!res.writableEnded){disconnect.abort();console.info('library-ai-response',JSON.stringify({cancelled:true,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));}});
  const wantsStream=req.body?.stream===true&&typeof res.write==='function';
  const emit=(type,data)=>{if(disconnect.signal.aborted)return;if(type==='delta'&&firstDeltaMs===null)firstDeltaMs=Date.now()-requestStart;if(!streamed){res.setHeader('Content-Type','application/x-ndjson; charset=utf-8');res.setHeader('X-Accel-Buffering','no');streamed=true;}res.write(JSON.stringify({type,data})+'\n');};
- const finish=(status,data)=>{if(disconnect.signal.aborted)return;const performance={elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,mode:data.mode||null};data={...data,performance};if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
+ const finish=async(status,data)=>{if(disconnect.signal.aborted)return;const performance={elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,mode:data.mode||null};data={...data,performance};await cloud.storeMetrics(member,status,performance,data.usage);if(disconnect.signal.aborted)return;if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
  const question=clean(req.body?.question,1200);if(!question)return res.status(400).json({error:'Enter a question up to 1,200 characters.'});
  // Browser-provided history/user IDs are deliberately ignored. The cloud holds
  // the complete conversation for this authenticated Library Manager account.

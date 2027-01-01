@@ -259,7 +259,8 @@ async function run(){
    let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}];
    await page.route('**/api/library-ai-history*',async route=>{
     const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
-    if(route.request().method()==='PATCH'){const title=route.request().postDataJSON().title;fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,title}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
+    if(route.request().method()==='PATCH'){const patch=route.request().postDataJSON();fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,...patch}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
+    if(u.searchParams.get('metrics')==='1')return route.fulfill({json:{count:2,completed:1,failed:1,p95Ms:250,tokens:42,tokenSamples:1,capped:false}});
     if(u.searchParams.get('export')==='1')return route.fulfill({json:{thread,messages:[{role:'user',content:'Fixture export text'}],truncated:false}});
     return route.fulfill({json:{threads:fixtureThreads,thread:thread||null,messages:[],cloud:true}});
    });
@@ -276,14 +277,14 @@ async function run(){
    await page.locator('#bookGuideSend').waitFor({state:'visible'});await page.waitForFunction(()=>!document.getElementById('bookGuideSend').disabled);
    await page.locator('#bookGuideInput').fill('Synthetic request');await page.locator('#bookGuideSend').click();
    await page.getByText('Fixture AI response',{exact:true}).waitFor();
-   await page.locator('#bookGuideMenu').click();await page.getByRole('button',{name:'Pin Second fixture conversation on this device',exact:true}).click();
-   assert.equal(await page.locator('.book-guide-thread-item').first().textContent(),'Second fixture conversation');
+   await page.locator('#bookGuideMenu').click();await page.getByRole('button',{name:'Pin Second fixture conversation',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('.book-guide-thread-item')?.textContent==='Second fixture conversation');
    page.once('dialog',dialog=>dialog.accept('Renamed fixture'));
    await page.getByRole('button',{name:'Rename Second fixture conversation',exact:true}).click();
    await page.getByRole('button',{name:'Renamed fixture',exact:true}).waitFor();
    const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export Renamed fixture',exact:true}).click();const downloaded=await downloadPromise;
    assert.match(downloaded.suggestedFilename(),/^library-conversation-/);const downloadedPath=await downloaded.path();assert.match(fs.readFileSync(downloadedPath,'utf8'),/Fixture export text/);
-   await page.locator('#bookGuidePerformance summary').click();assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/42/);assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/gemini 1/);
+   await page.locator('#bookGuidePerformance summary').click();assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/42/);assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/gemini 1/);await page.locator('#bookGuideMetricsRefresh').click();await page.waitForFunction(()=>document.getElementById('bookGuideMetricsHistory').textContent.includes('2 recorded requests'));
    await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
