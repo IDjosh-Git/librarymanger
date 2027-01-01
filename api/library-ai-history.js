@@ -1,5 +1,6 @@
 'use strict';
 const cloud=require('../lib/library-ai-cloud.cjs');
+const quota=require('../lib/library-ai-quota.cjs');
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store, private');res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');
  if(!['GET','DELETE','POST','PATCH'].includes(req.method)) {res.setHeader('Allow','GET, DELETE, POST, PATCH');return res.status(405).json({error:'Method not allowed',code:'METHOD_NOT_ALLOWED'});}
@@ -22,6 +23,15 @@ module.exports=async function handler(req,res){
    if(req.method==='GET')return res.status(200).json({shortcuts:await cloud.getSearchShortcuts(member)});
    if(req.method==='PATCH')return res.status(200).json({shortcuts:await cloud.saveSearchShortcuts(member,req.body?.shortcuts)});
    return res.status(405).json({error:'Method not allowed'});
+  }
+  if(req.query?.diagnostics==='1'){
+   if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
+   return res.status(200).json(await cloud.readOnlyDiagnostics(member));
+  }
+  if(req.query?.quota==='1'){
+   if(member.role!=='admin')return res.status(403).json({error:'Administrator access required'});
+   if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
+   return res.status(200).json(await quota.quotaReport());
   }
   if(req.query?.metrics==='1'){
    if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});

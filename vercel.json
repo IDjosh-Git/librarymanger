@@ -141,7 +141,8 @@
       "hotfix/v861-visual-cleanup": false,
       "feature/v87-unified-workspace": false,
       "feature/v88-dashboard-ai-management": false,
-      "feature/v810-search-filter-studio": false
+      "feature/v810-search-filter-studio": false,
+      "feature/v812-live-diagnostics": false
     }
   },
   "buildCommand": "npm run build:css",
