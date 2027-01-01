@@ -1,0 +1,14 @@
+create table public.library_reservations(id uuid primary key,member_user_id uuid,book_record_id text,status text);
+create table public.library_daily_visits(id uuid primary key,visitor_name text,visitor_email text,checked_in_at timestamptz,checked_out_at timestamptz,completed boolean);
+create table public.library_visit_books(visit_id uuid,book_title text);
+create table public.library_ai_weekly_picks(week_start date primary key,title text,authors text,why_selected text,selection_source text);
+alter table public.library_reservations enable row level security;
+alter table public.library_daily_visits enable row level security;
+alter table public.library_visit_books enable row level security;
+alter table public.library_ai_weekly_picks enable row level security;
+grant select on public.library_daily_visits,public.library_visit_books to authenticated;
+create policy visits_admin on public.library_daily_visits for select to authenticated using(exists(select 1 from public.library_member_roles r where r.user_id=auth.uid() and r.role='admin'));
+create policy books_admin on public.library_visit_books for select to authenticated using(exists(select 1 from public.library_member_roles r where r.user_id=auth.uid() and r.role='admin'));
+insert into public.library_reservations values('00000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000001','fixture-1','waiting');
+insert into public.library_daily_visits values('00000000-0000-0000-0000-000000000014','Fixture','fixture@example.invalid','2026-12-01 09:00+01','2026-12-01 10:00+01',true),('00000000-0000-0000-0000-000000000015','Second','second@example.invalid','2026-12-01 10:00+01',null,false);
+insert into public.library_ai_weekly_picks values(date_trunc('week',now() at time zone 'UTC')::date-7,'Previous fixture','Author','Reason','automatic'),(date_trunc('week',now() at time zone 'UTC')::date+7,'Future fixture','Author','Reason','automatic');
