@@ -13,7 +13,9 @@ function splitSelectors(source){
 }
 function workspaceOnly(selector){
  if(/\\|\/\*|:(?:not|has|is|where)\(|[+~]/i.test(selector))return false;
- return /body\s*\[\s*data-account\s*=\s*(?:"in"|'in'|in)\s*\]/i.test(selector)||workspaceId.test(selector)||workspaceClass.test(selector);
+ // IDs in attribute values or quoted strings do not establish a workspace scope.
+ const plain=selector.replace(/\[[^\]]*\]/g,'');
+ return /body\s*\[\s*data-account\s*=\s*(?:"in"|'in'|in)\s*\]/i.test(selector)||workspaceId.test(plain)||workspaceClass.test(plain);
 }
 function criticalCSS(source){
  let removed=0;
@@ -24,7 +26,7 @@ function criticalCSS(source){
   if(/^@(media|supports|layer|container)\b/i.test(selector))return leading+rule.slice(0,open+1)+process(body)+'}';
   if(selector.startsWith('@')||/[{}]/.test(body))return raw;
   const list=splitSelectors(selector);
-  if(list.length&&list.every(workspaceOnly)){removed++;return leading;}
+  if(list.length&&list.every(workspaceOnly)&&!/(?:^|;)\s*--[\w-]+\s*:/.test(body)){removed++;return leading;}
   return raw;
  }).join('');}
  return {css:process(source),removed};

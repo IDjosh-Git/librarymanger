@@ -150,7 +150,11 @@
       "feature/v816-mobile-navigation": false,
       "hotfix/v817-single-notifications": false,
       "hotfix/v818-responsive-auth": false,
-      "feature/v819-asset-optimization": false
+      "feature/v819-asset-optimization": false,
+      "hotfix/v819-outstanding-reconciliation": false,
+      "feature/v819-asset-optimisation": false,
+      "feature/v891-pwa-provider-validation": false,
+      "hotfix/v816-navigation-quality": false
     }
   },
   "buildCommand": "npm run build:css",

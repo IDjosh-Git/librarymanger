@@ -21,7 +21,7 @@
  function feature(name,globalName){
   if(window[globalName])return Promise.resolve(window[globalName]);
   if(modules.has(name))return modules.get(name);
-  if(!['review-excel','isbn-crop'].includes(name))return Promise.reject(Error('Unknown workspace feature'));
+  if(!['review-excel','isbn-crop','scan-upload-dedup','scan-stream','scan-progress','scan-auto-route','scan-inventory-match'].includes(name))return Promise.reject(Error('Unknown workspace feature'));
   const job=new Promise((resolve,reject)=>{
    const script=document.createElement('script'),release=document.querySelector('meta[name="lm-release"]')?.content;
    script.async=true;script.src='/assets/'+name+'.js'+(release?'?v='+release:'');

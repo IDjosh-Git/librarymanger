@@ -61,6 +61,7 @@ function deferWorkspace(html,read,emit,release){
  const sources=[],keep=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js']);
  html=html.replace(/<script src="(\/?assets\/[^"]+\.js(?:\?[^"]*)?)"><\/script>/g,(tag,url)=>{
   const name=pathFromUrl(url);if(keep.has(path.basename(name)))return tag;
+  if(['scan-upload-dedup.js','scan-stream.js','scan-progress.js','scan-auto-route.js','scan-inventory-match.js'].includes(path.basename(name)))return '<!-- lm-admin-lazy: '+name+' -->';
   sources.push({name,code:read(name)});return '<!-- lm-deferred: '+name+' -->';
  });
  const start='<script>\nwindow.LibraryAuthStartup.start(function(initialAccessView){',i=html.indexOf(start),end=html.indexOf('</script>',i);

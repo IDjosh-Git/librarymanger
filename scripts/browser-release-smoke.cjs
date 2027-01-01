@@ -200,7 +200,7 @@ async function run(){
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
    assert(await quotaPage.locator('link[data-lm-full]').count()>0,'V819 sign-in only critical styles');
-   assert(await quotaPage.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review tools are not loaded on sign-in');
+   assert(await quotaPage.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop&&!window.LibraryScanDedup&&!window.LibraryScanStream),'V819 review and admin scanner tools are not loaded on sign-in');
    await quotaPage.locator('#bookGuideFab').waitFor({state:'attached'});
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
@@ -280,6 +280,7 @@ async function run(){
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(origin+'/#'+(role==='admin'?'dashboard':'lend'),{waitUntil:'load'});
    await page.waitForFunction(r=>document.body.dataset.role===r&&document.querySelector('#libraryArea').hidden===false,role,{timeout:15000});
+   assert.equal(await page.evaluate(()=>!!window.LibraryScanDedup&&!!window.LibraryScanStream),role==='admin','administrator-only scanner dependencies');
    const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
    assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
@@ -707,7 +708,11 @@ async function run(){
     assert(await page.locator('#mobileMenuToggle').evaluate(el=>document.activeElement===el),'menu restores focus');
    }
    await page.setViewportSize({width:390,height:844});
-   if(role==='admin'){await page.locator('#mobileMenuToggle').click();await page.locator('#mobileNavSheet [data-mobile-tab="collectionOverview"]').click();await page.locator('#collectionOverview.active').waitFor({state:'visible'});assert(await page.locator('#mobileNavSheet').isHidden());assert(await page.locator('#mobileMenuToggle').evaluate(el=>el.classList.contains('active')));}
+   if(role==='admin'){await page.locator('#mobileMenuToggle').click();await page.locator('#mobileNavSheet [data-mobile-tab="collectionOverview"]').click();await page.locator('#collectionOverview.active').waitFor({state:'visible'});assert(await page.locator('#mobileNavSheet').isHidden());assert(await page.locator('#mobileMenuToggle').evaluate(el=>el.classList.contains('active')));
+    await page.locator('#mobileMenuToggle').click();await page.locator('#mobileAccountJump').click();await page.locator('#accountSettings.active').waitFor({state:'visible'});
+    for(const mode of ['light','dark']){await switchTheme(page,mode);await page.locator('#mobileMenuToggle').click();const link=page.locator('#mobileAccountJump');assert.equal(await link.getAttribute('aria-current'),'page');const colors=await link.evaluate(el=>{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');const rgb=color=>{x.clearRect(0,0,1,1);x.fillStyle=color;x.fillRect(0,0,1,1);return [...x.getImageData(0,0,1,1).data]};const lum=a=>a.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);const fg=rgb(getComputedStyle(el.querySelector('span')).color),bg=rgb(getComputedStyle(el).backgroundColor),a=lum(fg),b=lum(bg);return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),fg,bg};});assert(colors.bg[3]===255&&colors.ratio>=4.5,'mobile current page contrast '+JSON.stringify({mode,colors}));await page.keyboard.press('Escape');}
+    await switchTheme(page,'light');
+   }
    await page.locator('#mobileMenuToggle').click();await page.locator('#mobilequickAssistant').click();assert(await page.locator('#mobileNavSheet').isHidden());await page.locator('#bookGuidePanel').waitFor({state:'visible'});await page.locator('#bookGuideClose').click();
    await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});assert(await page.locator('#bookGuideTitle').textContent().then(x=>x.includes('Library Intelligence')));assert(await page.locator('#bookGuidePrompts [data-prompt]').count()<=4);assert(await page.locator('#bookGuideStop').isHidden());
    assert.equal(await page.locator('#bookGuideMenu').getAttribute('aria-expanded'),'false','mobile launch opens conversation, not history');

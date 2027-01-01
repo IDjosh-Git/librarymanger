@@ -1,0 +1,3 @@
+# V8.19.1 — outstanding release reconciliation
+
+Preserve the newer service worker lifecycle and provider quota diagnostics from V8.12 onward (superseding #38). Integrate mobile account current-page state, focus return, reduced-motion scrolling and matched navigation colors from #46 without replacing the V8.17+ cascade. Integrate #49's safe critical-CSS custom-property preservation and role-gated scanner assets into the already released V8.19 loader; no competing loader or duplicated styles. Existing review helpers remain on demand. Production-only; no database migration. Browser and quality checks required before merge.
