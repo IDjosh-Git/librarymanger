@@ -7,16 +7,17 @@ const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../api/book-chat.js'),'utf8');
 const routing=require('../lib/library-ai-routing.cjs');
 
-async function exercise(scenario){
+async function exercise(scenario,role='user'){
  const requests=[],events=[],writes=[],logs=[],headers={},metrics=[];
  let status=200,body,ended=false,close,externalLookups=0;
- const cloud={storeMetrics:async(_,status,performance,usage)=>metrics.push({status,performance,usage}),authenticate:async()=>({id:'fixture',role:'user'}),ensureThread:async()=>({id:'fixture-thread'}),messages:async()=>[],knowledge:async()=>[],matchKnowledge:()=>[],insertUserMessage:async()=>writes.push('user'),insertAssistantMessage:async(_,__,answer)=>writes.push(answer.reply)};
+ const cloud={storeMetrics:async(_,status,performance,usage)=>metrics.push({status,performance,usage}),authenticate:async()=>({id:'fixture',role}),ensureThread:async()=>({id:'fixture-thread'}),messages:async()=>[],knowledge:async()=>[],matchKnowledge:()=>[],insertUserMessage:async()=>writes.push('user'),insertAssistantMessage:async(_,__,answer)=>writes.push(answer.reply)};
  const modules={
   '../lib/library-ai-cloud.cjs':cloud,
   '../lib/library-ai-context.cjs':{APP_CAPABILITIES:'Fixture',referencesWeekly:()=>scenario==='weekly',loadSpotlight:async()=>({book:{title:'Fixture'}}),directWeeklyQuestion:()=>true,answerWeekly:()=> 'Featured: Fixture'},
   '../lib/library-ai-inventory.cjs':{shouldLookUp:()=>scenario==='inventory',lookup:async()=>({status:'found',book:{title:'Fixture'}}),directQuestion:()=>true,answer:()=> 'Available copies: 2'},
   '../lib/library-ai-research.cjs':{lookup:async()=>{externalLookups++;return {records:[],checked:true}},summary:()=>[],text:()=>''},
   '../lib/library-ai-routing.cjs':routing,
+  '../lib/library-ai-quota.cjs':require('../lib/library-ai-quota.cjs'),
   '../lib/library-ai-attendance.cjs':{requested:()=>scenario==='attendance'}
  };
  const fetch=async(url,opts)=>{
@@ -25,7 +26,7 @@ async function exercise(scenario){
   requests.push({provider,stream});
   if(scenario==='quota'||(scenario==='failover'&&provider==='groq'))return {ok:false,status:429};
   const chunks=provider==='gemini'?[{candidates:[{content:{parts:[{text:'Fixture '}]}}]},{candidates:[{content:{parts:[{text:'reply'}]},finishReason:'STOP'}]}]:[{choices:[{delta:{content:'Fixture '}}]},{choices:[{delta:{content:'reply'},finish_reason:'stop'}]}];
-  return {ok:true,json:async()=>({choices:[{message:{content:'Fixture reply'}}]}),body:(async function*(){
+  return {ok:true,headers:new Headers({'x-ratelimit-limit-requests':'100','x-ratelimit-remaining-requests':'99'}),json:async()=>({choices:[{message:{content:'Fixture reply'}}]}),body:(async function*(){
    for(const chunk of chunks){
     yield Buffer.from('data: '+JSON.stringify(chunk)+'\n\n');
     if(scenario==='cancel'){close();if(opts.signal.aborted)throw Error('cancelled');}
@@ -65,3 +66,5 @@ test('exhausted quota preserves HTTP 429 before any streamed content',async()=>{
 test('direct catalogue, featured book and unauthorized attendance requests never call providers',async()=>{
  for(const scenario of ['inventory','weekly','attendance']){const r=await exercise(scenario);assert.equal(r.status,200);assert.equal(r.requests.length,0);assert.equal(r.externalLookups,0);assert.equal(r.writes.length,2);}
 });
+
+test('observed shared provider quotas are returned only to administrators',async()=>{const user=await exercise('success');assert.equal(user.events.at(-1).data.observedQuota,undefined);const admin=await exercise('success','admin');assert.equal(admin.events.at(-1).data.observedQuota.requestsPerDay.remaining,99)});

@@ -53,7 +53,7 @@ test('release updater defers active work, refreshes once, and never reloads on s
  const listeners={},intervals=[],storage=new Map(),span={},button={};
  const document={readyState:'complete',hidden:false,querySelector:s=>s.startsWith('meta')?{content:old}:null,addEventListener:(n,f)=>listeners['doc:'+n]=f,getElementById:id=>id==='lm-connection-dialog'?{}:notice,createElement:()=>({setAttribute(){},querySelector:s=>s==='span'?span:button,remove(){notice=null}}),body:{append(el){notice=el}}};
  const window={isSecureContext:true,LibraryUpdateCanReload:()=>!busy,addEventListener:(n,f)=>listeners[n]=f,confirm:()=>true};
- vm.runInNewContext(source,{document,window,navigator:{onLine:true},Date:{now:()=>now},fetch:async()=>({ok:true,json:async()=>({release:remote})}),AbortSignal,console,setInterval:f=>intervals.push(f),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{reload:()=>reloads++}});
+ vm.runInNewContext(source,{document,window,navigator:{onLine:true},Date:{now:()=>now},fetch:async()=>({ok:true,json:async()=>({release:remote})}),AbortSignal,AbortController,setTimeout,clearTimeout,console,setInterval:f=>intervals.push(f),sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{reload:()=>reloads++}});
  const tick=async()=>{await new Promise(setImmediate);await new Promise(setImmediate)};
  await tick();assert.equal(reloads,0);assert.equal(notice,null);
  remote=next;now=10000;listeners.focus();await tick();assert.equal(reloads,0);assert.equal(button.disabled,true);assert.match(span.textContent,/Finish your work/);

@@ -275,6 +275,7 @@ async function run(){
    await page.route('**/api/library-ai-history*',async route=>{
     const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
     if(route.request().method()==='PATCH'){const patch=route.request().postDataJSON();fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,...patch}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
+    if(u.searchParams.get('quota')==='1')return route.fulfill({json:role==='admin'?{openrouter:{status:'reported',daily:{used:1,limit:50,remaining:49},observedAt:'2027-01-01T00:00:00Z'},groq:{status:'not-configured'},gemini:{status:'dashboard-only'}}:{error:'Administrator access required'},status:role==='admin'?200:403});
     if(u.searchParams.get('metrics')==='1')return route.fulfill({json:{count:2,completed:1,failed:1,p95Ms:250,tokens:42,tokenSamples:1,capped:false}});
     if(u.searchParams.get('export')==='1')return route.fulfill({json:{thread,messages:[{role:'user',content:'Fixture export text'}],truncated:false}});
     return route.fulfill({json:{threads:fixtureThreads,thread:thread||null,messages:[],cloud:true}});
@@ -300,6 +301,7 @@ async function run(){
    const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export Renamed fixture',exact:true}).click();const downloaded=await downloadPromise;
    assert.match(downloaded.suggestedFilename(),/^library-conversation-/);const downloadedPath=await downloaded.path();assert.match(fs.readFileSync(downloadedPath,'utf8'),/Fixture export text/);
    await page.locator('#bookGuidePerformance summary').click();assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/42/);assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/gemini 1/);await page.locator('#bookGuideMetricsRefresh').click();await page.waitForFunction(()=>document.getElementById('bookGuideMetricsHistory').textContent.includes('2 recorded requests'));
+   if(role==='admin'){await page.locator('#bookGuideQuotaRefresh').click();await page.waitForFunction(()=>document.getElementById('bookGuideQuotaStatus').textContent.includes('49 remaining / 50 limit'));}else assert(await page.locator('#bookGuideProviderQuota').isHidden());
    await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
