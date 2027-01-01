@@ -253,9 +253,14 @@ async function run(){
    const launcher=await fab.evaluate(el=>({position:getComputedStyle(el).position,height:el.getBoundingClientRect().height}));
    assert.equal(launcher.position,'static');assert(launcher.height>=43);
    await fab.click();assert.equal(await fab.getAttribute('aria-expanded'),'true');
+   assert.equal(await page.locator('#bookGuideSidebar').getAttribute('aria-hidden'),'true','V87 default history collapsed');
+   assert.equal(await page.locator('#bookGuidePanel').getAttribute('aria-modal'),'true');
+   const aiBounds=await page.locator('#bookGuidePanel').evaluate(el=>{const r=el.getBoundingClientRect();return {centerX:r.x+r.width/2,centerY:r.y+r.height/2,w:innerWidth,h:innerHeight,blur:getComputedStyle(document.getElementById('bookGuideBackdrop')).backdropFilter}});assert(Math.abs(aiBounds.centerX-aiBounds.w/2)<=3&&Math.abs(aiBounds.centerY-aiBounds.h/2)<=3,'V87 centered AI '+JSON.stringify(aiBounds));assert(aiBounds.blur.includes('blur'),'V87 blurred backdrop');await visual(page,role+'-desktop-ai-modal');
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
    await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
+   await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
+   await page.locator('#workspaceCommand').click();await page.locator('#workspaceCommandDialog').waitFor({state:'visible'});assert(await page.locator('#workspaceCommandResults button').count()>0);if(role==='user')assert(!(await page.locator('#workspaceCommandResults').textContent()).includes('Administrators'));await page.keyboard.press('Escape');assert(await page.locator('#workspaceCommandDialog').isHidden());
    console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-workspace-mobile');await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){

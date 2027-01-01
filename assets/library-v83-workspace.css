@@ -830,3 +830,68 @@
  @container lm-scan (max-width:460px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice{min-height:64px!important;padding:9px!important}:root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple input{width:100%!important}}
  @media(min-width:1024px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
 }
+
+/* V8.7: shared workspace surface and responsive spacing. */
+@layer lm-workspace-rhythm {
+ :root:has(body[data-account=in]:is([data-role=admin],[data-role=user])){
+  --lm-page-gutter:clamp(8px,2.5vw,64px);--lm-layout-gap:clamp(12px,1.5vw,24px);
+  --lm-panel-gap:16px;--lm-section-gap:24px;--v86-shell-gap:24px;
+  --v87-shell-padding:clamp(12px,1.25vw,24px);--v87-main-padding:clamp(12px,1.4vw,32px);
+ }
+ :root[data-ui-density=compact]:has(body[data-account=in]){--lm-panel-gap:12px;--lm-section-gap:16px}
+ :root[data-ui-density=spacious]:has(body[data-account=in]){--lm-panel-gap:20px;--lm-section-gap:28px}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) :is(#mainContent,header .head,footer.footer){max-width:2048px!important;margin-inline:auto!important}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{
+  box-sizing:border-box!important;max-width:1920px!important;margin-inline:auto!important;
+  padding:var(--v87-shell-padding)!important;gap:var(--lm-layout-gap)!important;
+  background:var(--surface-raised)!important;border:1px solid var(--border-default)!important;
+  border-radius:24px!important;align-items:start!important;min-width:0!important;
+ }
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea{
+  background:var(--surface-card)!important;border:1px solid var(--border-default)!important;
+  border-radius:16px!important;box-sizing:border-box!important;min-width:0!important;
+ }
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea>.pad{padding:var(--v87-main-padding)!important;min-width:0!important}
+ :root body[data-account=in] #accountCard.auth{border:1px solid var(--border-default)!important;border-radius:16px!important;background:var(--surface-card)!important;min-width:0!important}
+ :root body #workspaceNavToggle{display:none}
+ @media(min-width:1024px){
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{grid-template-columns:minmax(0,clamp(224px,18vw,280px)) minmax(0,1fr)!important}
+  :root body[data-account=in] #workspaceNavToggle{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-bottom:12px;background:var(--surface-raised)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .auth-content{padding:8px!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .auth-content>:not(#loggedIn){display:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #loggedIn>:not(#workspaceNavToggle):not(.workspace-nav){display:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav :is(.workspace-nav-header,.workspace-nav-label,.workspace-utilities,.nav-discovery-section){display:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav{padding:0!important;gap:8px!important;min-width:0!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav-section{padding:0!important;gap:4px!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav .tab:not([hidden]){width:100%!important;min-width:0!important;min-height:44px!important;justify-content:center!important;padding:8px!important;gap:0!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav .tab>span,:root body[data-account=in][data-workspace-nav=collapsed] #workspaceNavToggle>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+ }
+ @media(max-width:1023px){
+  :root:has(body[data-account=in]){--lm-page-gutter:clamp(8px,1.6vw,16px);--v87-shell-padding:6px;--v87-main-padding:8px;--lm-layout-gap:8px;--lm-panel-gap:10px;--lm-section-gap:16px;--v86-shell-gap:12px}
+  :root[data-theme] body[data-account=in] #mainContent .layout{border-radius:16px!important}
+ }
+ :root body[data-account=in] #dashboard button.dashboard-metric{width:100%;text-align:start;cursor:pointer;align-items:start;min-width:0;color:var(--text-primary)!important;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;border-radius:16px!important}
+ :root body[data-account=in] #dashboard button.dashboard-metric:is(:hover,:focus-visible){border-color:var(--text-accent)!important;background:var(--surface-selected)!important}
+ :root body[data-account=in] #workspaceCommand{min-width:44px;min-height:44px}
+ :root body #workspaceCommandDialog{box-sizing:border-box;width:min(640px,calc(100% - 32px));max-height:85dvh;padding:20px;border-radius:20px;border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);overflow:auto}
+ :root body #workspaceCommandDialog::backdrop{background:color-mix(in srgb,var(--palette-dark) 36%,transparent);backdrop-filter:blur(6px)}
+ #workspaceCommandDialog .command-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+ #workspaceCommandDialog .command-head h2{margin:0;font-size:1.2rem}
+ #workspaceCommandDialog input{width:100%;min-height:44px;box-sizing:border-box}
+ #workspaceCommandResults{display:grid;gap:8px;margin-top:12px}
+ #workspaceCommandResults button{width:100%;text-align:start;min-height:44px;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default)}
+}
+@layer lm-intelligence{
+ @media(min-width:900px){
+  :root body[data-account=in] .book-guide-root #bookGuidePanel:not([hidden]){position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;animation:none!important;width:min(1200px,calc(100vw - 48px))!important;max-width:calc(100vw - 48px)!important;height:min(88dvh,960px)!important;max-height:calc(100dvh - 48px)!important;border-radius:24px!important}
+  :root body[data-account=in] .book-guide-root #bookGuidePanel.is-expanded:not([hidden]){width:calc(100vw - 24px)!important;max-width:none!important;height:calc(100dvh - 24px)!important;max-height:none!important;border-radius:16px!important}
+  :root body[data-account=in] .book-guide-root #bookGuideBackdrop:not([hidden]){background:color-mix(in srgb,var(--palette-dark) 38%,transparent)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+  :root body[data-account=in] .book-guide-root #bookGuidePanel:not(.sidebar-open) #bookGuideSidebar{display:none!important}
+  :root body[data-account=in] .book-guide-root #bookGuidePanel.sidebar-open #bookGuideSidebar{display:flex!important;width:260px!important;max-width:260px!important;flex:0 0 260px!important}
+  :root body[data-account=in] .book-guide-root .book-guide-chat-main .book-guide-compose{max-width:800px!important;margin-inline:auto!important}
+  :root body[data-account=in] .book-guide-root .book-guide-chat-main .book-guide-messages{width:100%!important;max-width:900px!important;margin-inline:auto!important}
+ }
+ @media(max-width:899px){#bookGuideExpand{display:none!important}}
+ @media(prefers-reduced-motion:reduce){#bookGuidePanel,#bookGuideSidebar,#bookGuideBackdrop{animation:none!important;transition:none!important}}
+}

@@ -18,7 +18,7 @@ function init(){if(ready)return;ready=true;
   <div class="book-guide-workspace" id="bookGuideWorkspace">
    <div class="book-guide-sideveil" id="bookGuideSideveil" hidden></div>
    <aside class="book-guide-sidebar" id="bookGuideSidebar" aria-label="Conversation history and tools" aria-hidden="true" inert>
-    <div class="book-guide-sidebar-head"><strong>Library Assistant</strong><button type="button" id="bookGuideSidebarClose" aria-label="Collapse sidebar" title="Close sidebar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+    <div class="book-guide-sidebar-head"><strong>Library Assistant</strong><button type="button" id="bookGuideExpand" aria-label="Expand assistant" aria-pressed="false" title="Expand assistant">⛶</button><button type="button" id="bookGuideSidebarClose" aria-label="Collapse sidebar" title="Close sidebar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
     <button type="button" id="bookGuideSideNew" class="book-guide-side-new"><span aria-hidden="true"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg></span> New chat</button>
     <div class="book-guide-sidebar-scroll"><h3>Conversations</h3><label class="sr-only" for="bookGuideHistorySearch">Search conversations</label><input type="search" class="book-guide-history-search" id="bookGuideHistorySearch" placeholder="Search conversations"><nav id="bookGuideThreadList" class="book-guide-thread-list" aria-label="Saved conversations"><p class="book-guide-empty-history">Your conversations appear here.</p></nav><h3>Tools &amp; preferences</h3>
   <details class="book-guide-settings" id="bookGuideSettings"><summary><span class="book-guide-options-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.25" fill="currentColor" stroke="none"/><circle cx="16" cy="17" r="2.25" fill="currentColor" stroke="none"/></svg></span><span class="book-guide-options-copy"><strong>Chat options</strong><small>Search &amp; context</small></span><svg class="book-guide-options-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></summary><div class="book-guide-settings-body"><details class="book-guide-context" id="bookGuideContext"><summary><span>Library book context <small>Optional</small></span><span id="bookGuideContextLabel">Add a book</span></summary><div class="book-guide-selection"><div class="book-guide-selection-top"><label for="bookGuideSelect">OPTIONAL BOOK CONTEXT</label><span class="book-guide-count" id="bookGuideCount" role="status" aria-live="polite">Loading books…</span></div><label class="sr-only" for="bookGuideSearch">Search the library catalogue</label><input type="search" id="bookGuideSearch" autocomplete="off" placeholder="Find a library title (optional)…" aria-label="Search library titles and authors"><select id="bookGuideSelect" aria-label="Select optional book context"><option value="">No book selected — ask anything</option></select><p id="bookGuideDetails" class="book-guide-book-note">No book required. Select a title only when you want the assistant to use its catalogue details.</p></div></details>
@@ -45,6 +45,7 @@ function init(){if(ready)return;ready=true;
  const setSidebar=open=>{const panel=$('bookGuidePanel'),sidebar=$('bookGuideSidebar');panel.classList.toggle('sidebar-open',open);sidebar.inert=!open;sidebar.setAttribute('aria-hidden',String(!open));$('bookGuideMenu').setAttribute('aria-expanded',String(open));$('bookGuideSideveil').hidden=!open;if(open)$('bookGuideSidebarClose').focus({preventScroll:true});else $('bookGuideMenu').focus({preventScroll:true});};
  $('bookGuideMenu').addEventListener('click',()=>setSidebar(!$('bookGuidePanel').classList.contains('sidebar-open')));
  $('bookGuideSidebarClose').addEventListener('click',()=>setSidebar(false));
+ $('bookGuideExpand').addEventListener('click',()=>{const expanded=$('bookGuidePanel').classList.toggle('is-expanded');$('bookGuideExpand').setAttribute('aria-pressed',String(expanded));$('bookGuideExpand').setAttribute('aria-label',expanded?'Restore assistant size':'Expand assistant');$('bookGuideExpand').title=expanded?'Restore assistant size':'Expand assistant';});
  $('bookGuideSideveil').addEventListener('click',()=>setSidebar(false));
  $('bookGuideCreateThread').addEventListener('click',()=>{void createConversation();});
  $('bookGuideThreads').addEventListener('change',e=>{activeThreadId=e.target.value||null;cloudLoaded=false;chatEpoch++;void loadCloud();});
@@ -62,7 +63,7 @@ function init(){if(ready)return;ready=true;
   const panel=$('bookGuidePanel');if(panel.hidden)return;
   if(e.key==='Escape'){e.preventDefault();if(panel.classList.contains('sidebar-open')){$('bookGuideSidebarClose').click();}else close();return;}
   if(e.key==='Tab'&&lockedPage){
-   const tabbable=[...panel.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]')].filter(x=>x.getClientRects().length);
+   const tabbable=[...panel.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]')].filter(x=>x.getClientRects().length&&!x.closest('[inert],[hidden]')&&getComputedStyle(x).visibility==='visible');
    if(!tabbable.length)return;const first=tabbable[0],last=tabbable[tabbable.length-1];
    if(e.shiftKey&&(document.activeElement===first||!panel.contains(document.activeElement))){e.preventDefault();last.focus();}
    else if(!e.shiftKey&&(document.activeElement===last||!panel.contains(document.activeElement))){e.preventDefault();first.focus();}
@@ -70,7 +71,7 @@ function init(){if(ready)return;ready=true;
  });
  document.addEventListener('touchmove',e=>{if(lockedPage&&!e.target.closest('.book-guide-panel'))e.preventDefault()},{passive:false});
  window.visualViewport?.addEventListener('resize',syncSheetViewport);window.visualViewport?.addEventListener('scroll',syncSheetViewport);
- window.addEventListener('resize',()=>{if($('bookGuidePanel')?.hidden)return;if(isMobileSheet())lockBackground();else unlockBackground();
+ window.addEventListener('resize',()=>{if($('bookGuidePanel')?.hidden)return;if(usesModal())lockBackground();else unlockBackground();
  $('bookGuideSettings').open=false;syncSheetViewport();});
  renderOptions();setVisible(visible);
 }
@@ -236,7 +237,7 @@ function setSession(next){
  if(ready)$('bookGuideAdminInsights').hidden=true;
  cloudUser=activeSession?.user?.id||null;
  if(oldId!==cloudUser){activeRequest?.abort();activeRequest=null;activeThreadId=null;chatEpoch++;cloudLoaded=false;cloudLoading=null;busy=false;
-  if(ready){$('bookGuideSend').disabled=true;clearChatView();}
+  if(ready){$('bookGuideSend').disabled=true;$('bookGuideInput').value='';fitComposer();clearChatView();}
   if(cloudUser&&ready&&!$('bookGuidePanel')?.hidden){void loadCloud();}else if(!cloudUser&&ready){authNotice();}
  }else if(cloudUser&&!cloudLoaded&&!cloudLoading&&!$('bookGuidePanel')?.hidden){void loadCloud();}
 }
@@ -355,6 +356,7 @@ async function ask(question){
  }
 }
 function isMobileSheet(){return root.matchMedia('(max-width: 899px)').matches;}
+function usesModal(){return isMobileSheet()||document.body.dataset.account==='in';}
 function syncSheetViewport(){
  if(!ready)return;
  const vv=root.visualViewport;
@@ -362,7 +364,7 @@ function syncSheetViewport(){
  $('bookGuidePanel').style.setProperty('--guide-vv-top',Math.round(vv?.offsetTop||0)+'px');
 }
 function lockBackground(){
- if(!ready||!isMobileSheet())return;
+ if(!ready||!usesModal())return;
  if(!lockedPage){
   const body=document.body,html=document.documentElement;
   lockedPage={y:root.scrollY||html.scrollTop||0,bodyPosition:body.style.position,bodyTop:body.style.top,bodyLeft:body.style.left,bodyRight:body.style.right,bodyWidth:body.style.width,bodyOverflow:body.style.overflow,htmlOverflow:html.style.overflow};
@@ -392,14 +394,13 @@ function startBlankConversation(){
 function open(){
  if(!ready)init();if(!visible||!workspaceAllowed())return;
  if(!$('bookGuidePanel').hidden)return;
- if(!busy)startBlankConversation();
+ if(!busy&&!cloudLoaded&&!activeThreadId&&!cloudLoading)startBlankConversation();
  syncPagePrompts();
  returnFocus=document.activeElement;
  $('bookGuidePanel').hidden=false;$('bookGuideFab').setAttribute('aria-expanded','true');$('bookGuideFab').setAttribute('aria-label','Close the Library Assistant');$('bookGuideFab').title='Close the Library Assistant';
- if(isMobileSheet())lockBackground();else unlockBackground();
+ if(usesModal())lockBackground();else unlockBackground();
  $('bookGuideSettings').open=false;
- if(isMobileSheet()&&$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
- else if(!isMobileSheet()&&!$('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideMenu').click();
+ if($('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
  if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();
  (isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
 }

@@ -129,7 +129,8 @@
       "hotfix/v855-mobile-visual-polish": false,
       "hotfix/v856-review-command": false,
       "feature/v86-workspace-rhythm": false,
-      "hotfix/v861-visual-cleanup": false
+      "hotfix/v861-visual-cleanup": false,
+      "feature/v87-unified-workspace": false
     }
   },
   "buildCommand": "npm run build:css",
