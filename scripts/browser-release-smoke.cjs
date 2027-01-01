@@ -667,6 +667,20 @@ async function run(){
     await page.locator('#viewAuto').evaluate(el=>el.click());
    }
    await page.setViewportSize({width:390,height:844});
+   for(const [width,height] of [[320,568],[390,844],[960,720]]){
+    await page.setViewportSize({width,height});await page.locator('#mobileMenuToggle').click();const sheet=page.locator('#mobileNavSheet');await sheet.waitFor({state:'visible'});
+    assert.equal(await sheet.locator('#mobileNavTitle').textContent(),'Menu');
+    const g=await sheet.evaluate(el=>{const r=el.getBoundingClientRect(),scroll=el.querySelector('#v816MobileMenuScroll'),header=el.querySelector('.mobile-sheet-top'),footer=el.querySelector('.v816-menu-account');const buttons=[...el.querySelectorAll('button,a')].filter(b=>b.getClientRects().length);return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollHeight:scroll.scrollHeight,clientHeight:scroll.clientHeight,headerTop:header.getBoundingClientRect().top,footerBottom:footer.getBoundingClientRect().bottom,taps:buttons.map(b=>b.getBoundingClientRect().height),cols:getComputedStyle(el.querySelector('.v816-menu-group .mobile-sheet-links')).gridTemplateColumns,locked:document.documentElement.classList.contains('v816-menu-lock'),inert:document.getElementById('mainContent').inert,duplicates:buttons.filter(b=>b.dataset.mobileTab&&[...document.querySelectorAll('.bottomnav [data-gotab]')].some(n=>n.dataset.gotab===b.dataset.mobileTab&&n.getClientRects().length)).length}});
+    assert(g.left>=-1&&g.right<=width+1&&g.top>=0&&g.bottom<=height+1&&g.footerBottom<=height+1&&g.taps.every(h=>h>=43)&&g.locked&&g.inert&&g.duplicates===0,'V816 mobile menu geometry '+JSON.stringify({width,height,g}));
+    assert(await sheet.locator('#mobileMemberSignOut').isVisible(),'sign out accessible for both roles');
+    if(role==='admin'){assert(await sheet.locator('[data-mobile-tab="collectionOverview"]').isVisible());assert.equal(await sheet.locator('[data-mobile-tab="inventory"]').count(),0);assert.equal(g.cols.trim().split(/\s+/).length,1);await sheet.locator('#v816MobileMenuScroll').evaluate(el=>el.scrollTop=el.scrollHeight);assert.equal(await sheet.locator('.mobile-sheet-top').evaluate(el=>el.getBoundingClientRect().top),g.headerTop);await sheet.locator('#v816MobileMenuScroll').evaluate(el=>el.scrollTop=0);}
+    else assert(await sheet.locator('[data-mobile-tab="collectionOverview"]').isHidden());
+    if(width===390){await auditPage(page,role+' V816 mobile menu');await visual(page,role+'-v816-mobile-menu');}
+    await page.keyboard.press('Escape');await sheet.waitFor({state:'hidden'});assert(await page.evaluate(()=>!document.documentElement.classList.contains('v816-menu-lock')&&!document.getElementById('mainContent').inert));
+    assert(await page.locator('#mobileMenuToggle').evaluate(el=>document.activeElement===el),'menu restores focus');
+   }
+   await page.setViewportSize({width:390,height:844});
+   if(role==='admin'){await page.locator('#mobileMenuToggle').click();await page.locator('#mobileNavSheet [data-mobile-tab="collectionOverview"]').click();await page.locator('#collectionOverview.active').waitFor({state:'visible'});assert(await page.locator('#mobileNavSheet').isHidden());assert(await page.locator('#mobileMenuToggle').evaluate(el=>el.classList.contains('active')));}
    await page.locator('#mobileMenuToggle').click();await page.locator('#mobilequickAssistant').click();assert(await page.locator('#mobileNavSheet').isHidden());await page.locator('#bookGuidePanel').waitFor({state:'visible'});await page.locator('#bookGuideClose').click();
    await fab.click();const assistant=page.locator('#bookGuidePanel');await assistant.waitFor({state:'visible'});assert(await page.locator('#bookGuideTitle').textContent().then(x=>x.includes('Library Intelligence')));assert(await page.locator('#bookGuidePrompts [data-prompt]').count()<=4);assert(await page.locator('#bookGuideStop').isHidden());
    assert.equal(await page.locator('#bookGuideMenu').getAttribute('aria-expanded'),'false','mobile launch opens conversation, not history');

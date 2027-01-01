@@ -146,7 +146,8 @@
       "feature/v813-unified-experience": false,
       "feature/v814-data-grid": false,
       "hotfix/v814-overview-hero": false,
-      "feature/v815-collection-overview": false
+      "feature/v815-collection-overview": false,
+      "feature/v816-mobile-navigation": false
     }
   },
   "buildCommand": "npm run build:css",
