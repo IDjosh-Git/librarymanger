@@ -8,6 +8,15 @@
 (()=>{try{const url=new URL(location.href);if(!url.searchParams.has('password')&&!url.searchParams.has('confirmPassword'))return;for(const field of ['email','password','confirmPassword'])url.searchParams.delete(field);history.replaceState(null,'',url.pathname+url.search+url.hash)}catch{}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* A route or prior session is only a presentation hint, never authorization. */
+(()=>{const root=document.documentElement;let returning=false;try{returning=localStorage.getItem('lm-last-signed-in')==='1'}catch{}
+ const route=/^#(?:dashboard|collectionOverview|inventory|shelfScan|review|scanned|lend|return|notifications|history|attendance|dailyLog|featuredAdmin|contactSettings|adminDirectory|accountSettings)$/.test(location.hash);
+ if(!route&&!returning)return;if(/(?:type=recovery|access_token=|error=)/.test(location.hash+location.search))return;
+ root.dataset.lmResume='true';const timer=setTimeout(()=>delete root.dataset.lmResume,12000);
+ window.LibraryResumeShell={finish(){clearTimeout(timer);delete root.dataset.lmResume}};
+})();
+</script>
 <meta name="theme-color" content="">
 <link rel="icon" type="image/svg+xml">
 <style>html[data-brand-pending]{background:Canvas!important;color:CanvasText!important}html[data-brand-pending] body{visibility:hidden!important}</style>
@@ -302,6 +311,22 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=2">
 <script defer src="assets/library-responsive.js?v=1"></script>
 <link rel="stylesheet" href="assets/library-v83-workspace.css?v=31">
+<style id="lm-resume-shell-style">
+#lmResumeStatus{display:none}
+@layer lm-v813{
+ :root[data-lm-resume] body #mainContent>.layout{display:block!important;min-height:calc(100svh - 72px)!important;max-width:100%!important}
+ :root[data-lm-resume] body #mainContent>.layout>#accountCard,:root[data-lm-resume] body #mainContent>.layout>#libraryArea{display:none!important}
+ :root[data-lm-resume] body #lmResumeStatus{display:grid!important;place-content:center;justify-items:center;gap:12px;text-align:center;min-height:calc(100svh - 96px);padding:24px;color:var(--text-primary,CanvasText);background:var(--surface-page,Canvas)}
+ :root[data-lm-resume] body #lmResumeStatus strong{font-size:1.125rem}
+ :root[data-lm-resume] body #lmResumeStatus p{margin:0;max-width:32ch;color:var(--text-muted,CanvasText)}
+ :root[data-lm-resume] body #lmResumeStatus svg{width:36px;height:36px;color:var(--text-accent,CanvasText)}
+ :root[data-lm-resume] body footer.footer{visibility:hidden}
+}
+@media(max-width:1023px){
+ :root body[data-account=in][data-role=pending] #mainContent>.layout{min-height:calc(100svh - 72px)}
+ :root body[data-account=in][data-role=pending] #roleGate{min-height:180px}
+}
+</style>
 </head>
 <body data-account="out">
 <div id="lmPageLoader" class="lm-page-loader" role="status" aria-live="polite" aria-atomic="true" hidden><div class="lm-loader-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" focusable="false"><path d="M16 8c-3-3-7-4-12-3v19c5-1 9 0 12 3 3-3 7-4 12-3V5c-5-1-9 0-12 3Z M16 8v19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 12 4 1m-4 4 4 1m8-5 4-1m-4 6 4-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="lm-loader-copy"><strong>Library Manager</strong><span data-lm-loader-label></span><span class="lm-loader-track" aria-hidden="true"></span></div></div>
@@ -310,6 +335,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <script>document.addEventListener("DOMContentLoaded",()=>{const bar=document.getElementById("pageProgress");if(bar)requestAnimationFrame(()=>bar.classList.add("is-complete"));},{once:true})</script>
 <header><div class="head"><div class="brand"><div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="lm-live-logo" aria-hidden="true" focusable="false"><rect class="lm-logo-base" x="2" y="2" width="60" height="60" rx="17" fill="var(--library-primary)"/><path d="M13 22c7-2 13-1 19 3 6-4 12-5 19-3v24c-7-2-13-1-19 3-6-4-12-5-19-3Z" fill="none" stroke="var(--app-on-brand)" stroke-width="3" stroke-linejoin="round"/><path d="M32 25v24M19 29c3-.4 6 .2 9 2m-9 5c3-.4 6 .2 9 2m8-7c3-1.8 6-2.4 9-2m-9 9c3-1.8 6-2.4 9-2" fill="none" stroke="var(--app-on-brand)" stroke-width="2" stroke-linecap="round"/><path d="M43 9h12v12l-6-3-6 3Z" fill="var(--library-secondary)" stroke="var(--app-on-brand)" stroke-width="1.2" stroke-linejoin="round"/></svg><img hidden alt="" class="brand-logo-image" data-library-brand-logo></div><div class="brand-wordmark"><span class="brand-overline">COLLECTION &amp; CIRCULATION</span><h1><span data-library-brand-name>Library Manager</span><span class="sr-only"> · Your library workspace</span></h1><p>Every book in its place. Every loan in view.</p></div></div><div class="header-context" aria-hidden="true"><span>LIBRARY WORKSPACE</span><strong id="headerContextName">Overview</strong></div><div class="head-actions"><button type="button" id="notificationBell" class="notification-bell" hidden aria-label="View overdue notifications" aria-controls="notifications" title="Overdue notifications"><svg class="app-icon header-action-glyph" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span id="notificationCount" class="notification-count" hidden>0</span></button><button type="button" id="themeToggle" class="theme-switch" aria-label="Switch to dark mode" aria-pressed="false" title="Switch color theme"><svg class="mode-symbol mode-moon app-icon" aria-hidden="true"><use href="assets/icons.svg#moon"></use></svg><svg class="mode-symbol mode-sun app-icon" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg><span id="themeLabel" class="sr-only">Dark mode</span></button><button type="button" id="commandOpen" class="header-icon-button" aria-label="Search pages and open quick actions" aria-haspopup="dialog" aria-controls="commandBackdrop" title="Search and quick actions (Ctrl+K)"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span class="header-shortcut" aria-hidden="true">K</span></button></div></div></header>
 <main id="mainContent"><div class="layout">
+<div id="lmResumeStatus" role="status" aria-live="polite"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="assets/icons.svg#book"></use></svg><strong>Preparing your library</strong><p>Checking your account and loading the workspace securely.</p></div>
 
 <section class="card auth" id="accountCard" aria-label="Library account and navigation">
   <div class="auth-showcase">
@@ -998,7 +1024,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   for(const b of document.querySelectorAll('[data-select-role]')){const on=b.dataset.selectRole===$('signupAccessRole').value;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on))}
  }
  function ready(){if(started||!boot||!window.supabase?.createClient)return false;started=true;pending=false;clearTimeout(timer);finishLoading?.();finishLoading=null;listeners.abort();const view=shell.dataset.accessView;if(status.dataset.v818Startup==='true'){status.textContent='';delete status.dataset.v818Startup}boot(view);return true;}
- function failed(n){if(started||n!==attempt||!pending)return;pending=false;clearTimeout(timer);finishLoading?.();finishLoading=null;status.dataset.v818Startup='true';report('Authentication service unavailable. You can still switch account tabs. Check your connection and select the form button to retry.','warn');}
+ function failed(n){if(started||n!==attempt||!pending)return;window.LibraryResumeShell?.finish();pending=false;clearTimeout(timer);finishLoading?.();finishLoading=null;status.dataset.v818Startup='true';report('Authentication service unavailable. You can still switch account tabs. Check your connection and select the form button to retry.','warn');}
  function watch(script){pending=true;finishLoading?.();finishLoading=window.LibraryPageLoader?.begin('Connecting securely');const n=++attempt;clearTimeout(timer);script.addEventListener('load',()=>{if(!ready())failed(n)},{once:true});script.addEventListener('error',()=>failed(n),{once:true});timer=setTimeout(()=>{if(!ready())failed(n)},8000);}
  function retry(){if(ready())return;status.dataset.v818Startup='true';report('Connecting to the authentication service…');if(pending)return;const script=document.createElement('script');script.async=true;script.src=original.src;watch(script);document.head.append(script);}
  $('showSignIn').addEventListener('click',()=>show('signin'),options);$('showSignUp').addEventListener('click',()=>show('signup'),options);
@@ -1051,7 +1077,7 @@ function canAccess(page,role=memberRole){return role==='admin'?ADMIN_PAGES.has(p
 function isAdmin(){return memberRole==='admin'}
 function isCirculationUser(){return memberRole==='user'||memberRole==='admin'}
 function roleLanding(){const wanted=decodeURIComponent(location.hash.slice(1));return canAccess(wanted)?wanted:(isAdmin()?'dashboard':'dailyLog')}
-function authUI(){const signedIn=!!session?.user,ready=signedIn&&(memberRole==='admin'||memberRole==='user');window.LibraryBookGuide?.setSession(ready?session:null);document.body.dataset.account=signedIn?'in':'out';document.body.dataset.role=memberRole||'pending';window.LibraryBookGuide?.setVisible(ready);$('authBadge').textContent=ready?(isAdmin()?'Administrator':'Library Member'):signedIn?'Checking access':'Own account required';$('authBadge').className=ready?'badge ok':'badge';$('loggedOut').hidden=signedIn;$('loggedIn').hidden=!ready;$('libraryArea').hidden=!ready;if(!ready){document.body.removeAttribute('data-workspace-nav');if(!$('commandBackdrop').hidden)closeCommands();}$('notificationBell').hidden=!ready||!isAdmin();$('who').textContent=ready?session.user.email||'Signed in':'';$('memberRolePill').textContent=isAdmin()?'Administrator':'Library member';$('v813ProfileSettings').hidden=true;if(!ready){restoreV814Pinned();$('v813PinnedLinks').replaceChildren();$('v813Pinned').hidden=true;}else renderV813Pinned();$('roleGate').hidden=!signedIn||ready;$('adminInvitePanel').hidden=!ready||!isAdmin();const adminSettingsVisible=ready&&isAdmin();$('accountCard').querySelector('.account-tools').hidden=!adminSettingsVisible;$('accountCard').querySelector('.lookupbox').hidden=!adminSettingsVisible;$('memberAccountFooter').hidden=!ready||isAdmin();$('mobileAccountJump').hidden=!adminSettingsVisible;$('mobileMemberSignOut').hidden=!ready;$('v816MobileRole').textContent=ready?(isAdmin()?'Administrator':'Library member'):'';if(!adminSettingsVisible)$('accountCard').querySelector('.account-tools').open=false;$('roleGateText').textContent=signedIn&&!ready?'Checking account permissions…':'';
+function authUI(){const signedIn=!!session?.user,ready=signedIn&&(memberRole==='admin'||memberRole==='user');try{if(signedIn)localStorage.setItem('lm-last-signed-in','1');else localStorage.removeItem('lm-last-signed-in')}catch{}if(!signedIn)window.LibraryResumeShell?.finish();window.LibraryBookGuide?.setSession(ready?session:null);document.body.dataset.account=signedIn?'in':'out';document.body.dataset.role=memberRole||'pending';window.LibraryBookGuide?.setVisible(ready);$('authBadge').textContent=ready?(isAdmin()?'Administrator':'Library Member'):signedIn?'Checking access':'Own account required';$('authBadge').className=ready?'badge ok':'badge';$('loggedOut').hidden=signedIn;$('loggedIn').hidden=!ready;$('libraryArea').hidden=!ready;if(!ready){document.body.removeAttribute('data-workspace-nav');if(!$('commandBackdrop').hidden)closeCommands();}$('notificationBell').hidden=!ready||!isAdmin();$('who').textContent=ready?session.user.email||'Signed in':'';$('memberRolePill').textContent=isAdmin()?'Administrator':'Library member';$('v813ProfileSettings').hidden=true;if(!ready){restoreV814Pinned();$('v813PinnedLinks').replaceChildren();$('v813Pinned').hidden=true;}else renderV813Pinned();$('roleGate').hidden=!signedIn||ready;$('adminInvitePanel').hidden=!ready||!isAdmin();const adminSettingsVisible=ready&&isAdmin();$('accountCard').querySelector('.account-tools').hidden=!adminSettingsVisible;$('accountCard').querySelector('.lookupbox').hidden=!adminSettingsVisible;$('memberAccountFooter').hidden=!ready||isAdmin();$('mobileAccountJump').hidden=!adminSettingsVisible;$('mobileMemberSignOut').hidden=!ready;$('v816MobileRole').textContent=ready?(isAdmin()?'Administrator':'Library member'):'';if(!adminSettingsVisible)$('accountCard').querySelector('.account-tools').open=false;$('roleGateText').textContent=signedIn&&!ready?'Checking account permissions…':'';
  window.LibraryDailyVisits?.setContext(ready?session:null,ready?memberRole:null);window.LibraryBranding?.setContext(ready?session:null,ready?memberRole:null);
  document.querySelectorAll('[data-tab],[data-gotab],[data-mobile-tab]').forEach(b=>{b.hidden=!canAccess(b.dataset.tab||b.dataset.gotab||b.dataset.mobileTab)});
  $('navImportShelf').hidden=!isAdmin();
@@ -1101,7 +1127,7 @@ async function ensureMemberRole(){
   }catch(e){
    if(uid===session?.user?.id&&generation===authGeneration){
     console.warn('Role lookup failed:',e?.code||e?.message||e);
-    $('roleGate').hidden=false;
+    window.LibraryResumeShell?.finish();$('roleGate').hidden=false;
     const quota=isBackendQuotaError(e);
     $('roleGateText').textContent=quota?authError(e):'Your account permissions could not be loaded. Please retry. If this continues, contact the library administrator.';
     msg(quota?authError(e):'Unable to load account permissions. Try again.','err');
@@ -5817,8 +5843,8 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
   if(event==="PASSWORD_RECOVERY"){$("recoveryPanel").hidden=false;msg("Enter your new password below.","ok")}
   if(event==="SIGNED_IN"&&next?.user&&previous!==following){setTimeout(()=>{void reloadAll().then(()=>restoreResumableScan(true))},0)}
  });
- const {data,error}=await sb.auth.getSession();if(error)msg(authError(error),"err");
- session=data?.session||null;authUI();if(session?.user){await reloadAll();await restoreResumableScan(true)}else {renderAll();void window.LibraryBookGuide?.loadPublicCatalog();}
+ try{const {data,error}=await sb.auth.getSession();if(error)msg(authError(error),"err");
+ session=data?.session||null;authUI();if(session?.user){await reloadAll();window.LibraryResumeShell?.finish();await restoreResumableScan(true)}else {renderAll();void window.LibraryBookGuide?.loadPublicCatalog();}}finally{window.LibraryResumeShell?.finish();}
 })();
 })();
 });

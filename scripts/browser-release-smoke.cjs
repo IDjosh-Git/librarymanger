@@ -284,6 +284,7 @@ async function run(){
    const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
    assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
+   await page.locator('#lmResumeStatus').waitFor({state:'hidden'});assert(!await page.evaluate(()=>document.documentElement.hasAttribute('data-lm-resume')),'resume shell released after initial data load');
    assert(await page.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review helper downloads deferred');
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');

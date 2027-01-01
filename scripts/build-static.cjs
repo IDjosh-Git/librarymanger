@@ -3,7 +3,7 @@
 // All generated CSS lives beside its originals, preserving relative url() resolution.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {optimizeCSS}=require('./optimize-css.cjs');
-const {criticalCSS}=require('./critical-css.cjs');
+const {criticalCSS,toneReferences,pruneTones}=require('./critical-css.cjs');
 const {gzipSync}=require('node:zlib');
 const pages=['index.html','reading-guide.html','book-of-the-week.html'];
 const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
@@ -94,24 +94,32 @@ function build(root,output){
  const release=releaseHash.digest('hex').slice(0,32);
  fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release,assetVersion:release}));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set(),startupAssets=new Set();
+ const scripts=fs.readdirSync(path.join(out,'assets'),{recursive:true}).filter(name=>name.endsWith('.js')).map(name=>fs.readFileSync(path.join(out,'assets',name),'utf8'));
+ // Keep token references from every runtime script and source inline style, including dynamically inserted UI.
+ const runtimeSources=[...scripts,...pages.map(page=>fs.readFileSync(path.join(rootPath,page),'utf8'))];
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');
   const result=bundlePage(scaleHtmlTypography(html),p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
   for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
   for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
   let built=result.html,critical=[],workspace=null;
+  // Partition positively scoped workspace styles on every page; public
+  // reading pages never activate the authenticated workspace.
+  const sheets=new Map([...built.matchAll(linkPattern)].map(m=>{const full=pathFromUrl(m[1]),source=fs.readFileSync(path.join(out,full),'utf8');return [full,{source,part:criticalCSS(source)}]}));
+  const used=toneReferences([...runtimeSources,...[...sheets.values()].map(s=>s.part.css)]);
+  built=built.replace(linkPattern,(tag,url)=>{
+   const full=pathFromUrl(url),{source,part}=sheets.get(full),tones=pruneTones(part.css,used);
+   if(!part.removed&&!tones.removed){if(page==='index.html')startupAssets.add('/'+full);return tag;}
+   const name='assets/lm-critical-'+hash(tones.css)+'.css';fs.writeFileSync(path.join(out,name),tones.css);
+   if(page==='index.html')startupAssets.add('/'+name);
+   critical.push({full,name,removedRules:part.removed,removedTones:tones.removed,fullBytes:Buffer.byteLength(source),criticalBytes:Buffer.byteLength(tones.css),fullGzip:gzipSync(source).length,criticalGzip:gzipSync(tones.css).length});
+   return '<link rel="stylesheet" href="/'+name+'"'+(page==='index.html'?' data-lm-full="/'+full+'?v='+release+'"':'')+'>';
+  });
   if(page==='index.html'){
-   built=built.replace(linkPattern,(tag,url)=>{
-    const full=pathFromUrl(url),source=fs.readFileSync(path.join(out,full),'utf8'),part=criticalCSS(source);
-    if(!part.removed){startupAssets.add('/'+full);return tag;}
-    const name='assets/lm-critical-'+hash(part.css)+'.css';fs.writeFileSync(path.join(out,name),part.css);
-    startupAssets.add('/'+name);critical.push({full,name,removedRules:part.removed,fullBytes:Buffer.byteLength(source),criticalBytes:Buffer.byteLength(part.css),fullGzip:gzipSync(source).length,criticalGzip:gzipSync(part.css).length});
-    return '<link rel="stylesheet" href="/'+name+'" data-lm-full="/'+full+'?v='+release+'">';
-   });
    workspace=deferWorkspace(built,p=>fs.readFileSync(path.join(out,p),'utf8'),(p,code)=>fs.writeFileSync(path.join(out,p),code),release);built=workspace.html;startupAssets.add('/assets/library-workspace-assets.js');
   }
-  // Custom fonts are optional enhancement; use the existing system fallback on first paint.
-  built=built.replace(/<link href="(https:\/\/fonts\.googleapis\.com\/[^"]+)" rel="stylesheet">/g,'<link href="$1" rel="stylesheet" media="print" onload="this.media=\'all\'" fetchpriority="low">');
+  // The system fallback is stable and avoids an external font download or late font swap.
+  built=built.replace(/<link href="https:\/\/fonts\.googleapis\.com\/[^"]+" rel="stylesheet">/g,'').replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"(?: crossorigin)?>/g,'');
   fs.writeFileSync(path.join(out,page),versionHtml(built,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles,critical,workspace:workspace&&{mainName:workspace.mainName,mainBytes:workspace.mainBytes,scriptOrder:workspace.scriptOrder},sourceHtmlBytes:Buffer.byteLength(html),outputHtmlBytes:Buffer.byteLength(built)});
  }

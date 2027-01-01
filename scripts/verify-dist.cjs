@@ -7,7 +7,10 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  assert(css(built)<css(source),page+' stylesheet requests');
  assert.deepEqual(built.match(/<style\b[^>]*>/g),source.match(/<style\b[^>]*>/g),page+' inline style order');
  const normalizeTags=tags=>tags.map(tag=>tag.replace(/(src="\/?assets\/[^"?]+\.js)(?:\?[^\"]*)?"/g,'$1"'));
- if(page!=='index.html')assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');
+ if(page!=='index.html'){assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');assert(!built.includes('data-lm-full='),page+' no authenticated workspace swap');}
+ assert(!built.includes('fonts.googleapis.com'),page+' no remote font requests');
+ const pageBudget=JSON.parse(fs.readFileSync(path.join(dist,'asset-budget.json'),'utf8')).find(p=>p.page===page);
+ assert(pageBudget.critical.length&&pageBudget.critical.some(x=>x.removedRules>0),page+' positive workspace CSS partition');
  else{
   const budget=JSON.parse(fs.readFileSync(path.join(dist,'asset-budget.json'),'utf8')).find(p=>p.page===page);
   assert(budget.workspace.mainBytes>100000&&budget.outputHtmlBytes<budget.sourceHtmlBytes*.5,'main application extracted from initial document');
