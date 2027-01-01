@@ -251,3 +251,28 @@
  :root body #libraryArea #v813ReviewToolsJump[hidden]{display:none!important}
  :root body #libraryArea #inventory .responsive-view-switch #viewAuto{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:50px!important;width:auto!important;padding-inline:6px!important}
 }
+
+/* V8.14 refined navigation motion and disclosure icons; no layout shifts. */
+@layer lm-v813{
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle::after{content:none!important;display:none!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle>.v814-nav-chevron,
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities .utility-chevron{display:block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;padding:0!important;border:0!important;border-radius:0!important;box-sizing:content-box!important;background:transparent!important;background-image:none!important;box-shadow:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;fill:none!important;opacity:.85!important;transition:transform 160ms ease,opacity 160ms ease}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle[aria-expanded=true]>.v814-nav-chevron{transform:rotate(90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle[aria-expanded=false]>.v814-nav-chevron{transform:rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities:not([open]) .utility-chevron{transform:rotate(-90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities[open] .utility-chevron{transform:rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav :is(button.tab,.v813-group-toggle,.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary),
+ :root body[data-account=in] #accountCard #workspaceNavToggle{transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease!important;transform:none!important}
+ @media(hover:hover) and (pointer:fine){
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):hover{background:var(--surface-hover)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-default)!important;box-shadow:inset 2px 0 0 var(--border-strong)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]):hover{background:var(--surface-selected)!important;color:var(--text-primary)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:hover>.app-icon{color:var(--text-accent)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav :is(.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary):hover,
+  :root body[data-account=in] #accountCard #workspaceNavToggle:hover{background:var(--surface-hover)!important;background-image:none!important;color:var(--text-primary)!important}
+ }
+ :root body[data-account=in] #accountCard.auth .workspace-nav :is(button.tab,.v813-group-toggle,.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary):focus-visible,
+ :root body[data-account=in] #accountCard #workspaceNavToggle:focus-visible{outline:2px solid var(--focus-ring,var(--text-accent))!important;outline-offset:-2px!important}
+ @media(prefers-reduced-motion:reduce){
+  :root body[data-account=in] #accountCard.auth .workspace-nav *, :root body[data-account=in] #accountCard #workspaceNavToggle{transition:none!important;animation:none!important}
+ }
+}
