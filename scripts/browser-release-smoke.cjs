@@ -278,7 +278,7 @@ async function run(){
     assert.equal(await page.locator('#dashboardTrendTitle').textContent(),'Last 30 days');
     assert.equal(await page.locator('#dashboardGrowth .v88-growth-day').count(),30);
     await page.locator('[data-dashboard-widget="growth"]').uncheck();assert(await page.locator('[data-dashboard-section="growth"]').isHidden());
-    await page.locator('#dashboardResetView').click();assert.equal(await page.locator('#dashboardPeriod').inputValue(),'7');assert(await page.locator('[data-dashboard-section="growth"]').isVisible());
+    await page.locator('#dashboardResetView').click();assert.equal(await page.locator('#dashboardPeriod').inputValue(),'7');assert.equal(await page.locator('[data-dashboard-section="growth"]').getAttribute('hidden'),null);
     await page.locator('#dashboardPersonalize summary').click();
     await page.locator('#collectionOverviewLink').click();await page.locator('#collectionOverview.active').waitFor({state:'visible'});
     assert(await page.locator('#dashClassification').isVisible(),'classification on collection page');

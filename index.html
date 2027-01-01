@@ -1167,13 +1167,13 @@ function isBackendQuotaError(e){
  return /exceed_[a-z_]*egress_quota|exceed_cached_egress_quota|project is restricted due to|egress quota exceeded/i.test(code+' '+message)||Number(e?.status)===402||Number(e?.statusCode)===402;
 }
 function authError(e){
- if(navigator.onLine===false){window.LibraryConnection?.check();return 'No internet connection. Reconnect and try again. Your sign-in details remain on this page.';}
+ if(globalThis.navigator?.onLine===false){globalThis.LibraryConnection?.check();return 'No internet connection. Reconnect and try again. Your sign-in details remain on this page.';}
  if(isBackendQuotaError(e))return 'Library service temporarily unavailable. The hosting bandwidth allowance has been reached. Your account and password have not been changed. Please try again after the allowance resets or contact the library administrator.';
  const code=String(e?.code||e?.error_code||'').toLowerCase(), detail=String(e?.message||'Authentication failed.');
  if(code==='email_address_not_authorized'||/email address not authorized/i.test(detail))return 'Confirmation email could not be delivered because this address is not authorized by the current email provider. Ask the Library Manager administrator to check the account email setup; registration may not have completed.';
  if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||/email rate limit|rate limit exceeded/i.test(detail))return 'Email delivery is temporarily rate-limited. Please try again later. The administrator may need to configure custom SMTP and review account email limits.';
  if(code==='email_not_confirmed'||/email not confirmed/i.test(detail))return 'Your email has not yet been confirmed. Check your inbox or spam folder, or use Resend confirmation email below.';
- if(e?.name==='AuthRetryableFetchError'||e?.name==='AbortError'||/failed to fetch|network(?:error| request failed)|fetch failed|load failed|timed? out|connection reset/i.test(detail)){window.LibraryConnection?.check();return 'Unable to reach the sign-in service. Your connection may be slow or the service may be temporarily unavailable. Please try again.';}
+ if(e?.name==='AuthRetryableFetchError'||e?.name==='AbortError'||/failed to fetch|network(?:error| request failed)|fetch failed|load failed|timed? out|connection reset/i.test(detail)){globalThis.LibraryConnection?.check();return 'Unable to reach the sign-in service. Your connection may be slow or the service may be temporarily unavailable. Please try again.';}
  return detail;
 }
 let adminDirectoryRows=[],adminDirectoryBusy=false,adminRemovalTarget=null,adminRemoveFocus=null;
