@@ -1019,7 +1019,7 @@
 
 @layer lm-quick-tools{
  :root body .v811-module-launch{min-height:44px!important}
- :root body #moduleFilterDialog[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(1100px,calc(100vw - 48px))!important;max-width:none!important;max-height:90dvh!important;padding:0!important;overflow:hidden!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:24px!important;box-shadow:0 24px 80px #0003!important}
+ :root body #moduleFilterDialog[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(1100px,calc(100vw - 48px))!important;max-width:none!important;max-height:90dvh!important;padding:0!important;overflow:hidden!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:24px!important;box-shadow:0 24px 80px color-mix(in srgb,var(--palette-dark) 20%,transparent)!important}
  :root body #moduleFilterDialog::backdrop{background:color-mix(in srgb,var(--palette-dark) 38%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
  :root body #moduleFilterDialog .v811-module-shell{display:flex;flex-direction:column;max-height:90dvh;min-width:0}
  :root body #moduleFilterDialog :is(.v811-module-head,.v811-module-foot){position:static!important;display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none;padding:20px 24px;background:var(--surface-card)!important;color:var(--text-primary)!important;border:0}
