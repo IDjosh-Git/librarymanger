@@ -249,7 +249,7 @@ async function run(){
    assert.match(await offlinePage.locator('#lm-connection-title').textContent(),/No internet connection/i);
    await context.setOffline(false);
    await offlinePage.locator('#lm-connection-dialog').waitFor({state:'hidden'});
-   let blockConnection=true;await offlinePage.route('**/manifest.webmanifest',async route=>{if(blockConnection)return route.abort();return route.continue()});
+   let blockConnection=true;await offlinePage.route('**/release.json',async route=>{if(blockConnection)return route.abort();return route.continue()});
    await offlinePage.evaluate(()=>window.LibraryConnection.check());await offlinePage.locator('#lm-connection-dialog[open]').waitFor({state:'visible'});assert.match(await offlinePage.locator('#lm-connection-title').textContent(),/Unable to reach Library Manager/);
    blockConnection=false;await offlinePage.locator('#lm-connection-retry').click();await offlinePage.locator('#lm-connection-dialog').waitFor({state:'hidden'});
 

@@ -65,7 +65,7 @@
   dialog.innerHTML='<div class="lm-connection-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M9 16a5 5 0 0 1 6 0M12 20h.01"/><path class="lm-offline-slash" d="m3 3 18 18"/></svg></div><h2 id="lm-connection-title"></h2><p id="lm-connection-message"></p><div class="lm-connection-actions"><button type="button" id="lm-connection-retry">Try again</button><button type="button" id="lm-connection-dismiss">Return to page</button></div><p class="lm-connection-status" role="status" aria-live="polite"></p>';
   document.body.append(dialog);
   const title=dialog.querySelector('h2'),message=dialog.querySelector('#lm-connection-message'),retry=dialog.querySelector('#lm-connection-retry'),dismiss=dialog.querySelector('#lm-connection-dismiss'),status=dialog.querySelector('[role=status]');
-  let checking=false,generation=0,dismissedState='',state='',focusBefore=null,failed=0;
+  let checking=false,generation=0,dismissedState='',state='',focusBefore=null;
   function show(next,force=false){
    state=next;dialog.dataset.connection=next;
    const content={offline:['No internet connection','Reconnect to Wi-Fi or mobile data to continue. Your open page and unfinished fields remain here.'],slow:['Connection is taking longer than expected','Your network may be slow. Keep this page open while we check the connection.'],unavailable:['Unable to reach Library Manager','Your device may be connected, but the library server is not responding. Check your network or try again.']};
@@ -79,10 +79,10 @@
    if(checking)return false;checking=true;const current=++generation;retry.disabled=true;retry.setAttribute('aria-busy','true');status.textContent='Checking connection…';
    const controller=new AbortController(),slow=setTimeout(()=>{if(current===generation&&navigator.onLine!==false){show('slow',force);status.textContent='Still checking…';}},2500),timer=setTimeout(()=>controller.abort(),8000);
    try{
-    const response=await fetch('/manifest.webmanifest',{cache:'no-store',signal:controller.signal});
+    const response=await fetch('/release.json',{cache:'no-store',signal:controller.signal});
     if(!response.ok||navigator.onLine===false)throw Error('Connection unavailable');
-    if(current===generation){failed=0;hide();}return true;
-   }catch{if(current===generation){failed++;show(navigator.onLine===false?'offline':'unavailable',force);status.textContent='Connection check failed. Try again when your network improves.';}return false;}
+    if(current===generation)hide();return true;
+   }catch{if(current===generation){show(navigator.onLine===false?'offline':'unavailable',force);status.textContent='Connection check failed. Try again when your network improves.';}return false;}
    finally{clearTimeout(slow);clearTimeout(timer);checking=false;retry.disabled=false;retry.removeAttribute('aria-busy');if(current!==generation&&navigator.onLine!==false)void check();}
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();closeNotice()});
