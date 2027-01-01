@@ -129,6 +129,10 @@
     if($('vlPrevPage'))$('vlPrevPage').disabled=(p.page||1)<=1;
     if($('vlNextPage'))$('vlNextPage').disabled=(p.page||1)>=pages;
     if($('vlAdminCount'))$('vlAdminCount').textContent=total?`Showing ${num(((p.page||1)-1)*PAGE_SIZE+1)}–${num(Math.min(total,(p.page||1)*PAGE_SIZE))} of ${num(total)} recorded visits.`:'No matching checked-in visits.';
+    const rows=p.rows||[],complete=rows.filter(r=>r.completed&&r.checked_in_at&&r.checked_out_at),minutes=complete.map(r=>(Date.parse(r.checked_out_at)-Date.parse(r.checked_in_at))/60000).filter(n=>Number.isFinite(n)&&n>=0),days=new Map();for(const r of rows){if(r.checked_in_at){const day=displayDate(r.checked_in_at);days.set(day,(days.get(day)||0)+1)}}
+    if($('v813VisitAverage'))$('v813VisitAverage').textContent=minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length)+' min':'—';
+    if($('v813VisitPeak'))$('v813VisitPeak').textContent=[...days].sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+    const trend=$('v813VisitTrend');if(trend){trend.replaceChildren();for(const [day,count] of [...days].reverse()){const row=document.createElement('div');row.className='v813-trend-row';const label=document.createElement('span');label.textContent=day;const meter=document.createElement('meter');meter.min=0;meter.max=Math.max(1,...days.values());meter.value=count;meter.setAttribute('aria-label',day+': '+count+' visits');const value=document.createElement('strong');value.textContent=count;row.append(label,meter,value);trend.append(row)}}
     const body=$('vlAdminBody');if(!body)return;
     if(!p.rows?.length){body.innerHTML='<tr><td colspan="7" class="vl-report-empty">No library visitors have checked in for these filters. Registering an account or signing into the website alone does not create an attendance record.</td></tr>';return}
     body.innerHTML=p.rows.map(v=>{
