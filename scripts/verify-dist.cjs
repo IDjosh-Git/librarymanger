@@ -7,7 +7,14 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  assert(css(built)<css(source),page+' stylesheet requests');
  assert.deepEqual(built.match(/<style\b[^>]*>/g),source.match(/<style\b[^>]*>/g),page+' inline style order');
  const normalizeTags=tags=>tags.map(tag=>tag.replace(/(src="\/?assets\/[^"?]+\.js)(?:\?[^\"]*)?"/g,'$1"'));
- assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');
+ const sourceTags=normalizeTags(source.match(/<script\b[^>]*>/g)),builtTags=normalizeTags(built.match(/<script\b[^>]*>/g)).map(tag=>tag.includes('data-lm-workspace-boot')?'<script>':tag.replace(/^<script defer src="(assets\/(?:account-settings-rc89|library-v813-experience)\.js)">/,'<script src="$1">'));
+ assert.deepEqual(builtTags,sourceTags,page+' script order');
+ if(page==='index.html'){
+  const boot=built.match(/<script defer src="(\/assets\/lm-workspace-[a-f0-9]+\.js)\?[^"]+" data-lm-workspace-boot>/);
+  assert(boot,'external workspace boot');assert(fs.readFileSync(path.join(dist,boot[1].slice(1)),'utf8').startsWith('window.LibraryAuthStartup.start'));
+  const links=[...built.matchAll(/href="(\/assets\/lm-initial-[a-f0-9]+\.css)\?[^"]+" data-lm-full-href="(\/assets\/[^"?]+)\?[^"]+"/g)];
+  assert(links.length,'initial styles generated');let saved=0;for(const m of links){const a=fs.statSync(path.join(dist,m[1].slice(1))).size,b=fs.statSync(path.join(dist,m[2].slice(1))).size;assert(a<b,'initial CSS smaller');saved+=b-a;}console.log('Initial CSS bytes avoided:',saved);
+ }
  for(const m of built.matchAll(/(?:src|href)="(\/?assets\/[^"?#]+)(?:[?#][^"]*)?"/g)){
   if(/[{}$]/.test(m[1]))continue;
   assert(fs.existsSync(path.join(dist,m[1].replace(/^\//,''))),page+' missing '+m[1]);

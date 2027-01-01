@@ -32,7 +32,9 @@ async function main(){
   }
   send(mime[path.extname(file)]||'application/octet-stream',fs.readFileSync(file));
  });
- server.on('connect',(_request,socket)=>socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'));
+ server.on('connection',socket=>socket.on('error',()=>{}));
+ server.on('clientError',(_error,socket)=>socket.destroy());
+ server.on('connect',(_request,socket)=>{socket.on('error',()=>{});socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  const chromeFlags='--headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --proxy-server='+origin+' --proxy-bypass-list=127.0.0.1;localhost';
  const report={scope:'Synthetic local lab; not production field data',targets,release:JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release,pages:[],interactions:null,errors:[]};
@@ -45,7 +47,8 @@ async function main(){
     const measured={lcpMs:numeric(r.audits?.['largest-contentful-paint']?.numericValue),cls:numeric(r.audits?.['cumulative-layout-shift']?.numericValue),performance:score(r,'performance'),accessibility:score(r,'accessibility'),bestPractices:score(r,'best-practices')};
     const status=Object.fromEntries(Object.entries(measured).map(([k,v])=>[k,verdict(v,targets[k],k==='lcpMs'||k==='cls')]));
     report.pages.push({name,measured,status,tbtMs:numeric(r.audits?.['total-blocking-time']?.numericValue)});
-   }catch(error){report.errors.push({name,error:String(error.message).slice(0,300)});}
+    fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));
+   }catch(error){report.errors.push({name,error:String(error.message).slice(0,300)});fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));}
   }
   browser=await chromium.launch({channel:'chrome',headless:true});const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1366,height:768}});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());

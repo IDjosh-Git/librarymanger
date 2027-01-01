@@ -205,6 +205,8 @@ async function run(){
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom,regions:['header','#mainContent','#accountCard','.auth-showcase','.auth-content','.auth-form-heading','#loggedOut','#accountForm','.auth-links','.v815-signin-public','#status'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,Math.round(r.top),Math.round(r.height)]})}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}
    await quotaPage.evaluate(()=>{window.LibraryNotifications.show('V817 sign-in validation','warn');});assert(await quotaPage.locator('#toast').isHidden());assert.equal(await quotaPage.locator('#status').textContent(),'V817 sign-in validation');await quotaPage.evaluate(()=>window.LibraryNotifications.clear());
+   assert(await quotaPage.evaluate(()=>!window.LibraryScanDedup&&!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 signed-out does not load scan/review tools');
+   assert(await quotaPage.locator('link[data-lm-full-href]').count()>0,'V819 signed-out initial CSS');
    await quotaPage.locator('#showSignUp').click();assert.equal(await quotaPage.locator('#loggedOut').getAttribute('data-access-view'),'signup');
    assert(await quotaPage.locator('#signupFields').isVisible());
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at registration');
@@ -278,6 +280,8 @@ async function run(){
    page.on('pageerror',error=>errors.push(error.message));
    await page.goto(origin+'/#'+(role==='admin'?'dashboard':'lend'),{waitUntil:'load'});
    await page.waitForFunction(r=>document.body.dataset.role===r&&document.querySelector('#libraryArea').hidden===false,role,{timeout:15000});
+   assert.equal(await page.locator('link[data-lm-full-href]').count(),0,'V819 full workspace styling before role activation');
+   assert.equal(await page.evaluate(()=>!!window.LibraryScanDedup),role==='admin','V819 administrator-only scanner dependencies');
    const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');

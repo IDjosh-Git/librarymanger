@@ -3,6 +3,7 @@
 // All generated CSS lives beside its originals, preserving relative url() resolution.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {optimizeCSS}=require('./optimize-css.cjs');
+const {initialCSS}=require('./initial-css.cjs');
 const pages=['index.html','reading-guide.html','book-of-the-week.html'];
 const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
 const pathFromUrl=url=>url.split('?')[0].replace(/^\//,'');
@@ -64,23 +65,47 @@ function build(root,output){
  const releaseHash=crypto.createHash('sha256');
  function addReleaseFiles(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())addReleaseFiles(f);else if(e.isFile()){releaseHash.update(path.relative(rootPath,f));releaseHash.update(fs.readFileSync(f));}}}
  for(const folder of ['assets','api','lib'])addReleaseFiles(path.join(rootPath,folder));
- for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
+ for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs','scripts/initial-css.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
  const release=releaseHash.digest('hex').slice(0,32);
  fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release,assetVersion:release}));
- const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
+ const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set(),initialAssets=new Set(),lazyAssets=new Set();
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');
   const result=bundlePage(scaleHtmlTypography(html),p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
   for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
   for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
-  fs.writeFileSync(path.join(out,page),versionHtml(result.html,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
-  report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles});
+  let generated=result.html,initialSavings=0,omittedRules=0;
+  if(page==='index.html'){
+   generated=generated.replace(linkPattern,(tag,url)=>{
+    const original=pathFromUrl(url),source=fs.readFileSync(path.join(out,original),'utf8'),cut=initialCSS(source);
+    if(!cut.omitted||cut.css.length>=source.length)return tag;
+    const name='assets/lm-initial-'+hash(cut.css)+'.css';fs.writeFileSync(path.join(out,name),cut.css);
+    initialAssets.add('/'+name);lazyAssets.add('/'+original);
+    initialSavings+=Buffer.byteLength(source)-Buffer.byteLength(cut.css);omittedRules+=cut.omitted;
+    return '<link rel="stylesheet" href="/'+name+'" data-lm-full-href="'+versionAsset('/'+original,release)+'">';
+   });
+   // Keep the original auth bootstrap inline. Externalize only the large
+   // workspace factory, with defer so parsing no longer blocks first paint.
+   const pattern=/<script>\s*(window\.LibraryAuthStartup\.start\(function\(initialAccessView\)\{[\s\S]*?)<\/script>/;
+   const boot=generated.match(pattern);if(!boot)throw Error('Workspace startup script missing');
+   const name='assets/lm-workspace-'+hash(boot[1])+'.js';fs.writeFileSync(path.join(out,name),boot[1]);
+   generated=generated.replace(pattern,'<script defer src="/'+name+'" data-lm-workspace-boot></script>');
+   lazyAssets.add('/'+name);
+   // The two footer scripts used to run after the inline workspace factory.
+   // Keep their execution after the new deferred factory.
+   generated=generated.replace(/<script src="(assets\/(?:account-settings-rc89|library-v813-experience)\.js[^"]*)">/g,'<script defer src="$1">');
+  }
+  fs.writeFileSync(path.join(out,page),versionHtml(generated,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
+  report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles,initialSavings,omittedRules});
  }
  let sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  const match=sw.match(/const LOCAL=\[([\s\S]*?)\];/);
  if(!match)throw Error('Service worker asset list not found.');
  const existing=[...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
- const cached=[...new Set([...existing.filter(x=>!originals.has(x)||retained.has(x)),...retained,...bundleNames].map(url=>versionAsset(url,release)))];
+ // This app requires a live connection. Cache public assets as they are requested;
+ // do not compete with a cold sign-in for every scanner, CSS bundle and public image.
+ const eager=/^\/assets\/(?:library-published-fallback|library-theme-presets|library-branding|library-loader|library-assets|pwa-install)\.js(?:\?|$)/;
+ const cached=[...new Set([...existing.filter(x=>eager.test(x)),...initialAssets].map(url=>versionAsset(url,release)))];
  sw=sw.replace(match[0],'const LOCAL='+JSON.stringify(cached)+';');
  const cacheSuffix=hash(release+'|'+[...bundleNames].sort().join('|'));sw=sw.replace('__LM_RELEASE__',release);
  sw=sw.replace(/(lm-app-shell-[a-zA-Z0-9-]+)/g,'$1-build-'+cacheSuffix);

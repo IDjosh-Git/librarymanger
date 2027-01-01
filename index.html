@@ -20,24 +20,17 @@
 <link rel="stylesheet" href="assets/library-color-tokens.css?v=rc79">
 <link rel="stylesheet" href="assets/library-v813-premium.css?v=1">
 <meta name="description" content="Library Manager: shared book inventory, scanning, shelf imports, lending, returns and overdue tracking.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+
+
 
 <title>Library Manager | Modern Library Workspace</title>
 <script src="assets/feature-scripts.js?v=1"></script>
+<script src="assets/library-assets.js?v=1"></script>
 <script src="assets/book-identifiers.js?v=5.36.0"></script>
 <script src="assets/scan-extraction.js?v=6.0.0-rc101"></script>
 <script src="assets/scan-recognition-policy.js?v=5.35.0"></script>
 <script src="assets/ocr-quality.js?v=6.0.0-rc100"></script>
-<script src="assets/scan-upload-dedup.js?v=5.51.0"></script>
-<script src="assets/scan-stream.js?v=5.32.0"></script>
 <script src="assets/scan-resume.js?v=5.51.0"></script>
-<script src="assets/scan-progress.js?v=5.32.0"></script>
-<script src="assets/scan-inventory-match.js?v=5.37.0"></script>
-<script src="assets/scan-auto-route.js?v=6.0.0-rc100"></script>
-<script src="assets/isbn-crop.js"></script>
-<script src="assets/review-excel.js"></script>
 <script src="assets/scanned-books.js"></script>
 <script src="assets/inventory-grouping.js?v=5.36.0"></script>
 <script src="assets/inventory-column-filters.js"></script>
@@ -1089,6 +1082,14 @@ async function ensureMemberRole(){
    if(invited||promoted)verifiedRole=await lookupVerifiedMemberRole(uid);
    if(uid!==session?.user?.id||generation!==authGeneration)return false;
    if(!['admin','user'].includes(verifiedRole))throw Error('This account has no recognized library role.');
+   const assets=window.LibraryAssets;
+   if(!await assets.workspaceStyles())throw Error('Workspace styling could not load. Retry when the connection improves.');
+   if(verifiedRole==='admin'){
+    const loaded=await Promise.all(['scanDedup','scanStream','scanProgress','scanAutoRoute','scanMatch'].map(name=>assets.load(name)));
+    if(!loaded.every(Boolean))throw Error('Administrator scan modules could not load. Retry when the connection improves.');
+    scanUploadGuard=globalThis.LibraryScanDedup;scanStream=globalThis.LibraryScanStream;scanProgress=globalThis.LibraryScanProgress;scanAutoRoute=globalThis.LibraryScanAutoRoute;inventoryScanMatch=globalThis.LibraryInventoryScanMatch;
+   }
+   if(uid!==session?.user?.id||generation!==authGeneration)return false;
    memberRole=verifiedRole;authUI();if(isAdmin())void recordAdminWorkspaceUse();tab(roleLanding());return true;
   }catch(e){
    if(uid===session?.user?.id&&generation===authGeneration){
@@ -2614,7 +2615,7 @@ async function exportRows(rows,name){if(!rows.length)return msg("Nothing to expo
 
 /* Batch import. Each physical barcode photo creates at most one book row. */
 const BATCH_MAX_FILES=12000,BATCH_MAX_IMAGE=60*1024*1024,BATCH_MAX_ZIP=2*1024*1024*1024,BATCH_MAX_TOTAL=4*1024*1024*1024;
-const reviewExcel=globalThis.LibraryReviewExcel;
+let reviewExcel=globalThis.LibraryReviewExcel;
 const batchImageUrls=new Map();
 // Stable, browser-decodable thumbnails take priority over temporary blob: URLs.
 // This also makes photo previews survive Review cloud restores and page changes.
@@ -2691,7 +2692,7 @@ function scanRecoveryNotice(message,showButton=true){const bar=$('scanRecoveryBa
 async function showScanHistory(owner){if(!scanResumeStore||!owner)return;try{renderRecentScan(await scanResumeStore.history(owner))}catch(error){console.info('Recent scan not available:',error)}}
 async function restoreResumableScan(run=true){
  if(scanResumeRestoring)return scanResumeRestoring;
- const owner=session?.user?.id;if(!owner||!scanResumeStore||batchActive||scanJournalPreparing)return;
+ const owner=session?.user?.id;if(!owner||!isAdmin()||!scanResumeStore||batchActive||scanJournalPreparing)return;
  scanResumeRestoring=(async()=>{
   const saved=await scanResumeStore.load(owner);if(session?.user?.id!==owner)return;
   if(!saved){scanRecoveryNotice('');await showScanHistory(owner);return}
@@ -2726,7 +2727,7 @@ async function completeScanJournal(owner){
   const history=await scanResumeStore.finish(owner);if(scanRetryTimer)clearTimeout(scanRetryTimer);scanRetryTimer=null;scanRetryAttempts=0;scanJobId=null;scanResumeInitial=null;scanResumeJob=null;scanJournalOwner=null;batchQueue=[];scanRecoveryNotice('');if(history){renderRecentScan(history);$('batchProgress').max=1000;$('batchProgress').value=1000;window.LibraryProgressUI?.refresh();}
  }else{scanRecoveryNotice(`${Math.floor(100*current.done.length/Math.max(1,current.total))}% confirmed. Remaining covers will resume automatically when online.`,true)}
 }
-const scanAutoRoute=globalThis.LibraryScanAutoRoute;
+let scanAutoRoute=globalThis.LibraryScanAutoRoute;
 let autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};
 let autoCommitQueue=[],autoCommitTask=null;
 const autoCommitBatchSize=6;
@@ -4002,10 +4003,10 @@ async function batchLookUpDetails(row,{supplement=true}={}){
 function batchDuplicate(code,row){return !!code&&(books.some(b=>clean(b.barcode)===code)||batchItems.some(b=>b!==row&&b.barcode===code))}
 // SHA-256 fingerprints cover every file byte and are checked with Supabase before OCR.
 // Only the fingerprint is stored in the cloud; photographs remain on this device.
-const scanUploadGuard=globalThis.LibraryScanDedup;
-const scanStream=globalThis.LibraryScanStream;
-const scanProgress=globalThis.LibraryScanProgress;
-const inventoryScanMatch=globalThis.LibraryInventoryScanMatch;
+let scanUploadGuard=globalThis.LibraryScanDedup;
+let scanStream=globalThis.LibraryScanStream;
+let scanProgress=globalThis.LibraryScanProgress;
+let inventoryScanMatch=globalThis.LibraryInventoryScanMatch;
 async function scanFileSignature(file){return scanUploadGuard.fingerprint(file)}
 // Incremental Review checkpoints: do not resend 100+ thumbnails every 1–2 seconds.
 // Local OCR starts as soon as the first small cloud-verified group is accepted.
@@ -4244,7 +4245,7 @@ async function exportBatchReviewExcel(){
  if(batchActive||batchSaving||batchZipLoading||reviewExportBusy)return;
  const rows=batchItems.filter(x=>!x.saved);
  if(!rows.length)return batchOutput('Review currently has no unsaved books. Use Export saved needs attention for incomplete inventory records, or scan/import new books.');
- if(!reviewExcel)return batchOutput('The Review export helper is unavailable. Reload the page.');
+ const uid=session?.user?.id;if(!uid)return;if(!await window.LibraryAssets.load('reviewExcel'))return batchOutput('The Review export helper is unavailable. Reconnect and retry.');if(uid!==session?.user?.id)return;reviewExcel=globalThis.LibraryReviewExcel;
  // Export keys are stable: importing the same workbook a second time must not create another copy.
  const sheetRows=rows.map(x=>reviewExcel.exportRow(x,uuid));
  const owner=session?.user?.id;if(!owner)return;
@@ -4259,7 +4260,7 @@ async function exportSavedAttentionExcel(){
  if(!session?.user)return batchOutput('Sign in before exporting saved inventory records.');
  const rows=books.filter(b=>bookQuality(b).attention);
  if(!rows.length)return batchOutput('All saved inventory books have complete details. There are no saved needs-attention records to export.');
- if(!reviewExcel)return batchOutput('The Review export helper is unavailable. Reload the page.');
+ const uid=session?.user?.id;if(!uid)return;if(!await window.LibraryAssets.load('reviewExcel'))return batchOutput('The Review export helper is unavailable. Reconnect and retry.');if(uid!==session?.user?.id)return;reviewExcel=globalThis.LibraryReviewExcel;
  const sheetRows=rows.map(b=>reviewExcel.exportRow({
   saveRecordId:b.record_id,fileName:b.book_id||b.record_id,path:b.shelf_location||'',
   shelf:b.shelf_location||'',barcode:b.barcode||'',title:b.title||'',authors:b.authors||'',
@@ -4329,7 +4330,7 @@ function parseReviewCsv(text){
 async function importBatchReviewExcel(file){
  if(!file||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
  if(!session?.user)return batchOutput('Sign in before importing corrected Excel books.');
- if(!reviewExcel)return batchOutput('Review import helper did not load. Reload the page.');
+ const uid=session.user.id;if(!await window.LibraryAssets.load('reviewExcel'))return batchOutput('Review import helper did not load. Reconnect and retry.');if(uid!==session?.user?.id)return;reviewExcel=globalThis.LibraryReviewExcel;
  if(!/\.(?:xlsx?|csv)$/i.test(file.name||''))return batchOutput('Choose an Excel .xlsx, .xls or .csv file.');
  if(file.size>25*1024*1024)return batchOutput('Excel file exceeds 25 MB. Split it into smaller workbooks.');
  const uploader=session.user.id;
@@ -4542,6 +4543,7 @@ async function cropBatchIsbn(index){
  const row=batchItems[index],owner=session?.user?.id,generation=authGeneration;
  if(!row||row.saved||row.reviewBusy||!owner||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
  const src=batchOriginalPreview(row);if(!src)return;
+ if(!await window.LibraryAssets.load('isbnCrop'))return batchOutput('ISBN crop tool unavailable. Reconnect and retry.');if(owner!==session?.user?.id||generation!==authGeneration||!batchItems.includes(row))return;
  await LibraryIsbnCrop.open({src,previewOnly:!row.file,onScan:async file=>{
   if(session?.user?.id!==owner||authGeneration!==generation||row.saved||!batchItems.includes(row))throw Error('Review session changed');
   batchActive=true;row.reviewApproval='';renderBatch();

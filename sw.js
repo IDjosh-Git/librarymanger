@@ -19,6 +19,7 @@ const LOCAL=[
  '/assets/library-v813-experience.js?v=1',
  '/assets/library-loader.js?v=1',
  '/assets/feature-scripts.js?v=1',
+ '/assets/library-assets.js?v=1',
  '/assets/book-identifiers.js?v=5.36.0',
  '/assets/scan-extraction.js?v=6.0.0-rc101',
  '/assets/scan-recognition-policy.js?v=5.35.0',
