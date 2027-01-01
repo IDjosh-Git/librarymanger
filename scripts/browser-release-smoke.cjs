@@ -733,4 +733,5 @@ async function run(){
   assert.equal(accessibilityFailures.length,0,JSON.stringify(accessibilityFailures));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
-run().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={mockSupabase,settings};
+if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});
