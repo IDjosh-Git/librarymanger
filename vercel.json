@@ -144,7 +144,8 @@
       "feature/v810-search-filter-studio": false,
       "feature/v812-live-diagnostics": false,
       "feature/v813-unified-experience": false,
-      "feature/v814-data-grid": false
+      "feature/v814-data-grid": false,
+      "hotfix/v814-overview-hero": false
     }
   },
   "buildCommand": "npm run build:css",
