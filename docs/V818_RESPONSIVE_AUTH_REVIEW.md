@@ -1,3 +1,5 @@
 # V8.18 responsive authentication and review layout
 
 Center compact desktop sign-in within available viewport, retain natural scrolling for registration and short screens, load authentication SDK asynchronously and retain working account tabs during connection failures. Prevent default credential submission. Delay expensive search and preview renders, coalesce scroll geometry work, and only close mobile menu on breakpoint changes. Expanded desktop sidebar +5px, collapsed and mobile unchanged. Review cover and primary fields share a compact identity row; all recognition and approval controls occupy full width below, with a stacked layout on mobile. No database migration or Vercel preview.
+
+Unified SVG disclosure: rounded right-facing chevron when collapsed and downward when expanded; one visible icon per native summary and sidebar/table disclosure. Existing semantic action and navigation icons remain unchanged. Dynamic review cards and reading navigation are decorated incrementally; native details semantics are preserved.

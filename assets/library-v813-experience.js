@@ -43,3 +43,38 @@
   const main=document.querySelector('main');if(main){const headings=all('h2',main).filter(x=>x.textContent.trim());if(headings.length>1){const region=document.createElement('section');region.className='v813-reading-tools';region.setAttribute('aria-label','Reading navigation');const time=document.createElement('span');const content=main.innerText||main.textContent;time.textContent='About '+Math.max(1,Math.ceil(content.trim().split(/\s+/).length/200))+' min to read';const disclosure=document.createElement('details');const summary=document.createElement('summary');summary.textContent='On this page';const links=document.createElement('nav');links.setAttribute('aria-label','Article sections');for(const [i,h] of headings.entries()){if(!h.id)h.id='reading-section-'+(i+1);const a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();links.append(a)}disclosure.append(summary,links);region.append(time,disclosure);const target=main.querySelector('section,article');if(target)target.after(region);else main.prepend(region)}}
  }
 })();
+/* Shared native-disclosure treatment, also used by dynamically rendered review and reading cards.
+   Only new controls are inspected; no full-document rescans on each keystroke. */
+(()=>{'use strict';
+ const controls='details > summary,button.v813-group-toggle,#scanReadyToggle,#scanReviewToggle,#workspaceNavToggle,#v813SettingsNavToggle';
+ const legacy='.premium-disclosure-chevron,.premium-settings-toggle,.sidebar-settings-chevron,.utility-chevron,.quality-summary-chevron,.drawer-chevron,.lm-command-chevron,.scan-advanced-chevron,.review-disclosure-toggle,.help-mark';
+ const NS='http://www.w3.org/2000/svg';
+ function decorate(control){
+  if(control.tagName==='SUMMARY'&&control.parentElement?.tagName!=='DETAILS')return;
+  if(control.tagName==='SUMMARY'){
+   for(const child of control.children){
+    if(child.matches(legacy)||child.tagName.toLowerCase()==='svg'&&[...child.querySelectorAll('use')].some(use=>/#chevron-(down|up|right|left)$/.test(use.getAttribute('href')||'')))child.classList.add('lm-disclosure-legacy');
+   }
+  }
+  let icon=control.querySelector(':scope > .lm-disclosure-icon');
+  if(!icon){
+   icon=control.querySelector(':scope > .v814-nav-chevron')||document.createElementNS(NS,'svg');
+   icon.classList.add('lm-disclosure-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+   const path=document.createElementNS(NS,'path');path.setAttribute('d','m9 5 7 7-7 7');icon.replaceChildren(path);
+   if(!icon.parentElement)control.append(icon);
+  }
+  control.classList.add('lm-disclosure-control');
+ }
+ function inspect(node){
+  if(node.nodeType!==1)return;
+  if(node.matches(controls))decorate(node);
+  for(const control of node.querySelectorAll(controls))decorate(control);
+ }
+ inspect(document.body);
+ const observer=new MutationObserver(records=>{
+  const parents=new Set();
+  for(const record of records){if(record.target.nodeType===1&&record.target.matches(controls))parents.add(record.target);for(const node of record.addedNodes)inspect(node);}
+  for(const parent of parents)if(parent.isConnected)decorate(parent);
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();

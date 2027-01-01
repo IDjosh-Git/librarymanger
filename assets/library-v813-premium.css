@@ -437,3 +437,32 @@
  :root body[data-account=in] #libraryArea #review .scan-title-review-card .review-cover-column .batch-book-photo{width:78px!important;max-height:104px!important}
  }
 }
+
+/* V8.18 — a single rounded, stateful disclosure glyph throughout workspace and public pages.
+   Directional navigation, pagination, dialog launchers and action icons are intentionally unchanged. */
+@layer lm-v813{
+ :root body .lm-disclosure-control{box-sizing:border-box;position:relative!important;list-style:none!important;padding-inline-end:36px!important;min-width:0;min-height:44px}
+ :root body details>summary.lm-disclosure-control::-webkit-details-marker{display:none!important}
+ :root body details>summary.lm-disclosure-control::marker{content:''!important}
+ :root body .lm-disclosure-control::before,:root body .lm-disclosure-control::after{content:none!important;display:none!important}
+ :root body .lm-disclosure-control>.lm-disclosure-legacy{display:none!important}
+ :root body .lm-disclosure-control>.lm-disclosure-icon{
+  position:absolute!important;inset-inline-end:10px!important;top:50%!important;left:auto!important;
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;
+  display:block!important;box-sizing:content-box!important;flex:none!important;margin:0!important;padding:0!important;
+  color:inherit!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none!important;
+  opacity:1!important;transform:translateY(-50%) rotate(0deg)!important;transform-origin:center!important;transition:transform 160ms ease!important
+ }
+ :root body details[open]>summary.lm-disclosure-control>.lm-disclosure-icon,
+ :root body button.lm-disclosure-control[aria-expanded=true]>.lm-disclosure-icon{transform:translateY(-50%) rotate(90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle.lm-disclosure-control{padding-inline-end:32px!important;min-height:36px!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle.lm-disclosure-control>.lm-disclosure-icon{inset-inline-end:4px!important;transform:translateY(-50%) rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle.lm-disclosure-control[aria-expanded=true]>.lm-disclosure-icon{transform:translateY(-50%) rotate(90deg)!important}
+ :root body #dashboard #dashboardPersonalize>summary.lm-disclosure-control{width:64px!important;min-width:64px!important;padding-inline-end:24px!important}
+ :root body #dashboard #dashboardPersonalize>summary.lm-disclosure-control>.lm-disclosure-icon{inset-inline-end:5px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard #workspaceNavToggle.lm-disclosure-control{padding-inline-end:0!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard #workspaceNavToggle.lm-disclosure-control>.lm-disclosure-icon{display:none!important}
+ :root body .lm-disclosure-control:focus-visible{outline:2px solid var(--focus-ring,currentColor)!important;outline-offset:-2px!important}
+ @media(prefers-reduced-motion:reduce){:root body .lm-disclosure-control>.lm-disclosure-icon{transition:none!important}}
+}
