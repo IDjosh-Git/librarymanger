@@ -97,6 +97,7 @@ async function run(){
   browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
   // A real document reload with a synthetic release transition. Disable worker
   // registration here so the no-worker fallback is exercised on every engine.
+  await require('./pwa-worker-lifecycle.cjs').validateWorker(browser,engine,dist);
   const updateContext=await browser.newContext({serviceWorkers:'block'});
   let remoteRelease='a'.repeat(32),loadedRelease=remoteRelease,loads=0;
   await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v811"></script></body>'})});

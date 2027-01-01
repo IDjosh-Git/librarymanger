@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const release=document.querySelector('meta[name="lm-release"]')?.content;
- let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,workerReady=null,workerUpdate=null,workerProbe=null,lastInteraction=Date.now();
+ let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,workerReady=null,workerUpdate=null,workerProbe=null,workerGeneration=0,lastInteraction=Date.now();
  const validRelease=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
  const sw='serviceWorker' in navigator?navigator.serviceWorker:null;
  const protectedPages=new Set(['shelfScan','review','inventory','lend','return','dailyLog','featuredAdmin','contactSettings','accountSettings','adminDirectory','attendance']);
@@ -22,8 +22,8 @@
   try{const response=await fetch('/__lm_worker_release',{cache:'no-store',signal:controller.signal});if(!response.ok)return null;const data=await response.json();return validRelease(data.release)?data.release:null}catch{return null}finally{clearTimeout(timer)}
  }
  async function confirmWorker(){
-  if(workerProbe||!pendingRelease||reloading)return;const target=pendingRelease;
-  workerProbe=true;try{const version=await workerVersion();if(target!==pendingRelease)return;
+  if(workerProbe||!pendingRelease||reloading)return;const target=pendingRelease,generation=workerGeneration;
+  workerProbe=true;try{const version=await workerVersion();if(target!==pendingRelease||generation!==workerGeneration)return;
    if(version===target)workerReady=target;else if(workerReady!==target)requestWorkerUpdate();
    await applyUpdate();
   }finally{workerProbe=null}
@@ -42,11 +42,11 @@
   checkingRelease=true;
   try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const remote=(await r.json()).release;
    if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
-   if(pendingRelease!==remote){pendingRelease=remote;workerReady=null;}await confirmWorker();
+   if(pendingRelease!==remote){pendingRelease=remote;workerReady=null;workerGeneration++;}await confirmWorker();
   }catch{}finally{checkingRelease=false}
  }
  const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});requestWorkerUpdate()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
- sw?.addEventListener('controllerchange',()=>{workerReady=null;if(pendingRelease)void confirmWorker();else void checkRelease()});
+ sw?.addEventListener('controllerchange',()=>{workerGeneration++;workerReady=null;if(pendingRelease)void confirmWorker();else void checkRelease()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkRelease()});
  window.addEventListener('focus',()=>void checkRelease());window.addEventListener('online',()=>void checkRelease());
  setInterval(()=>void checkRelease(),60000);
