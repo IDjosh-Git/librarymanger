@@ -6,6 +6,8 @@ const {optimizeCSS}=require('./optimize-css.cjs');
 const pages=['index.html','reading-guide.html','book-of-the-week.html'];
 const linkPattern=/<link rel="stylesheet" href="(\/?assets\/[^"?#]+\.css(?:\?[^"]*)?)">/g;
 const pathFromUrl=url=>url.split('?')[0].replace(/^\//,'');
+const versionAsset=(url,release)=>/^(?:\/?assets\/)[^?#]+\.(?:js|css)(?:\?[^#]*)?$/.test(url)?url.split('?')[0]+'?v='+release:url;
+const versionHtml=(html,release)=>html.replace(/(<script\b[^>]*?\bsrc="|<link\b[^>]*?\bhref=")((?:\/?assets\/)[^"#]+)(")/gi,(_,a,url,z)=>a+versionAsset(url,release)+z);
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16);
 // Scale fixed pixel/viewport typography as well as root-relative rem values. Do not
 // change spacing, dimensions, breakpoints, SVG geometry, or relative em/% values.
@@ -64,21 +66,21 @@ function build(root,output){
  for(const folder of ['assets','api','lib'])addReleaseFiles(path.join(rootPath,folder));
  for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
  const release=releaseHash.digest('hex').slice(0,32);
- fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release}));
+ fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release,assetVersion:release}));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set();
  for(const page of pages){
   const html=fs.readFileSync(path.join(root,page),'utf8');
   const result=bundlePage(scaleHtmlTypography(html),p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
   for(const bundle of result.bundles){bundleNames.add('/'+bundle.name);for(const source of bundle.sources)originals.add('/'+source.replace(/^\//,''));}
   for(const m of result.html.matchAll(linkPattern))retained.add('/'+m[1].replace(/^\//,''));
-  fs.writeFileSync(path.join(out,page),result.html.replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
+  fs.writeFileSync(path.join(out,page),versionHtml(result.html,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles});
  }
  let sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
  const match=sw.match(/const LOCAL=\[([\s\S]*?)\];/);
  if(!match)throw Error('Service worker asset list not found.');
  const existing=[...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
- const cached=[...new Set([...existing.filter(x=>!originals.has(x)||retained.has(x)),...retained,...bundleNames])];
+ const cached=[...new Set([...existing.filter(x=>!originals.has(x)||retained.has(x)),...retained,...bundleNames].map(url=>versionAsset(url,release)))];
  sw=sw.replace(match[0],'const LOCAL='+JSON.stringify(cached)+';');
  const cacheSuffix=hash(release+'|'+[...bundleNames].sort().join('|'));sw=sw.replace('__LM_RELEASE__',release);
  sw=sw.replace(/(lm-app-shell-[a-zA-Z0-9-]+)/g,'$1-build-'+cacheSuffix);

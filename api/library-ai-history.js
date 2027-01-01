@@ -11,6 +11,18 @@ module.exports=async function handler(req,res){
    if(req.method==='PATCH')return res.status(200).json({dashboard:await cloud.saveDashboardPreferences(member,req.body?.dashboard)});
    return res.status(405).json({error:'Method not allowed'});
   }
+  if(req.query?.presets==='1'){
+   if(member.role!=='admin')return res.status(403).json({error:'Administrator access required'});
+   if(req.method==='GET')return res.status(200).json({presets:await cloud.getInventoryPresets(member)});
+   if(req.method==='PATCH')return res.status(200).json({presets:await cloud.saveInventoryPresets(member,req.body?.presets)});
+   return res.status(405).json({error:'Method not allowed'});
+  }
+  if(req.query?.shortcuts==='1'){
+   if(!['admin','user'].includes(member.role))return res.status(403).json({error:'Library membership required'});
+   if(req.method==='GET')return res.status(200).json({shortcuts:await cloud.getSearchShortcuts(member)});
+   if(req.method==='PATCH')return res.status(200).json({shortcuts:await cloud.saveSearchShortcuts(member,req.body?.shortcuts)});
+   return res.status(405).json({error:'Method not allowed'});
+  }
   if(req.query?.metrics==='1'){
    if(req.method!=='GET')return res.status(405).json({error:'Method not allowed'});
    return res.status(200).json(await cloud.historicalMetrics(member));

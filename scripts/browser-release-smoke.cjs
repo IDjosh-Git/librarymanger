@@ -97,9 +97,10 @@ async function run(){
   browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
   // A real document reload with a synthetic release transition. Disable worker
   // registration here so the no-worker fallback is exercised on every engine.
+  await require('./pwa-worker-lifecycle.cjs').validateWorker(browser,engine,dist);
   const updateContext=await browser.newContext({serviceWorkers:'block'});
   let remoteRelease='a'.repeat(32),loadedRelease=remoteRelease,loads=0;
-  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v89-2"></script></body>'})});
+  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v811"></script></body>'})});
   await updateContext.route('**/release.json',route=>route.fulfill({json:{release:remoteRelease}}));
   const updatePage=await updateContext.newPage();
   await updatePage.goto(origin+'/update-fixture.html');remoteRelease='b'.repeat(32);
@@ -270,9 +271,11 @@ async function run(){
     await page.locator('#dashboardPersonalize summary').click();
    }
    const threadId='22222222-2222-4222-8222-222222222222',otherId='33333333-3333-4333-8333-333333333333';
-   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}];
+   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}],fixturePresets=[],fixtureShortcuts=null;
    await page.route('**/api/library-ai-history*',async route=>{
     const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
+    if(u.searchParams.get('shortcuts')==='1'){if(route.request().method()==='PATCH')fixtureShortcuts=route.request().postDataJSON().shortcuts;return route.fulfill({json:{shortcuts:fixtureShortcuts}})}
+    if(u.searchParams.get('presets')==='1'){if(route.request().method()==='PATCH')fixturePresets=route.request().postDataJSON().presets;return route.fulfill({json:{presets:fixturePresets}})}
     if(route.request().method()==='PATCH'){const patch=route.request().postDataJSON();fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,...patch}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
     if(u.searchParams.get('metrics')==='1')return route.fulfill({json:{count:2,completed:1,failed:1,p95Ms:250,tokens:42,tokenSamples:1,capped:false}});
     if(u.searchParams.get('export')==='1')return route.fulfill({json:{thread,messages:[{role:'user',content:'Fixture export text'}],truncated:false}});
@@ -307,6 +310,45 @@ async function run(){
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
    await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');const compact=await page.locator('#accountCard').boundingBox();assert(compact.width<=88,'V87 compact navigation '+JSON.stringify(compact));await visual(page,role+'-desktop-nav-collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
    await page.locator('#commandOpen').click();await page.locator('#commandBackdrop').waitFor({state:'visible'});assert(await page.locator('#commandList button:visible').count()>0);if(role==='user')assert(!(await page.locator('#commandList button:visible').allTextContents()).join(' ').includes('Administrators'));await page.keyboard.press('Escape');assert(await page.locator('#commandBackdrop').isHidden());
+   for(const width of [1440,960,390]){
+    await page.setViewportSize({width,height:900});await page.locator('#commandOpen').click();
+    const geometry=await page.locator('#commandBackdrop .command-dialog').evaluate(el=>{const r=el.getBoundingClientRect(),body=el.querySelector('.v810-command-body');return {width:r.width,x:r.x,viewport:innerWidth,columns:getComputedStyle(body).gridTemplateColumns.split(' ').length,overflow:el.scrollWidth-el.clientWidth}});
+    assert(geometry.x>=-2&&geometry.width<=width+2&&geometry.overflow<=3,'V810 search geometry '+JSON.stringify(geometry));assert.equal(geometry.columns,width<768?1:2);
+    await page.locator('[data-search-category="books"]').click();await page.locator('#commandSearch').fill('Validation Copy');
+    if(role==='admin'){await page.locator('#commandList [data-result-kind="books"]').first().waitFor();assert((await page.locator('#commandList').textContent()).includes('Validation Copy'));await page.locator('#commandSearch').press('ArrowDown');assert.equal(await page.locator('#commandList .v810-key-selected').count(),1);}else{await page.locator('#commandList [data-result-kind="books"]').first().waitFor();assert((await page.locator('#commandList').textContent()).includes('available to borrow'));assert(!(await page.locator('#commandList [data-result-kind="books"]:visible').allTextContents()).join(' ').includes('physical copies'));}
+    if(width===1440||width===390)await visual(page,role+'-search-studio-'+width);
+    await page.keyboard.press('Escape');assert(await page.locator('#commandBackdrop').isHidden());
+   }
+   await page.setViewportSize({width:1440,height:900});
+   if(role==='admin'){
+    await page.locator('[data-tab="inventory"]:visible').first().click();
+    for(const width of [1440,960,390]){
+     await page.setViewportSize({width,height:900});await page.locator('#toggleColumnFilters').click();await page.locator('#columnFiltersPanel[open]').waitFor();
+     const geometry=await page.locator('#columnFiltersPanel').evaluate(el=>{const r=el.getBoundingClientRect(),body=el.querySelector('#inventoryFilterBody');return {x:r.x,width:r.width,columns:getComputedStyle(body).gridTemplateColumns.split(' ').length,overflow:body.scrollWidth-body.clientWidth}});
+     assert(geometry.x>=-2&&geometry.width<=width+2&&geometry.overflow<=3,'V810 filter geometry '+JSON.stringify(geometry));assert.equal(geometry.columns,width>1100?3:width>=768?2:1);
+     await page.locator('#columnFiltersPanel [data-book-filter="available"]').click();assert((await page.locator('#inventoryFilterResultCount').textContent()).includes('physical copies'));
+     await page.locator('#activeFilterChips button').first().click();assert.equal(await page.locator('#columnFiltersPanel [data-book-filter="all"]').getAttribute('aria-pressed'),'true');
+     if(width===1440){
+      await page.locator('#filterPresetSave').waitFor();await page.waitForFunction(()=>!document.getElementById('filterPresetSave').disabled);await page.locator('#columnFiltersPanel [data-book-filter="available"]').click();
+      page.once('dialog',d=>d.accept('Available fixture'));await page.locator('#filterPresetSave').click();await page.waitForFunction(()=>document.getElementById('filterPresetStatus').textContent==='Saved to your account.');
+      assert.equal(fixturePresets.length,1);await page.locator('#inventoryFiltersReset').click();await page.locator('#filterPresetSelect').selectOption(fixturePresets[0].id);assert.equal(await page.locator('#columnFiltersPanel [data-book-filter="available"]').getAttribute('aria-pressed'),'true');
+     }
+     await page.locator('#columnFiltersPanel [data-show-column-values="subject"]').click();await page.locator('#columnValueSearch').waitFor({state:'visible'});await page.locator('#closeColumnValuePicker').click();
+     if(width===1440||width===390)await visual(page,role+'-filter-studio-'+width);
+     await page.locator('#inventoryFiltersCancel').click();assert(await page.locator('#columnFiltersPanel').isHidden());
+    }
+    await page.setViewportSize({width:1440,height:900});await page.locator('[data-tab="dashboard"]:visible').first().click();
+   }
+   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');
+   if(role==='admin'){
+    for(const module of ['review','scanned','notifications','history','attendance']){
+     await page.locator('[data-tab="'+module+'"]:visible').first().click();await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());
+     const draft=page.locator('#moduleFilterFields input,#moduleFilterFields select').first();const original=await draft.inputValue();await page.locator('#moduleFilterReset').click();await page.locator('#moduleFilterCancel').click();assert(await page.locator('#moduleFilterDialog').isHidden());
+     await page.locator('[data-module-filter="'+module+'"]').click();assert.equal(await page.locator('#moduleFilterFields input,#moduleFilterFields select').first().inputValue(),original);await page.locator('#moduleFilterApply').click();assert(await page.locator('#moduleFilterDialog').isHidden());
+    }
+    await page.locator('[data-tab="dashboard"]:visible').first().click();
+   }
+   console.log('V810 search and filter studio passed',role);
    console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-workspace-mobile');await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){
