@@ -488,3 +488,15 @@
  :root body :is(.review-edit-form,.dashboard-panel) :is(button,summary){scroll-margin-block:12px}
  @media(hover:none){:root body .lm-disclosure-control{touch-action:manipulation}}
 }
+
+/* V8.19.1: keep mobile navigation foreground and background atomic. */
+@layer lm-v813{
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links button:is(.active,[aria-current=page]),
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links button:is(.active,[aria-current=page]):is(:hover,:focus-visible,:active){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;opacity:1!important}
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links button:is(.active,[aria-current=page]) :is(span,svg){color:var(--text-primary)!important;opacity:1!important}
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a):not(.active):not([aria-current=page]):is(:hover,:focus-visible,:active){background:var(--surface-hover)!important;background-image:none!important;color:var(--text-primary)!important}
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a):not(.active):not([aria-current=page]):is(:hover,:focus-visible,:active) :is(span,svg){color:var(--text-primary)!important;opacity:1!important}
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a){transition:box-shadow 140ms ease,border-color 140ms ease!important}
+ :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a) :is(span,svg){transition:none!important}
+ @media(prefers-reduced-motion:reduce){:root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a){transition:none!important}}
+}

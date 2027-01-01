@@ -46,6 +46,7 @@ function activate(){if(document.body.dataset.role!=='admin'||document.body.datas
 q('[data-tab="accountSettings"]',nav)?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();showDirectory=true;activate()},true);
 window.addEventListener('hashchange',()=>{if(location.hash==='#accountSettings')activate()});
 new MutationObserver(()=>{if(location.hash==='#accountSettings')activate()}).observe(document.body,{attributes:true,attributeFilter:['data-role']});
-q('#mobileAccountJump')?.addEventListener('click',e=>{if(document.body.dataset.role!=='admin')return;e.preventDefault();e.stopImmediatePropagation();q('#mobileNavSheet').hidden=true;q('#mobileMenuBackdrop').hidden=true;q('#mobileMenuToggle')?.setAttribute('aria-expanded','false');document.body.classList.remove('mobile-menu-open');showDirectory=true;activate();requestAnimationFrame(()=>page.scrollIntoView({block:'start',behavior:'smooth'}));},true);
+// Prepare the settings directory; the shared mobile navigation handler owns tab activation, drawer closure, inert state, focus and scrolling.
+q('#mobileAccountJump')?.addEventListener('click',()=>{if(document.body.dataset.role!=='admin'||document.body.dataset.account!=='in')return;showDirectory=true;syncView();});
 if(location.hash==='#accountSettings')activate();
 })();
