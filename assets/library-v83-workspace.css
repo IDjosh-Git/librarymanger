@@ -867,9 +867,14 @@
   :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav .tab:not([hidden]){width:100%!important;min-width:0!important;min-height:44px!important;justify-content:center!important;padding:8px!important;gap:0!important}
   :root body[data-account=in][data-workspace-nav=collapsed] .workspace-nav .tab>span,:root body[data-account=in][data-workspace-nav=collapsed] #workspaceNavToggle>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
  }
+ @media(min-width:1024px){
+  :root body[data-account=in] #libraryArea #shelfScan.panel.active{row-gap:min(var(--lm-section-gap),20px)!important}
+ }
  @media(max-width:1023px){
-  :root:has(body[data-account=in]){--lm-page-gutter:clamp(8px,1.6vw,16px);--v87-shell-padding:6px;--v87-main-padding:8px;--lm-layout-gap:8px;--lm-panel-gap:10px;--lm-section-gap:16px;--v86-shell-gap:12px}
-  :root[data-theme] body[data-account=in] #mainContent .layout{border-radius:16px!important}
+  :root:has(body[data-account=in]:is([data-role=admin],[data-role=user])){--lm-page-gutter:clamp(8px,1vw,10px);--v87-shell-padding:0px;--v87-main-padding:0px;--lm-layout-gap:8px;--lm-panel-gap:10px;--lm-section-gap:12px;--v86-shell-gap:8px}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important}
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea{border:0!important;border-radius:0!important;background:transparent!important}
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea>.pad{padding:0!important}
  }
  :root body[data-account=in] #dashboard button.dashboard-metric{width:100%;text-align:start;cursor:pointer;align-items:start;min-width:0;color:var(--text-primary)!important;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;border-radius:16px!important}
  :root body[data-account=in] #dashboard button.dashboard-metric:is(:hover,:focus-visible){border-color:var(--text-accent)!important;background:var(--surface-selected)!important}
