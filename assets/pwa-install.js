@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const release=document.querySelector('meta[name="lm-release"]')?.content;
- let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,registeredOnce=false,workerReady=null,lastInteraction=Date.now();
+ let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,registeredOnce=false,workerReady=null,workerUpdate=null,lastInteraction=Date.now();
  const validRelease=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
  const sw='serviceWorker' in navigator?navigator.serviceWorker:null;
  const protectedPages=new Set(['shelfScan','review','inventory','lend','return','dailyLog','featuredAdmin','contactSettings','accountSettings','adminDirectory','attendance']);
@@ -25,23 +25,35 @@
   try{if(!manual&&sessionStorage.getItem('lm-reload-attempt')===pendingRelease){notice.querySelector('span').textContent='Update available. Reopen the app if the new version has not loaded.';return;}sessionStorage.setItem('lm-reload-attempt',pendingRelease)}catch{}
   reloading=true;location.reload();
  }
+ function requestWorkerUpdate(){
+  if(!registration||workerUpdate)return;
+  workerUpdate=Promise.resolve().then(()=>registration.update()).catch(()=>{}).finally(()=>{workerUpdate=null});
+ }
+ async function refreshWorkerReadiness(){
+  const target=pendingRelease;if(!target)return;
+  let current=null;
+  if(sw?.controller)current=await workerVersion();
+  else if(!registering&&!registration)current=target;
+  if(target!==pendingRelease)return;
+  workerReady=current;
+  if(workerReady!==target)requestWorkerUpdate();
+  await applyUpdate();
+ }
  async function checkRelease(){
   if(!validRelease(release)||checkingRelease||document.hidden||navigator.onLine===false||reloading)return;
   checkingRelease=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
   try{const r=await fetch('/release.json',{cache:'no-store',signal:controller.signal});if(!r.ok)return;const remote=(await r.json()).release;
    if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
    pendingRelease=remote;
-   if(registration){try{await registration.update()}catch{}workerReady=await workerVersion();}
-   else if(!registering&&(!sw?.controller||registeredOnce))workerReady=sw?.controller?await workerVersion():remote;
-   await applyUpdate();
+   await refreshWorkerReadiness();
   }catch{}finally{clearTimeout(timeout);checkingRelease=false}
  }
- const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});registeredOnce=true;await registration.update()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
- sw?.addEventListener('controllerchange',()=>{void checkRelease()});
+ const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});registeredOnce=true;requestWorkerUpdate()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
+ sw?.addEventListener('controllerchange',()=>{if(pendingRelease)void refreshWorkerReadiness();void checkRelease()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkRelease()});
  window.addEventListener('focus',()=>void checkRelease());window.addEventListener('online',()=>void checkRelease());
  setInterval(()=>void checkRelease(),60000);
- setInterval(()=>{if(pendingRelease&&!document.hidden){if(workerReady!==pendingRelease)void checkRelease();else void applyUpdate()}},5000);
+ setInterval(()=>{if(pendingRelease&&!document.hidden){if(workerReady!==pendingRelease)void refreshWorkerReadiness();else void applyUpdate()}},5000);
  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
  function init(){
   if(document.getElementById('lm-connection-dialog'))return;
