@@ -111,5 +111,6 @@
    else share.textContent='Copy the address to share';
   }catch(_){}
  });
- loadFeaturedBook();
+ const finishLoading=window.LibraryPageLoader?.begin("Loading this week’s book");
+ void loadFeaturedBook().catch(()=>{}).finally(()=>finishLoading?.());
 })();

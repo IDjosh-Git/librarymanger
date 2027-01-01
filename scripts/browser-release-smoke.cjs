@@ -283,6 +283,13 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   await page.waitForFunction(()=>!!window.LibraryPageLoader);
+   await page.evaluate(()=>{window.LibraryPageLoader.clear();window.__lmFinishA=window.LibraryPageLoader.begin('Preparing fixture');window.__lmFinishB=window.LibraryPageLoader.begin('Loading fixture');});
+   const activity=page.locator('#lmPageLoader');await activity.waitFor({state:'visible'});
+   assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Loading fixture');assert.equal(await activity.evaluate(el=>getComputedStyle(el).pointerEvents),'none');assert.equal(await activity.count(),1);
+   await page.evaluate(()=>window.__lmFinishB());assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Preparing fixture');
+   await page.evaluate(()=>window.__lmFinishA());await activity.waitFor({state:'hidden'});
+   await page.evaluate(()=>{const done=window.LibraryPageLoader.begin('Fast fixture');done()});await page.waitForTimeout(220);assert(await activity.isHidden(),'fast work should not flash the loader');
    // Test the actual shared notification outlet without mutating any live data.
    const single=await page.evaluate(()=>{const n=window.LibraryNotifications,t=document.getElementById('toast'),s=document.getElementById('status');n.clear();n.show('V817 duplicate check','ok');const first=t.firstChild;n.show('V817   duplicate check','ok');const duplicate=first===t.firstChild&&t.textContent==='V817 duplicate check';const hiddenStatus=getComputedStyle(s).display==='none'&&s.getAttribute('aria-live')==='off';n.show('V817 distinct error','err');const distinct=t.textContent==='V817 distinct error'&&!t.hidden&&t.classList.contains('err');n.show('V817 duplicate check','ok');const interleaved=t.textContent==='V817 distinct error';n.show('Background refresh','',false);const quiet=t.textContent==='V817 distinct error';n.clear();return {duplicate,hiddenStatus,distinct,interleaved,quiet,cleared:t.hidden&&s.textContent===''};});assert(Object.values(single).every(Boolean),'V817 single notification '+JSON.stringify(single));
 

@@ -16,6 +16,7 @@
 <script src="assets/library-theme-presets.js?v=1"></script>
 <script src="assets/library-branding.js?v=v834"></script>
 <script>window.LibraryBranding?.bootstrap()</script>
+<script async src="assets/library-loader.js?v=1"></script>
 <link rel="stylesheet" href="assets/library-color-tokens.css?v=rc79">
 <link rel="stylesheet" href="assets/library-v813-premium.css?v=1">
 <meta name="description" content="Library Manager: shared book inventory, scanning, shelf imports, lending, returns and overdue tracking.">
@@ -302,6 +303,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v83-workspace.css?v=31">
 </head>
 <body data-account="out">
+<div id="lmPageLoader" class="lm-page-loader" role="status" aria-live="polite" aria-atomic="true" hidden><div class="lm-loader-emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" focusable="false"><path d="M16 8c-3-3-7-4-12-3v19c5-1 9 0 12 3 3-3 7-4 12-3V5c-5-1-9 0-12 3Z M16 8v19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 12 4 1m-4 4 4 1m8-5 4-1m-4 6 4-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="lm-loader-copy"><strong>Library Manager</strong><span data-lm-loader-label></span><span class="lm-loader-track" aria-hidden="true"></span></div></div>
 <a href="#mainContent" class="skip-link">Skip to main content</a>
 <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
 <script>document.addEventListener("DOMContentLoaded",()=>{const bar=document.getElementById("pageProgress");if(bar)requestAnimationFrame(()=>bar.classList.add("is-complete"));},{once:true})</script>
@@ -980,7 +982,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 /* Keep account navigation independent of the network-loaded SDK. */
 (function(){
  const $=id=>document.getElementById(id),form=$('accountForm'),shell=$('loggedOut'),status=$('status'),original=$('lmAuthSdk');
- let boot=null,started=false,pending=false,attempt=0,timer=null;
+ let boot=null,started=false,pending=false,attempt=0,timer=null,finishLoading=null;
  const listeners=new AbortController(),options={signal:listeners.signal};
  function report(message,kind=''){status.dataset.v817Channel='inline';status.setAttribute('aria-live','polite');status.className='status '+kind;status.textContent=message;}
  function show(mode){
@@ -994,9 +996,9 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
   const admin=signup&&$('signupAccessRole').value==='admin';$('signupAdminInvite').hidden=!admin;$('signupInviteCode').required=admin;
   for(const b of document.querySelectorAll('[data-select-role]')){const on=b.dataset.selectRole===$('signupAccessRole').value;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on))}
  }
- function ready(){if(started||!boot||!window.supabase?.createClient)return false;started=true;pending=false;clearTimeout(timer);listeners.abort();const view=shell.dataset.accessView;if(status.dataset.v818Startup==='true'){status.textContent='';delete status.dataset.v818Startup}boot(view);return true;}
- function failed(n){if(started||n!==attempt||!pending)return;pending=false;clearTimeout(timer);status.dataset.v818Startup='true';report('Authentication service unavailable. You can still switch account tabs. Check your connection and select the form button to retry.','warn');}
- function watch(script){pending=true;const n=++attempt;clearTimeout(timer);script.addEventListener('load',()=>{if(!ready())failed(n)},{once:true});script.addEventListener('error',()=>failed(n),{once:true});timer=setTimeout(()=>{if(!ready())failed(n)},8000);}
+ function ready(){if(started||!boot||!window.supabase?.createClient)return false;started=true;pending=false;clearTimeout(timer);finishLoading?.();finishLoading=null;listeners.abort();const view=shell.dataset.accessView;if(status.dataset.v818Startup==='true'){status.textContent='';delete status.dataset.v818Startup}boot(view);return true;}
+ function failed(n){if(started||n!==attempt||!pending)return;pending=false;clearTimeout(timer);finishLoading?.();finishLoading=null;status.dataset.v818Startup='true';report('Authentication service unavailable. You can still switch account tabs. Check your connection and select the form button to retry.','warn');}
+ function watch(script){pending=true;finishLoading?.();finishLoading=window.LibraryPageLoader?.begin('Connecting securely');const n=++attempt;clearTimeout(timer);script.addEventListener('load',()=>{if(!ready())failed(n)},{once:true});script.addEventListener('error',()=>failed(n),{once:true});timer=setTimeout(()=>{if(!ready())failed(n)},8000);}
  function retry(){if(ready())return;status.dataset.v818Startup='true';report('Connecting to the authentication service…');if(pending)return;const script=document.createElement('script');script.async=true;script.src=original.src;watch(script);document.head.append(script);}
  $('showSignIn').addEventListener('click',()=>show('signin'),options);$('showSignUp').addEventListener('click',()=>show('signup'),options);
  $('accessAlternate').addEventListener('click',()=>show(shell.dataset.accessView==='signin'?'signup':'signin'),options);$('forgotPassword').addEventListener('click',()=>show('recovery'),options);
@@ -1198,7 +1200,7 @@ function jumpInventorySection(id){
 $('jumpCatalog').addEventListener('click',()=>jumpInventorySection('inventoryCatalog'));
 $('jumpQuickAdd').addEventListener('click',()=>{$('quickAddDrawer').open=true;jumpInventorySection('inventoryQuickAdd')});
 $('columnFiltersClose').addEventListener('click',()=>setColumnFiltersOpen(false));
-function resetAccountState(){clearToast(true);$('v813LoanDetails').replaceChildren();$('borrowerName').value='';for(const mode of ['lend','return'])v813SetCirculationStep(mode,1,false);v813NoticeCategory='overdue';$('v813NoticeRead').value='all';$('v813ScanGroup').value='none';for(const mode of ['lend','return']){const receipt=$(mode+'V813Receipt');receipt.hidden=true;receipt.replaceChildren()}if($('v813LoanDialog').open)$('v813LoanDialog').close();v813VisibleInventory=[];v813VisibleLoans=[];v813InventorySelection.clear();scannedFrom='';scannedTo='';loanFrom='';loanTo='';notificationMinDays='';shortcutGeneration++;shortcutsReady=false;closeModuleFilters();presetRequest++;filterPresetOwner=null;presetsReady=false;filterPresets=[];showFilterPresets();dashboardPrefOwner=null;dashboardPrefSequence++;window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
+function resetAccountState(){globalThis.LibraryPageLoader?.clear();clearToast(true);$('v813LoanDetails').replaceChildren();$('borrowerName').value='';for(const mode of ['lend','return'])v813SetCirculationStep(mode,1,false);v813NoticeCategory='overdue';$('v813NoticeRead').value='all';$('v813ScanGroup').value='none';for(const mode of ['lend','return']){const receipt=$(mode+'V813Receipt');receipt.hidden=true;receipt.replaceChildren()}if($('v813LoanDialog').open)$('v813LoanDialog').close();v813VisibleInventory=[];v813VisibleLoans=[];v813InventorySelection.clear();scannedFrom='';scannedTo='';loanFrom='';loanTo='';notificationMinDays='';shortcutGeneration++;shortcutsReady=false;closeModuleFilters();presetRequest++;filterPresetOwner=null;presetsReady=false;filterPresets=[];showFilterPresets();dashboardPrefOwner=null;dashboardPrefSequence++;window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
 function authRedirectOptions(){if(!/^https?:$/.test(location.protocol))return {};return {emailRedirectTo:location.origin+location.pathname}}
 function isBackendQuotaError(e){
  const code=String(e?.code||e?.error_code||'');
@@ -1420,6 +1422,7 @@ async function reloadAll({background=false,force=false}={}){
  const job={uid,generation,again:false,promise:null};reloadJob=job;
  const isCurrent=()=>session?.user?.id===uid&&authGeneration===generation;
  job.promise=(async()=>{
+  const finishLoading=!background?globalThis.LibraryPageLoader?.begin('Loading the shared library'):null;
   if(!background)msg("Loading the shared library...","",false);
   try{
    do{
@@ -1444,7 +1447,7 @@ async function reloadAll({background=false,force=false}={}){
    }while(job.again&&isCurrent());
    return true;
   }catch(e){if(isCurrent())msg("Could not load shared library: "+(e?.message||e),"err");return false}
-  finally{if(reloadJob===job)reloadJob=null}
+  finally{finishLoading?.();if(reloadJob===job)reloadJob=null}
  })();
  return job.promise;
 }
