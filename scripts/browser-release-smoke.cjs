@@ -242,6 +242,15 @@ async function run(){
    console.log('AUTH AI VISIBILITY',mode,'sign-in, registration, verification, recovery and failed sign-in passed');
    assert(!await quotaPage.locator('#authSubmit').isDisabled(),'sign-in must allow a later retry');
    await quotaPage.close();
+   const slowAuth=await context.newPage();
+   await slowAuth.route('**/@supabase/supabase-js@*/**',route=>route.abort());
+   await slowAuth.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await slowAuth.locator('#showSignUp').click();assert.equal(await slowAuth.locator('#loggedOut').getAttribute('data-access-view'),'signup');assert(await slowAuth.locator('#signupFields').isVisible());
+   await slowAuth.locator('#showSignIn').click();assert.equal(await slowAuth.locator('#loggedOut').getAttribute('data-access-view'),'signin');
+   assert.equal(await slowAuth.locator('#accountForm').getAttribute('method'),'post');
+   await slowAuth.unroute('**/@supabase/supabase-js@*/**');await slowAuth.locator('#status').filter({hasText:'Authentication service unavailable'}).waitFor({state:'visible',timeout:15000});
+   await slowAuth.locator('#email').fill('fixture@example.invalid');await slowAuth.locator('#password').fill('fixture-only-password');await slowAuth.locator('#authSubmit').click();
+   await slowAuth.waitForFunction(()=>!!window.LibraryNotifications,{},{timeout:15000});assert.equal(await slowAuth.locator('#email').inputValue(),'fixture@example.invalid');assert(!new URL(slowAuth.url()).searchParams.has('password'));await slowAuth.close();
    console.log('Quota restriction message and fail-closed authentication passed',mode);
    const offlinePage=await context.newPage();
    await offlinePage.goto(origin+'/',{waitUntil:'load'});

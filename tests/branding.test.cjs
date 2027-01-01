@@ -89,7 +89,8 @@ test('branding palette starts before styles and controls initialize after parsin
  const html=read('index.html');
  for(const page of ['index','reading-guide','book-of-the-week']){const source=read(page+'.html');assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('rel="stylesheet"'));assert(source.indexOf('LibraryBranding?.bootstrap()')<source.indexOf('@supabase/supabase-js'));}
  assert.match(html,/<script src="assets\/library-branding.js\?v=v834">/);
- assert.match(html,/document\.addEventListener\('DOMContentLoaded',\(\)=>\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
+ assert.match(html,/function initializeDeferredWorkspace\(\)\{\s*const activeRole=[^\n]+\n\s*window\.LibraryBranding\?\.init\(sb,activeRole\?session:null,activeRole\)/);
+ assert.match(html,/if\(document\.readyState==='loading'\)document\.addEventListener\('DOMContentLoaded',initializeDeferredWorkspace,\{once:true\}\);else initializeDeferredWorkspace\(\)/);
  assert.match(html,/<details class="lookupbox">\s*<summary class="lookuphead">[^\n]+sidebar-settings-chevron/);
  assert.match(read('assets/library-sidebar-rc77.css'),/\.lookupbox\)\[open\] > summary .*sidebar-settings-chevron::before/);
 });

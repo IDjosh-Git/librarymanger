@@ -4,6 +4,9 @@
 
 
 <meta charset="utf-8">
+<script>/* Remove credentials accidentally included by older form submissions from the visible URL. */
+(()=>{try{const url=new URL(location.href);if(!url.searchParams.has('password')&&!url.searchParams.has('confirmPassword'))return;for(const field of ['email','password','confirmPassword'])url.searchParams.delete(field);history.replaceState(null,'',url.pathname+url.search+url.hash)}catch{}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="">
 <link rel="icon" type="image/svg+xml">
