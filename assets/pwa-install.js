@@ -27,14 +27,14 @@
  }
  async function checkRelease(){
   if(!validRelease(release)||checkingRelease||document.hidden||navigator.onLine===false||reloading)return;
-  checkingRelease=true;
-  try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const remote=(await r.json()).release;
+  checkingRelease=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+  try{const r=await fetch('/release.json',{cache:'no-store',signal:controller.signal});if(!r.ok)return;const remote=(await r.json()).release;
    if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
    pendingRelease=remote;
    if(registration){try{await registration.update()}catch{}workerReady=await workerVersion();}
    else if(!registering&&(!sw?.controller||registeredOnce))workerReady=sw?.controller?await workerVersion():remote;
    await applyUpdate();
-  }catch{}finally{checkingRelease=false}
+  }catch{}finally{clearTimeout(timeout);checkingRelease=false}
  }
  const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});registeredOnce=true;await registration.update()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
  sw?.addEventListener('controllerchange',()=>{void checkRelease()});

@@ -3,7 +3,7 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-v8-appearance-review-44',SHELL='lm-app-shell-v8-appearance-review-44',LIBRARIES='lm-libraries-rc103-pwa1';
+const VERSION='lm-app-shell-v8-appearance-review-45',SHELL='lm-app-shell-v8-appearance-review-45',LIBRARIES='lm-libraries-rc103-pwa1';
 const RELEASE='__LM_RELEASE__';
 self.addEventListener('message',event=>{if(event.data?.type==='LM_RELEASE'&&event.ports?.[0])event.ports[0].postMessage({release:RELEASE})});
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
@@ -36,7 +36,7 @@ const LOCAL=[
  '/assets/compact-card-insights.js?v=5.17.0',
  '/assets/premium-progress-upload.js?v=5.54.0',
  '/assets/book-guide-format.js',
- '/assets/book-guide.js?v=v89-3',
+ '/assets/book-guide.js?v=v891',
  '/assets/public-contact.js?v=rc95',
  '/assets/library-manager-v542.css?v=v861',
  '/assets/library-theme-rc62.css?v=rc65',
@@ -79,7 +79,7 @@ const LOCAL=[
  '/assets/daily-visit-register.js?v=v89',
  '/assets/lending-catalogue.js?v=5.46.0',
  '/assets/inventory-display.js?v=2',
- '/assets/pwa-install.js?v=v89-2',
+ '/assets/pwa-install.js?v=v891',
  '/assets/ux-refinement.js?v=rc65',
  '/assets/account-settings-rc89.js?v=v83-6',
  '/assets/reading-guide.js?v=rc99-v85',

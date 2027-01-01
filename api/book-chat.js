@@ -7,6 +7,7 @@ const inventory = require('../lib/library-ai-inventory.cjs');
 const bookResearch = require('../lib/library-ai-research.cjs');
 const routing = require('../lib/library-ai-routing.cjs');
 const attendance = require('../lib/library-ai-attendance.cjs');
+const quota = require('../lib/library-ai-quota.cjs');
 const clean=(v,max=400)=>typeof v==='string'?v.replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,max):'';
 const safeSource=(item)=>{
  const uri=item?.web?.uri,title=item?.web?.title;
@@ -69,11 +70,13 @@ async function generateCompatible(provider,messages,signal){
  const key=isRouter?process.env.OPENROUTER_API_KEY:process.env.GROQ_API_KEY;
  const model=isRouter?'openrouter/free':process.env.GROQ_CHAT_MODEL||'llama-3.1-8b-instant';
  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,...(isRouter?{'X-Title':'Library Manager'}:{})},body:JSON.stringify({model,messages,max_tokens:1100,temperature:0.55,stream:false}),signal});
+ const observedQuota=provider==='groq'?quota.groqSnapshot(response):null;
+ if(observedQuota)console.info('library-ai-quota-observation',JSON.stringify(observedQuota));
  if(!response.ok)throw createError(provider+' '+response.status,response.status);
  const data=await response.json();const value=data?.choices?.[0]?.message?.content;
  const reply=typeof value==='string'?value.trim():Array.isArray(value)?value.map(x=>x?.text||'').join('').trim():'';
  if(!reply)throw createError(provider+' returned no text',502);
- return {reply:reply.slice(0,9500),usage:providerUsage(data?.usage),mode:provider,searchUnavailable:true,grounded:false,sources:[],searchSuggestions:''};
+ return {reply:reply.slice(0,9500),usage:providerUsage(data?.usage),observedQuota,mode:provider,searchUnavailable:true,grounded:false,sources:[],searchSuggestions:''};
 }
 async function generateStream(provider,base,messages,signal,onDelta){
  const gemini=provider==='gemini',router=provider==='openrouter';
@@ -81,6 +84,8 @@ async function generateStream(provider,base,messages,signal,onDelta){
  const url=gemini?'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':streamGenerateContent?alt=sse':router?'https://openrouter.ai/api/v1/chat/completions':'https://api.groq.com/openai/v1/chat/completions';
  const headers=gemini?{'Content-Type':'application/json','x-goog-api-key':process.env.GEMINI_API_KEY}:{'Content-Type':'application/json','Authorization':'Bearer '+(router?process.env.OPENROUTER_API_KEY:process.env.GROQ_API_KEY)};
  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(gemini?base:{model,messages,max_tokens:1100,temperature:.55,stream:true}),signal});
+ const observedQuota=provider==='groq'?quota.groqSnapshot(response):null;
+ if(observedQuota)console.info('library-ai-quota-observation',JSON.stringify(observedQuota));
  if(!response.ok)throw createError(provider+' '+response.status,response.status);
  let reply='',finished=false,usage=null;
  await routing.readSSE(response.body,data=>{
@@ -90,7 +95,7 @@ async function generateStream(provider,base,messages,signal,onDelta){
   if(typeof delta==='string'&&delta&&reply.length<9500){const piece=delta.slice(0,9500-reply.length);reply+=piece;onDelta(piece);}
  });
  if(!reply.trim()||!finished)throw createError('Incomplete AI stream',502);
- return {reply:reply.trim(),usage,mode:provider,searchUnavailable:false,grounded:false,sources:[],searchSuggestions:''};
+ return {reply:reply.trim(),usage,observedQuota,mode:provider,searchUnavailable:false,grounded:false,sources:[],searchSuggestions:''};
 }
 async function failover(providers,base,messages,searchRequested,options={}){
  const ordered=routing.providerOrder(providers,{search:searchRequested,question:options.question});
@@ -119,7 +124,7 @@ module.exports=async function handler(req,res){
  res.on?.('close',()=>{if(!res.writableEnded){disconnect.abort();console.info('library-ai-response',JSON.stringify({cancelled:true,elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed}));}});
  const wantsStream=req.body?.stream===true&&typeof res.write==='function';
  const emit=(type,data)=>{if(disconnect.signal.aborted)return;if(type==='delta'&&firstDeltaMs===null)firstDeltaMs=Date.now()-requestStart;if(!streamed){res.setHeader('Content-Type','application/x-ndjson; charset=utf-8');res.setHeader('X-Accel-Buffering','no');streamed=true;}res.write(JSON.stringify({type,data})+'\n');};
- const finish=async(status,data)=>{if(disconnect.signal.aborted)return;const performance={elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,mode:data.mode||null};data={...data,performance};await cloud.storeMetrics(member,status,performance,data.usage);if(disconnect.signal.aborted)return;if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
+ const finish=async(status,data)=>{if(disconnect.signal.aborted)return;const performance={elapsedMs:Date.now()-requestStart,firstDeltaMs,providerAttempts,streamed,mode:data.mode||null};data={...data,performance};if(member.role!=='admin')delete data.observedQuota;await cloud.storeMetrics(member,status,performance,data.usage);if(disconnect.signal.aborted)return;if(streamed){emit(status===200?'final':'error',data);return res.end();}return res.status(status).json(data);};
  const question=clean(req.body?.question,1200);if(!question)return res.status(400).json({error:'Enter a question up to 1,200 characters.'});
  // Browser-provided history/user IDs are deliberately ignored. The cloud holds
  // the complete conversation for this authenticated Library Manager account.

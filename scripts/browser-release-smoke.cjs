@@ -99,7 +99,7 @@ async function run(){
   // registration here so the no-worker fallback is exercised on every engine.
   const updateContext=await browser.newContext({serviceWorkers:'block'});
   let remoteRelease='a'.repeat(32),loadedRelease=remoteRelease,loads=0;
-  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v89-2"></script></body>'})});
+  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v891"></script></body>'})});
   await updateContext.route('**/release.json',route=>route.fulfill({json:{release:remoteRelease}}));
   const updatePage=await updateContext.newPage();
   await updatePage.goto(origin+'/update-fixture.html');remoteRelease='b'.repeat(32);
@@ -109,6 +109,7 @@ async function run(){
   await updatePage.evaluate(()=>{window.fixtureBusy=false});
   await updatePage.waitForFunction(()=>document.querySelector('meta[name="lm-release"]').content==='b'.repeat(32),{},{timeout:15000});
   assert.equal(loads,2);await updateContext.close();
+  await require('./pwa-worker-lifecycle.cjs').validateWorker(browser,engine,dist);
   const install=await browser.newContext({viewport:{width:390,height:844},...(engine==='firefox'?{}:{isMobile:true}),hasTouch:true,serviceWorkers:'block'});
   const manifestResponse=await install.request.get(origin+'/manifest.webmanifest');const installManifest=await manifestResponse.json();assert.equal(installManifest.theme_color,settings.primary_color);assert.equal(installManifest.background_color,settings.primary_color);
   for(const icon of installManifest.icons){const response=await install.request.get(origin+icon.src);assert.equal(response.status(),200);const bytes=await response.body();assert.equal(bytes.readUInt32BE(16),Number(icon.sizes.split('x')[0]));}
