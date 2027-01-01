@@ -329,3 +329,19 @@
  }
  @media(max-height:760px) and (min-width:761px){:root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .access-art{display:none!important}}
 }
+
+@layer lm-v813{
+ :root body #accountCard .v815-signin-public{display:none!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark p{display:none!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .head{padding-block:8px!important;min-height:60px!important}
+ :root body[data-account=out] #loggedOut[data-access-view=signin]{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
+ @media(max-width:760px){
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase{display:none!important}
+ :root body[data-account=out] #loggedOut[data-access-view=signin] .v815-signin-public{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:4px;border-top:1px solid var(--border-default)}
+ :root body[data-account=out] #loggedOut[data-access-view=signin] .v815-signin-public>a:not([hidden]){display:inline-flex!important;align-items:center;gap:4px;min-height:44px;color:var(--text-accent)!important;font-size:.8rem}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #mainContent{padding-block:8px!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-heading{margin-bottom:8px!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark .brand-overline{display:none!important}
+ :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark h1{font-size:clamp(1rem,4vw,1.35rem)!important;margin:0!important;line-height:1.25!important}
+ }
+}
