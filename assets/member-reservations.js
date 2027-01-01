@@ -52,18 +52,18 @@
   let changing=false;
   async function changeReservation(record,target,title,control,admin){
    if(changing||!activeOwner||(admin&&document.body.dataset.role!=='admin'))return;
-   const owner=activeOwner;changing=true;control.disabled=true;
+   const owner=activeOwner;changing=true;
    try{
     if(!await confirmChange(target,title))return;
     if(owner!==activeOwner||owner!==await user()||backdrop.hidden||(admin&&document.body.dataset.role!=='admin'))return;
-    control.setAttribute('aria-busy','true');setStatus('Updating reservation…');
+    control.disabled=true;control.setAttribute('aria-busy','true');setStatus('Updating reservation…');
     const {data:ok,error}=admin?await ctx.supabase.rpc('library_admin_close_reservation',{p_id:record.id,p_expected:record.status,p_target:target}):await ctx.supabase.rpc('library_cancel_my_reservation',{p_id:record.id});
     if(owner!==activeOwner||owner!==await user())return;
     if(error||ok!==true)throw error||Error('Reservation status changed. Refresh and try again.');
     setStatus('Reservation '+target+'.');await refresh();
     if(!backdrop.hidden&&!control.isConnected)tabs.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
    }catch(e){if(owner===activeOwner)setStatus(String(e.message||e))}
-   finally{changing=false;control.disabled=false;control.removeAttribute('aria-busy')}
+   finally{changing=false;control.disabled=false;control.removeAttribute('aria-busy');if(owner===activeOwner&&!backdrop.hidden&&control.isConnected&&document.activeElement===document.body)control.focus({preventScroll:true})}
   }
   async function refresh(){const epoch=++refreshEpoch,owner=await user();if(!owner)return;list.textContent='Loading reservations…';
    const response=adminMode&&document.body.dataset.role==='admin'?await ctx.supabase.from('library_reservations').select('id,member_user_id,book_record_id,status,created_at').order('created_at',{ascending:false}).limit(100):await ctx.supabase.rpc('library_my_reservations');
