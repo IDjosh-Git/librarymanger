@@ -11,7 +11,7 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  assert(!built.includes('fonts.googleapis.com'),page+' no remote font requests');
  const pageBudget=JSON.parse(fs.readFileSync(path.join(dist,'asset-budget.json'),'utf8')).find(p=>p.page===page);
  assert(pageBudget.critical.length&&pageBudget.critical.some(x=>x.removedRules>0),page+' positive workspace CSS partition');
- else{
+ if(page==='index.html'){
   const budget=JSON.parse(fs.readFileSync(path.join(dist,'asset-budget.json'),'utf8')).find(p=>p.page===page);
   assert(budget.workspace.mainBytes>100000&&budget.outputHtmlBytes<budget.sourceHtmlBytes*.5,'main application extracted from initial document');
   assert(budget.critical.length&&budget.critical.reduce((n,x)=>n+x.criticalBytes,0)<budget.critical.reduce((n,x)=>n+x.fullBytes,0),'critical CSS reduced');
