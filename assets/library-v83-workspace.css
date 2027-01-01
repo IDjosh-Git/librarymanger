@@ -1001,3 +1001,18 @@
   :root body #commandBackdrop .v810-command-aside{border-left:0;border-top:1px solid var(--border-default);padding:16px 0 0}
  }
 }
+
+@layer lm-quick-tools{
+ :root body #inventory #columnFiltersPanel .v810-classification-shortcuts button{background:var(--surface-raised)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:10px!important}
+ :root body #inventory #columnFiltersPanel .v810-classification-shortcuts button[aria-pressed=true]{background:var(--surface-selected)!important;border-color:var(--border-strong)!important}
+ :root body #columnFiltersPanel .column-advanced-filters:not([open])>.column-filters-grid{display:none!important}
+ :root body #commandBackdrop .command-dialog{overscroll-behavior:contain}
+ /* Same surface and touch-target rhythm for existing module filter controls. */
+ :root body #libraryArea :is(.scanned-filters,.vl-filter-grid,.review-priority-controls){gap:12px!important;min-width:0}
+ :root body #libraryArea :is(.scanned-filters,.vl-filter-grid,.review-priority-controls) :is(input,select,button){min-height:44px!important;min-width:0}
+ :root body #libraryArea :is(#history,#notifications) .filter-row{gap:8px!important;flex-wrap:wrap!important}
+ :root body #libraryArea :is(#history,#notifications) .filter-row button{min-height:44px!important}
+ @media(prefers-reduced-motion:no-preference){:root body #commandBackdrop:not([hidden]) .command-dialog{animation:v810-enter .2s ease-out}}
+ @keyframes v810-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @media(prefers-reduced-motion:reduce){:root body #commandBackdrop .command-dialog{animation:none!important;transition:none!important}}
+}
