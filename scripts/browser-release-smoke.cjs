@@ -100,7 +100,8 @@ async function run(){
  let browser;
  try{
   console.log('BROWSER ENGINE',engine);
-  browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'?{channel:'chrome',headless:true}:{headless:true});
+  browser=await ({chromium,firefox,webkit}[engine]).launch(engine==='chromium'&&process.env.LM_CHROMIUM_BUNDLED!=='1'?{channel:'chrome',headless:true,timeout:30000}:{headless:true,timeout:30000});
+  console.log('BROWSER LAUNCHED',engine,browser.version());
   // A real document reload with a synthetic release transition. Disable worker
   // registration here so the no-worker fallback is exercised on every engine.
   await require('./pwa-worker-lifecycle.cjs').validateWorker(browser,engine,dist);
@@ -284,6 +285,7 @@ async function run(){
    const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
    assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
+   await page.locator('#lmResumeStatus').waitFor({state:'hidden'});assert(!await page.evaluate(()=>document.documentElement.hasAttribute('data-lm-resume')),'resume shell released after initial data load');
    assert(await page.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review helper downloads deferred');
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
@@ -741,7 +743,7 @@ async function run(){
   }
   console.log('Browser theme, responsive overflow, role access, circulation and connection recovery checks passed.');
   assert.equal(accessibilityFailures.length,0,JSON.stringify(accessibilityFailures));
- }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+ }finally{try{if(browser)await browser.close();}finally{server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}}
 }
 module.exports={mockSupabase,settings};
 if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});

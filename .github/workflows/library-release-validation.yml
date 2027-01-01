@@ -1,14 +1,14 @@
 name: Library Manager release validation
 on:
   push:
-    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish, hotfix/v854-quick-tools, hotfix/v855-mobile-visual-polish, hotfix/v856-review-command, feature/v86-workspace-rhythm, hotfix/v861-visual-cleanup, feature/v87-unified-workspace, feature/v88-dashboard-ai-management, feature/v810-search-filter-studio, feature/v812-live-diagnostics, feature/v813-unified-experience, feature/v814-data-grid, hotfix/v814-overview-hero, feature/v815-collection-overview, feature/v816-mobile-navigation, hotfix/v817-single-notifications, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation]
+    branches: [library-manager-v7-validation, main, feature/v8-appearance-review-studio, hotfix/v8-first-paint-theme, feature/v81-access-branding, hotfix/v81-auth-ai-visibility, hotfix/v81-mobile-branding, feature/v82-universal-responsive, hotfix/v82-branding-cross-browser, hotfix/v83-compact-shell, feature/v832-unified-workspace, feature/v833-premium-colours, hotfix/v834-mobile-heroes, hotfix/v835-premium-hero-layout, hotfix/v851-streaming-verification, hotfix/v852-workspace-review, hotfix/v853-review-polish, hotfix/v854-quick-tools, hotfix/v855-mobile-visual-polish, hotfix/v856-review-command, feature/v86-workspace-rhythm, hotfix/v861-visual-cleanup, feature/v87-unified-workspace, feature/v88-dashboard-ai-management, feature/v810-search-filter-studio, feature/v812-live-diagnostics, feature/v813-unified-experience, feature/v814-data-grid, hotfix/v814-overview-hero, feature/v815-collection-overview, feature/v816-mobile-navigation, hotfix/v817-single-notifications, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation, feature/v820-mobile-performance]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -21,8 +21,11 @@ jobs:
         run: node scripts/audit-colours.cjs
       - name: Install pinned browser test dependency
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3
+      - name: Install pinned Chromium engine and system dependencies
+        run: npx playwright install --with-deps chromium
       - name: Browser accessibility, theme and layout checks
         env:
+          LM_CHROMIUM_BUNDLED: '1'
           LM_VISUAL_CAPTURE: '1'
         run: node scripts/browser-release-smoke.cjs
       - name: Upload synthetic mobile visual evidence

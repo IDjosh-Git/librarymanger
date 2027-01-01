@@ -5,6 +5,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="assets/library-reading-fallback.jpg" fetchpriority="high">
 <meta name="theme-color" content="">
 <link rel="icon" type="image/svg+xml">
 <style>html[data-brand-pending]{background:Canvas!important;color:CanvasText!important}html[data-brand-pending] body{visibility:hidden!important}</style>
@@ -73,7 +74,7 @@
   <nav class="guide-crumb" aria-label="Breadcrumb"><a href="index.html">Library</a><span aria-hidden="true">/</span><a href="book-of-the-week.html">Book of the Week</a><span aria-hidden="true">/</span><span>Reading guide</span></nav>
   <div class="guide-eyebrow"><span class="guide-spark" aria-hidden="true">✦</span> THE WEEKLY READING GUIDE</div>
   <section class="guide-hero" hidden aria-labelledby="guideTitle">
-   <div class="guide-cover-shell"><img id="guideCover" src="assets/book-stack-fallback.jpg" alt="Library books" decoding="async" loading="eager"><span class="guide-cover-note">A title from our collection</span></div>
+   <div class="guide-cover-shell"><img id="guideCover" src="assets/book-stack-fallback.jpg" fetchpriority="high" alt="Library books" decoding="async" loading="eager"><span class="guide-cover-note">A title from our collection</span></div>
    <div class="guide-hero-copy"><div class="guide-edition" id="guideEdition">A new reading recommendation</div><h1 id="guideTitle">A closer look at this week’s book.</h1><p class="guide-author" id="guideByline">Discover its story and why it matters.</p><p class="guide-teaser" id="guideIntro">A considered pick from the library shelves, chosen to spark curiosity and conversation.</p><div class="guide-hero-actions"><a href="#guideWhy" class="guide-primary">Why it's worth reading <span aria-hidden="true">↓</span></a><a href="book-of-the-week.html" class="guide-secondary">Back to featured book</a><button id="guideShare" type="button" class="guide-secondary">Share guide ↗</button></div></div>
   </section>
   <div class="guide-status" id="guideStatus" role="status" aria-live="polite">Loading this week's reading guide…</div>
