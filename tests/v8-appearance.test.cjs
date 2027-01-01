@@ -14,6 +14,7 @@ test('presets and custom palettes derive readable surfaces and status pairs',()=
   for(const state of ['success','warning','error','info'])assert(ratio(s['--state-'+state+'-bg'],s['--state-'+state+'-ink'])>=4.5,state);
   assert(ratio(s['--action-primary'],s['--action-primary-text'])>=4.5);
   assert(ratio(s['--action-primary-hover'],s['--action-primary-hover-text'])>=4.5);
+  for(const state of ['selected','hover'])for(const ink of ['ink','accent'])assert(ratio(s['--surface-'+state],s['--nav-'+state+'-'+ink])>=4.5,state+' navigation '+ink);
  }
 });
 test('new shared stylesheet uses no literal interface colours and is loaded on all pages',()=>{

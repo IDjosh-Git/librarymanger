@@ -123,6 +123,10 @@
  --brand-soft:#e5f0f0;
  --brand-border:#bdd8da;
  --brand-dark-gradient:linear-gradient(125deg, #006a70, #008486);
+ --nav-selected-ink:#19242f;
+ --nav-hover-ink:#19242f;
+ --nav-selected-accent:#006a70;
+ --nav-hover-accent:#006a70;
 }
 :root[data-theme="dark"]{
  --palette-light:#ffffff;
@@ -248,4 +252,8 @@
  --brand-soft:#0c404a;
  --brand-border:#08434d;
  --brand-dark-gradient:linear-gradient(125deg, #006a70, #008486);
+ --nav-selected-ink:#d9fffa;
+ --nav-hover-ink:#d9fffa;
+ --nav-selected-accent:#4dcbc6;
+ --nav-hover-accent:#4dcbc6;
 }
