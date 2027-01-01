@@ -18,7 +18,7 @@
  :root body[data-account=in] #accountCard .v813-pinned{margin:0 0 8px;border-bottom:1px solid var(--border-default);padding-bottom:6px}
  :root body[data-account=in] #accountCard .v813-pinned-link{display:block;width:100%;min-height:44px;text-align:start;padding:8px 12px;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default);border-radius:10px;margin:2px 0;white-space:normal}
  :root body[data-account=in] #accountCard #reviewNavCount[data-zero=true],:root body #mobileReviewNavCount[data-zero=true]{display:none!important}
- :root body[data-account=in] #accountCard .v813-group-toggle{background:transparent;border:0;color:var(--text-muted);min-height:30px;width:100%;text-align:start;padding:0;display:flex;align-items:center;justify-content:space-between}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle{box-sizing:border-box!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--text-primary)!important;font:inherit!important;font-weight:700!important;letter-spacing:.075em!important;min-height:32px!important;width:100%!important;min-width:0!important;padding:4px 0!important;text-align:start!important;display:flex!important;align-items:center;justify-content:space-between;transform:none!important}
  :root body[data-account=in] #accountCard .v813-group-toggle::after{content:'⌄';font-size:1rem;padding-right:10px}
  :root body[data-account=in] #accountCard .v813-group-toggle[aria-expanded=false]::after{content:'›'}
  :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.tab:not(.active){display:none!important}
@@ -32,7 +32,7 @@
   :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section[data-v813-closed=true]>.tab:not([hidden]){display:flex!important}
-  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section .v813-group-toggle,:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-pinned{display:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section .v813-group-toggle{display:none!important}
   :root body[data-account=in][data-role=user][data-workspace-nav=collapsed] #accountCard .workspace-nav [data-v813-admin=true]{display:none!important}
  }
  :root body #mobileNavSheet:not([hidden]){border-radius:24px 0 0 24px!important;box-shadow:0 12px 48px color-mix(in srgb,var(--palette-dark) 18%,transparent)!important}
@@ -53,8 +53,8 @@
  :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap){scrollbar-width:thin;scrollbar-color:var(--border-strong) var(--surface-raised)}
  :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap) thead th{position:sticky;top:0;background:var(--surface-raised)!important;color:var(--text-primary)!important;z-index:2}
  :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap) tbody tr:hover{background:var(--surface-hover)!important}
- :root body #bookTable th .v813-column-resize{position:absolute;right:0;top:0;width:12px;height:100%;min-height:44px;background:transparent;border:0;border-right:2px solid var(--border-default);padding:0;cursor:col-resize;touch-action:none}
- :root body #bookTable th .v813-column-resize:is(:hover,:focus-visible){border-color:var(--focus-ring)}
+ :root body #bookTable th .v813-column-resize{position:absolute!important;inset:0 0 0 auto!important;box-sizing:border-box!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;cursor:col-resize;touch-action:none}
+ :root body #bookTable th .v813-column-resize::after{content:'';position:absolute;right:1px;top:25%;bottom:25%;width:1px;background:var(--border-strong);border-radius:0}:root body #bookTable th .v813-column-resize:is(:hover,:focus-visible)::after{width:3px;background:var(--focus-ring)}
  :root body #bookTable .v813-resized{overflow-wrap:anywhere}
  :root body #shelfScan .scan-auto-picker{border-radius:16px!important}
  :root body #shelfScan .premium-upload-choice{border-style:dashed!important}
@@ -107,10 +107,7 @@
  @media(max-width:767px){
   :root body #mobileNavSheet:not([hidden]){width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0!important}
   :root body #inventory .inventory-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  :root body #review .review-editor-section #batchResults{order:1}
-  :root body #review .review-editor-section #reviewQueueTools{order:2}
-  :root body #review .review-editor-section #savedReviewResults{order:3}
-  :root body #review .review-editor-section #reviewActionStatus{order:0}
+  :root body #review .review-editor-section > *{order:0!important}
   :root body #libraryArea .v813-editorial-grid{grid-template-columns:minmax(0,1fr)}
   :root body #v813LoanDetails{grid-template-columns:minmax(0,1fr)}
   :root body #commandBackdrop .command-dialog{gap:8px!important;padding:12px!important}
@@ -178,4 +175,104 @@
  :root body #v813ReservationConfirm button{min-height:44px;white-space:normal}
  :root body #v813ReservationConfirm button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
  @media(max-width:400px){:root body #v813ReservationConfirm[open]{padding:18px}:root body #v813ReservationConfirm .v813-reservation-confirm-actions button{flex:1 1 100%}}
+}
+
+/* V8.14 compact, theme-aware data grids. Native table semantics and existing actions remain intact. */
+@layer lm-v813{
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll){max-width:100%;min-width:0;overflow-x:auto!important;border:1px solid var(--border-default)!important;border-radius:10px!important;background:var(--surface-card)!important;scrollbar-width:thin}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) table{border-collapse:separate!important;border-spacing:0!important;table-layout:auto!important}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) :is(th,td){box-sizing:border-box!important;padding:8px 10px!important;line-height:1.4!important;vertical-align:middle!important;border:0!important;border-bottom:1px solid var(--border-default)!important;font-size:.8125rem!important;color:var(--text-primary)!important}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) th{position:sticky!important;top:0;z-index:2;background:var(--surface-raised)!important;font-size:.6875rem!important;font-weight:700!important;letter-spacing:.025em;text-align:start!important}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) tbody tr:nth-child(odd)>td{background:var(--surface-card)!important}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) tbody tr:nth-child(even)>td{background:var(--surface-raised)!important}
+ :root body #libraryArea :is(#bookTable:not(.grid-wrap),#scannedTable,#loanTable,.vl-table-wrap,.admin-directory-table-scroll,.scan-table-scroll) tbody tr:is(:hover,:focus-within)>td{background:var(--surface-hover)!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) table{width:max-content!important;min-width:100%!important;max-width:none!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label]{width:var(--v814-width,auto)!important;min-width:var(--v814-width,6.5rem)!important;max-width:var(--v814-width,18rem)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label="Title"]{min-width:var(--v814-width,15rem)!important;max-width:var(--v814-width,22rem)!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label="Authors"]{min-width:var(--v814-width,10rem)!important;max-width:var(--v814-width,17rem)!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label="Actions"]{min-width:var(--v814-width,10rem)!important;max-width:var(--v814-width,15rem)!important}
+ :root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label="No."]{min-width:var(--v814-width,3.5rem)!important}
+ :root body #libraryArea #bookTable .inventory-th-label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;min-width:0!important}
+ :root body #libraryArea #bookTable th .column-header-filter{display:inline-grid!important;place-items:center!important;flex:none!important;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:4px!important;background:transparent!important;background-image:none!important;border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;color:var(--text-muted)!important}
+ :root body #libraryArea #bookTable th .column-header-filter[aria-pressed=true]{color:var(--text-accent)!important;border-color:var(--border-strong)!important;background:var(--surface-selected)!important}
+ :root body #libraryArea #bookTable th:has(.v813-column-resize){padding-right:30px!important}
+ :root body #libraryArea #bookTable .inventory-title-with-cover{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+ :root body #libraryArea #bookTable .inventory-title-with-cover :is(.book-cover-slot,.book-monogram){flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:38px!important;padding:0!important;border-radius:4px!important}
+ :root body #libraryArea #bookTable .inventory-title-with-cover .book-cover-image{width:28px!important;height:38px!important;object-fit:contain!important}
+ :root body #libraryArea #bookTable .v814-cell-edit{display:grid;gap:4px;flex:1 1 auto;min-width:0;width:100%}
+ :root body #libraryArea #bookTable .v814-cell-value{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:32px!important;height:auto!important;text-align:start!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.4!important;padding:4px 2px!important;border:1px solid transparent!important;border-radius:4px!important;color:var(--text-primary)!important;background:transparent!important;background-image:none!important;box-shadow:none!important;font:inherit!important}
+ :root body #libraryArea #bookTable td[data-label="Title"] .v814-cell-value{font-weight:650!important}
+ :root body #libraryArea #bookTable .v814-cell-value:is(:hover,:focus-visible){border-color:var(--border-strong)!important;background:var(--surface-card)!important}
+ :root body #libraryArea #bookTable .v814-cell-value[hidden],:root body #libraryArea #bookTable .inventory-inline-input[hidden]{display:none!important}
+ :root body #libraryArea #bookTable .inventory-inline-input{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:5px 7px!important;border:1px solid var(--border-strong)!important;border-radius:4px!important;background:var(--surface-card)!important;color:var(--text-primary)!important;font:inherit!important;box-shadow:none!important}
+ :root body #libraryArea #bookTable .v814-metadata-warning{font-size:.6875rem;line-height:1.35;color:var(--state-warning-ink);background:var(--state-warning-bg);padding:3px 5px;border-radius:4px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+ :root body #libraryArea #bookTable td[data-label="Actions"] .icon-btn{min-height:40px!important;min-width:40px!important}
+ :root body #libraryArea #notificationList .notification-item{border:1px solid var(--border-default)!important;border-radius:10px!important;padding:12px!important;box-shadow:none!important}
+ :root body #libraryArea #notificationList .notification-details{gap:8px!important}
+ @media(min-width:1024px){:root body #libraryArea #bookTable:not(.grid-wrap) td[data-label="Title"]{position:sticky!important;left:0!important;z-index:1;box-shadow:1px 0 0 var(--border-default)}:root body #libraryArea #bookTable:not(.grid-wrap) th[data-label="Title"]{position:sticky!important;left:0!important;z-index:3!important;box-shadow:1px 0 0 var(--border-default)}}
+ @media(max-width:1023px){:root body #libraryArea #bookTable:not(.grid-wrap) :is(th,td)[data-label="Title"]{position:static!important;box-shadow:none!important}}
+ @media(max-width:767px),(pointer:coarse){
+  :root body #libraryArea #bookTable th .v813-column-resize{display:none!important}
+  :root body #libraryArea #bookTable th:has(.v813-column-resize){padding-right:10px!important}
+  :root body #libraryArea #bookTable th .column-header-filter{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  :root body #libraryArea #bookTable .v814-cell-value{min-height:44px!important}
+  :root body #libraryArea #bookTable .inventory-inline-input{height:44px!important;min-height:44px!important}
+  :root body #libraryArea #bookTable td[data-label="Actions"] .icon-btn{min-height:44px!important;min-width:44px!important}
+ }
+}
+
+/* V8.14 signed-in navigation: one account identity and one entry per primary destination. */
+@layer lm-v813{
+ :root body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth :is(.sidebar-title,.sidebar-lead){display:none!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav-section{margin:0 0 8px!important;gap:2px!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav-label{padding:4px 10px!important;margin:0!important;letter-spacing:.075em!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle:is(:hover,:focus-visible){background:var(--surface-hover)!important;color:var(--text-primary)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle::after{content:'';display:block;width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:4px;padding:0}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle[aria-expanded=false]::after{transform:rotate(-45deg)}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab{border-radius:8px!important;font-weight:550!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){border-color:transparent!important;font-weight:700!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .tab .nav-new-pill{flex:none!important;font-size:.6875rem!important;min-width:22px!important;padding:2px 5px!important;border-radius:6px!important}
+ :root body[data-account=in] #accountCard .v813-profile-actions{grid-template-columns:minmax(0,1fr)!important}
+ :root body[data-account=in] #accountCard #v813ProfileSettings[hidden]{display:none!important}
+ :root body[data-account=in] #accountCard .workspace-account-caption{display:none!important}
+ :root body[data-account=in] #accountCard #workspaceNavToggle{background:transparent!important;background-image:none!important;border-radius:8px!important;box-shadow:none!important;min-height:44px!important;margin-bottom:8px!important;color:var(--text-primary)!important;font-weight:600!important}
+ :root body[data-account=in] #accountCard .workspace-utilities summary{min-height:44px!important;border-radius:8px!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle{display:none!important}
+}
+
+@layer lm-v813{
+ :root body[data-account=in] #accountCard.auth .workspace-nav-section:not(:has(>button:not([hidden]),>a:not([hidden]))){display:none!important}
+ :root body[data-account=in] #accountCard.auth #v813PinnedLinks{display:grid!important;gap:2px!important}
+ :root body[data-account=in] #accountCard.auth #v813PinnedLinks>.tab{width:100%!important}
+ :root body[data-account=in] #accountCard #v813Pinned[hidden]{display:none!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth #v813Pinned>.workspace-nav-label{display:none!important}
+ :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth #v813Pinned:not([hidden]){display:block!important}
+ :root body[data-account=in] #accountCard #memberAccountFooter{display:none!important}
+ :root body #libraryArea #v813ReviewToolsJump[hidden]{display:none!important}
+ :root body #libraryArea #inventory .responsive-view-switch #viewAuto{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:50px!important;width:auto!important;padding-inline:6px!important}
+}
+
+/* V8.14 refined navigation motion and disclosure icons; no layout shifts. */
+@layer lm-v813{
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle::after{content:none!important;display:none!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle>.v814-nav-chevron,
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities .utility-chevron{display:block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;padding:0!important;border:0!important;border-radius:0!important;box-sizing:content-box!important;background:transparent!important;background-image:none!important;box-shadow:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;fill:none!important;opacity:.85!important;transition:transform 160ms ease,opacity 160ms ease}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle[aria-expanded=true]>.v814-nav-chevron{transform:rotate(90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .v813-group-toggle[aria-expanded=false]>.v814-nav-chevron{transform:rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities:not([open]) .utility-chevron{transform:rotate(-90deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities[open] .utility-chevron{transform:rotate(0deg)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav :is(button.tab,.v813-group-toggle,.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary),
+ :root body[data-account=in] #accountCard #workspaceNavToggle{transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease!important;transform:none!important}
+ @media(hover:hover) and (pointer:fine){
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):hover{background:var(--surface-hover)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-default)!important;box-shadow:inset 2px 0 0 var(--border-strong)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]):hover{background:var(--surface-selected)!important;color:var(--text-primary)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:hover>.app-icon{color:var(--text-accent)!important}
+  :root body[data-account=in] #accountCard.auth .workspace-nav :is(.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary):hover,
+  :root body[data-account=in] #accountCard #workspaceNavToggle:hover{background:var(--surface-hover)!important;background-image:none!important;color:var(--text-primary)!important}
+ }
+ :root body[data-account=in] #accountCard.auth .workspace-nav :is(button.tab,.v813-group-toggle,.workspace-nav-action,.workspace-spotlight-link,.workspace-utilities>summary):focus-visible,
+ :root body[data-account=in] #accountCard #workspaceNavToggle:focus-visible{outline:2px solid var(--focus-ring,var(--text-accent))!important;outline-offset:-2px!important}
+ @media(prefers-reduced-motion:reduce){
+  :root body[data-account=in] #accountCard.auth .workspace-nav *, :root body[data-account=in] #accountCard #workspaceNavToggle{transition:none!important;animation:none!important}
+ }
 }

@@ -328,6 +328,15 @@ async function run(){
    await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
+   assert.equal(await page.locator('#workspaceNavigation .workspace-nav-header').count(),0,'V814 redundant navigation heading removed');
+   assert(await page.locator('#accountCard .sidebar-title').isHidden(),'V814 duplicated account header hidden');
+   assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');
+   const headings=await page.locator('#workspaceNavigation .v813-group-toggle:visible').evaluateAll(nodes=>nodes.map(el=>({bg:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,height:el.getBoundingClientRect().height})));assert(headings.every(h=>h.bg==='none'&&h.height>=24),'V814 quiet accessible group headings '+JSON.stringify(headings));
+   const disclosure=page.locator('#workspaceNavigation .v813-group-toggle:visible').first();
+   if(await disclosure.count()){const icon=disclosure.locator('.v814-nav-chevron');assert.equal(await icon.count(),1);const size=await icon.boundingBox();assert(size.width>=15&&size.height>=15,'V814 chevron drawing area');const expanded=await disclosure.getAttribute('aria-expanded');await disclosure.click();assert.notEqual(await disclosure.getAttribute('aria-expanded'),expanded);await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),expanded);}
+   const inactiveNav=page.locator('#workspaceNavigation .tab:visible:not(.active)').first();
+   if(await inactiveNav.count()){await inactiveNav.hover();await page.waitForTimeout(200);const hover=await inactiveNav.evaluate(el=>({background:getComputedStyle(el).backgroundColor,shadow:getComputedStyle(el).boxShadow,transform:getComputedStyle(el).transform}));assert(hover.background!=='rgba(0, 0, 0, 0)'&&hover.transform==='none','V814 nav hover '+JSON.stringify(hover));await visual(page,role+'-v814-nav-hover');}
+
    await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');const navIcons=await page.locator('#workspaceNavigation .tab:visible .app-icon').evaluateAll(icons=>icons.map(el=>{const css=getComputedStyle(el),r=el.getBoundingClientRect(),num=k=>parseFloat(css[k])||0;return {width:r.width-num('paddingLeft')-num('paddingRight')-num('borderLeftWidth')-num('borderRightWidth'),height:r.height-num('paddingTop')-num('paddingBottom')-num('borderTopWidth')-num('borderBottomWidth'),opacity:css.opacity,visibility:css.visibility,stroke:css.stroke,background:css.backgroundColor}}));assert(navIcons.length>0&&navIcons.every(i=>i.width>=18&&i.height>=18&&i.opacity==='1'&&i.visibility==='visible'&&i.stroke!=='none'),'V813 compact navigation SVG drawing area '+JSON.stringify(navIcons));const compact=await page.locator('#accountCard').boundingBox();assert(compact.width<=88,'V87 compact navigation '+JSON.stringify(compact));await visual(page,role+'-desktop-nav-collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
    await page.locator('#commandOpen').click();await page.locator('#commandBackdrop').waitFor({state:'visible'});assert(await page.locator('#commandList button:visible').count()>0);if(role==='user')assert(!(await page.locator('#commandList button:visible').allTextContents()).join(' ').includes('Administrators'));await page.keyboard.press('Escape');assert(await page.locator('#commandBackdrop').isHidden());
    for(const width of [1440,960,390]){
@@ -359,7 +368,7 @@ async function run(){
     }
     await page.setViewportSize({width:1440,height:900});await page.locator('[data-tab="dashboard"]:visible').first().click();
    }
-   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');
+   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelectorAll('#v813PinnedLinks > [data-tab]').length===1);const pinnedId=await page.locator('#v813PinnedLinks > [data-tab]').getAttribute('data-tab');assert.equal(await page.locator('#workspaceNavigation [data-tab="'+pinnedId+'"]').count(),1,'V814 pinning must move, not duplicate, a navigation item');
    if(role==='admin'){
     for(const module of ['review','scanned','notifications','history','attendance']){
      await page.locator('[data-tab="'+module+'"]:visible').first().click();await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());
@@ -437,6 +446,7 @@ async function run(){
       for(const size of ['standard','xlarge']){
        await page.evaluate(size=>window.LibraryBranding.setTextSize(size),size);
        const geometry=await tools.evaluate(el=>{const r=el.getBoundingClientRect(),controls=[...el.querySelectorAll('input,select,button,summary')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility==='visible').map(x=>{const b=x.getBoundingClientRect();return {id:x.id,height:b.height,left:b.left,right:b.right};});return {left:r.left,right:r.right,controls,overflow:document.documentElement.scrollWidth-innerWidth,bulkOpen:el.querySelector('#reviewBulkTools').open};});
+       assert(await page.evaluate(()=>document.getElementById('reviewQueueTools').getBoundingClientRect().top<document.getElementById('batchResults').getBoundingClientRect().top),'V814 review toolbar precedes queue');
        assert(geometry.left>=-2&&geometry.right<=width+2&&geometry.overflow<=3&&geometry.bulkOpen&&geometry.controls.every(c=>c.height>=43&&c.left>=geometry.left-2&&c.right<=geometry.right+2),'V856 review toolbar '+JSON.stringify({engine,mode,width,size,geometry}));
        console.log('V856 REVIEW TOOLS',JSON.stringify({engine,mode,width,size,controls:geometry.controls.length}));
        if(size==='standard'&&(width===390||width===1440)){await tools.scrollIntoViewIfNeeded();await visual(page,'review-tools-'+mode+'-'+width);await auditPage(page,'Review tools '+mode+' '+width);}
@@ -548,8 +558,8 @@ async function run(){
     assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded);
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
-    await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
-    assert.equal(await page.locator('#bookTable input[data-inventory-edit="title"]').first().inputValue(),'Validation Copy');
+    const titleCell=page.locator('#bookTable td[data-label="Title"] .v814-cell-value').first();await titleCell.waitFor({state:'visible'});assert.equal(await titleCell.textContent(),'Validation Copy');
+    await titleCell.click();const titleEditor=page.locator('#bookTable input[data-inventory-edit="title"]').first();await titleEditor.waitFor({state:'visible'});assert.equal(await titleEditor.inputValue(),'Validation Copy');await page.keyboard.press('Escape');await titleCell.waitFor({state:'visible'});
     await auditPage(page,'admin Inventory light');
     await switchTheme(page,'dark');await auditPage(page,'admin Inventory dark');await switchTheme(page,'light');
     await page.locator('[data-tab="lend"]:visible').first().click();
@@ -628,6 +638,14 @@ async function run(){
     await page.locator('#viewAuto').click();await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='grid');
     assert(await page.locator('#bookTable .book-card').count()>0,'mobile Auto displays cards');
     await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.getElementById('inventoryCatalog').dataset.inventoryView==='table');assert(await page.locator('#bookTable table').count()>0,'desktop Auto displays table');
+    const gridCell=page.locator('#bookTable td[data-label="Title"] .v814-cell-value').first();await gridCell.waitFor({state:'visible'});await gridCell.click();const edit=page.locator('#bookTable input[data-inventory-edit="title"]').first();await edit.waitFor({state:'visible'});assert.equal(await edit.inputValue(),'Validation Copy');await page.keyboard.press('Escape');await gridCell.waitFor({state:'visible'});
+    const handle=page.locator('#bookTable th[data-label="Title"] .v813-column-resize');await handle.waitFor({state:'visible'});const handleStyle=await handle.evaluate(el=>({width:el.getBoundingClientRect().width,bg:getComputedStyle(el).backgroundImage,radius:getComputedStyle(el).borderRadius}));assert(handleStyle.width>=24&&handleStyle.width<=25&&handleStyle.bg==='none'&&handleStyle.radius==='0px','V814 resize handle '+JSON.stringify(handleStyle));
+    await page.locator('#bookTable').scrollIntoViewIfNeeded();await visual(page,'v814-inventory-table-desktop');
+    await page.locator('#viewTable').click();await page.setViewportSize({width:390,height:844});
+    await page.waitForFunction(()=>!Array.from(document.querySelectorAll('#bookTable .v813-column-resize')).some(el=>el.getClientRects().length));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'V814 forced mobile table containment');
+    await page.locator('#bookTable').scrollIntoViewIfNeeded();await visual(page,'v814-inventory-table-mobile');
+    await page.setViewportSize({width:1440,height:900});
     await page.locator('#viewGrid').click();await page.setViewportSize({width:320,height:568});assert.equal(await page.locator('#inventoryCatalog').getAttribute('data-inventory-view'),'grid');
     await page.setViewportSize({width:960,height:720});await page.locator('#mobileMenuToggle').click();assert(await page.locator('#mobileNavSheet').isVisible(),'tablet navigation sheet');await page.locator('#mobileMenuClose').click();
     await page.locator('[data-tab="shelfScan"]').first().evaluate(el=>el.click());assert(await page.locator('#takeCoverPhoto').isVisible());assert.equal(await page.locator('#inventoryCamera').getAttribute('capture'),'environment');

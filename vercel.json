@@ -143,7 +143,8 @@
       "feature/v88-dashboard-ai-management": false,
       "feature/v810-search-filter-studio": false,
       "feature/v812-live-diagnostics": false,
-      "feature/v813-unified-experience": false
+      "feature/v813-unified-experience": false,
+      "feature/v814-data-grid": false
     }
   },
   "buildCommand": "npm run build:css",
