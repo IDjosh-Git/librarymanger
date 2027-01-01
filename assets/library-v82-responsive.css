@@ -23,8 +23,7 @@
 :root body #libraryArea #inventory #inventoryTableScrollHelp[hidden]{display:none!important}
 :root body #libraryArea #inventory #bookTable:not(.grid-wrap){max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
 :root body #libraryArea #inventory .table-actions>.row{flex-wrap:wrap;min-width:0}
-:root body #libraryArea #shelfScan .responsive-camera-choice{display:none!important}
-:root body #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+/* Camera visibility is owned by the V8.6 scan layout. */
 :root body #libraryArea #shelfScan .scan-auto-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr))!important}
 :root body #libraryArea #shelfScan .premium-upload-choice{min-width:0;min-height:72px;overflow-wrap:anywhere}
 :root body #libraryArea #shelfScan .scan-auto-stephead{flex-wrap:wrap;min-width:0}
@@ -68,7 +67,7 @@
  :root body[data-account=out] #mainContent{padding-bottom:24px!important}
  :root body #libraryArea :is(button,summary,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select){max-width:100%}
  :root body #libraryArea :is(.picker-actions,.notification-hero-actions,.hero-actions,.scan-auto-destinations,.review-card-footer,.brand-actions) button{min-height:44px}
- :root body #libraryArea #shelfScan .responsive-camera-choice{display:flex!important;align-items:center;text-align:left;background:var(--surface-card);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--lm-radius-card,16px)}
+ 
  :root body #libraryArea #shelfScan .responsive-camera-choice:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
  :root body[data-account=in] .bottomnav>button{min-height:50px!important}
  :root body[data-account=in][data-role=user] .bottomnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -105,7 +104,6 @@
 }
 @media(max-width:479px){
  :root body #libraryArea #inventory .book-grid{grid-template-columns:minmax(0,1fr)!important}
- :root body #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}
  :root body #libraryArea #shelfScan .scan-auto-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))!important}
  :root body #libraryArea #review .review-cover-column{max-width:155px!important}
  :root body #accountCard .auth-showcase{min-height:0!important}
