@@ -10,6 +10,11 @@ create policy library_prefs_own on public.library_manager_preferences for all to
  using (user_id=(select auth.uid()) and exists(select 1 from public.library_member_roles r where r.user_id=(select auth.uid()) and r.role in ('admin','user')))
  with check (user_id=(select auth.uid()) and exists(select 1 from public.library_member_roles r where r.user_id=(select auth.uid()) and r.role in ('admin','user')));
 alter table public.library_manager_ai_conversations add column if not exists pinned boolean not null default false;
+revoke update on public.library_manager_ai_conversations from public,anon,authenticated;
+grant update(title,pinned) on public.library_manager_ai_conversations to authenticated;
+create policy library_ai_own_preferences_update on public.library_manager_ai_conversations for update to authenticated
+ using (user_id=(select auth.uid()) and exists(select 1 from public.library_member_roles r where r.user_id=(select auth.uid()) and r.role in ('admin','user')))
+ with check (user_id=(select auth.uid()) and exists(select 1 from public.library_member_roles r where r.user_id=(select auth.uid()) and r.role in ('admin','user')));
 create table if not exists public.library_manager_ai_metrics (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references public.library_member_roles(user_id) on delete cascade,

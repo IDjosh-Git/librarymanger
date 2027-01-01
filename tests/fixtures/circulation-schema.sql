@@ -9,6 +9,10 @@ create table public.library_app_settings(id integer primary key,app_name text no
 insert into public.library_app_settings values (1,'Fixture');
 create table public.library_member_roles(user_id uuid primary key,role text not null);
 create table public.library_manager_ai_conversations(id uuid primary key default gen_random_uuid(),user_id uuid not null,title text);
+alter table public.library_manager_ai_conversations enable row level security;
+grant select on public.library_manager_ai_conversations to authenticated;
+create policy own_conversations on public.library_manager_ai_conversations for select to authenticated using(user_id=auth.uid());
+insert into public.library_manager_ai_conversations(id,user_id,title) values('22222222-2222-4222-8222-222222222222','00000000-0000-0000-0000-000000000001','Fixture conversation');
 create table public.library_books(id uuid primary key default gen_random_uuid(),user_id uuid not null,record_id text not null,book_id text,barcode text not null,title text,borrower_name text,date_borrowed date,due_date date,return_date date,book_status text not null default 'Available',updated_at timestamptz not null default now(),unique(user_id,record_id));
 create table public.library_loans(id uuid primary key default gen_random_uuid(),user_id uuid not null,book_record_id text not null,book_id text,barcode text,book_title text,borrower_name text not null,date_borrowed date not null,due_date date not null,return_date date,status text not null default 'Borrowed',updated_at timestamptz not null default now());
 alter table public.library_app_settings enable row level security;

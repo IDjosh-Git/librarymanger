@@ -264,7 +264,7 @@ async function exportConversation(thread){
  const content=[data.thread?.title||thread.title||'Conversation',data.truncated?'Partial export: conversation exceeded the 1,000-message or 2 MiB limit.':'',...(data.messages||[]).map(m=>String(m.role).toUpperCase()+' '+String(m.created_at||'')+'\n'+String(m.content||'')+(Array.isArray(m.sources)&&m.sources.length?'\nSources: '+m.sources.map(x=>String(x.url||'')).join(', '):''))].join('\n\n');
  const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='library-conversation-'+thread.id.slice(0,8)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);historyStatus(data.truncated?'Partial export saved (message or size limit).':'Conversation exported.');}catch{if(owner===cloudUser)historyStatus('Conversation export unavailable.');}
 }
-async function refreshMetrics(){if(!cloudUser)return;const owner=cloudUser;try{const d=await cloudRequest('GET','/api/library-ai-history?metrics=1');if(owner!==cloudUser)return;$('bookGuideMetricsHistory').textContent=d.count+' recorded requests · '+d.completed+' completed · '+d.failed+' failed. P95: '+(d.p95Ms==null?'not measured':(d.p95Ms/1000).toFixed(2)+' s')+'. Reported tokens: '+(d.tokens==null?'not reported':d.tokens+' across '+d.tokenSamples+' responses')+(d.capped?' (latest 500 records).':'.')}catch{if(owner===cloudUser)$('bookGuideMetricsHistory').textContent='Historical metrics unavailable.'}}
+async function refreshMetrics(){if(!cloudUser)return;const owner=cloudUser;try{const d=await cloudRequest('GET','/api/library-ai-history?metrics=1');if(owner!==cloudUser)return;$('bookGuideMetricsHistory').textContent=d.count+' recorded requests · '+d.completed+' completed · '+d.failed+' failed. P95: '+(d.p95Ms==null?'not measured':(d.p95Ms/1000).toFixed(2)+' s')+'. Reported tokens: '+(d.tokens==null?'not reported':d.tokens+' across '+d.tokenSamples+' responses')+(d.capped?' (latest 500 records).':'.')+' Routes: '+(Object.entries(d.routes||{}).map(([k,v])=>k+' '+v).join(', ')||'not recorded')+'.'}catch{if(owner===cloudUser)$('bookGuideMetricsHistory').textContent='Historical metrics unavailable.'}}
 function renderPerformance(){
  if(!ready)return;const n=aiSamples.length,good=aiSamples.filter(x=>x.ok),latencies=good.map(x=>x.ms).sort((a,b)=>a-b),tokens=good.filter(x=>Number.isSafeInteger(x.tokens)),first=good.filter(x=>Number.isFinite(x.first)),server=good.filter(x=>Number.isFinite(x.server)),attempts=good.filter(x=>Number.isSafeInteger(x.attempts)),modes=Object.create(null);
  good.forEach(x=>{modes[x.mode]=(modes[x.mode]||0)+1});
@@ -425,7 +425,7 @@ function open(){
  if(usesModal())lockBackground();else unlockBackground();
  $('bookGuideSettings').open=false;
  if($('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
- if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();
+ if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();else if(!busy&&cloudLoaded&&!cloudLoading){const epoch=chatEpoch;void cloudRequest('GET','/api/library-ai-history').then(data=>{if(epoch===chatEpoch&&!busy)renderThreads(data.threads||[])}).catch(()=>{})}
  (isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
 }
 function close(){
