@@ -199,6 +199,8 @@ async function run(){
    }
    const quotaPage=await context.newPage();
    await quotaPage.goto(origin+'/',{waitUntil:'load'});
+   assert(await quotaPage.locator('link[data-lm-full]').count()>0,'V819 sign-in only critical styles');
+   assert(await quotaPage.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review tools are not loaded on sign-in');
    await quotaPage.locator('#bookGuideFab').waitFor({state:'attached'});
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
@@ -280,6 +282,8 @@ async function run(){
    await page.waitForFunction(r=>document.body.dataset.role===r&&document.querySelector('#libraryArea').hidden===false,role,{timeout:15000});
    const allowed=role==='admin'?'dashboard':'lend';
    await page.locator('#'+allowed+'.active').waitFor({state:'visible'});
+   assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
+   assert(await page.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review helper downloads deferred');
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');

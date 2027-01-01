@@ -7,7 +7,17 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  assert(css(built)<css(source),page+' stylesheet requests');
  assert.deepEqual(built.match(/<style\b[^>]*>/g),source.match(/<style\b[^>]*>/g),page+' inline style order');
  const normalizeTags=tags=>tags.map(tag=>tag.replace(/(src="\/?assets\/[^"?]+\.js)(?:\?[^\"]*)?"/g,'$1"'));
- assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');
+ if(page!=='index.html')assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');
+ else{
+  const budget=JSON.parse(fs.readFileSync(path.join(dist,'asset-budget.json'),'utf8')).find(p=>p.page===page);
+  assert(budget.workspace.mainBytes>100000&&budget.outputHtmlBytes<budget.sourceHtmlBytes*.5,'main application extracted from initial document');
+  assert(budget.critical.length&&budget.critical.reduce((n,x)=>n+x.criticalBytes,0)<budget.critical.reduce((n,x)=>n+x.fullBytes,0),'critical CSS reduced');
+  for(const m of built.matchAll(/data-lm-full="([^"?]+)\?v=[^"]+"/g))assert(fs.existsSync(path.join(dist,m[1].replace(/^\//,''))),'full workspace CSS missing');
+  const code=fs.readFileSync(path.join(dist,budget.workspace.mainName),'utf8');assert(code.includes('window.LibraryAuthStartup.start(function(initialAccessView)'));
+  const names=[...built.matchAll(/<script defer src="\/assets\/([^"?]+)\?v=[^"]+"><\/script>/g)].map(m=>m[1]);
+  const expected=budget.workspace.scriptOrder.map(n=>n==='index.html#application'?path.basename(budget.workspace.mainName):path.basename(n));
+  assert.deepEqual(names.slice(0,expected.length),expected,'original workspace script dependency order');
+ }
  for(const m of built.matchAll(/(?:src|href)="(\/?assets\/[^"?#]+)(?:[?#][^"]*)?"/g)){
   if(/[{}$]/.test(m[1]))continue;
   assert(fs.existsSync(path.join(dist,m[1].replace(/^\//,''))),page+' missing '+m[1]);

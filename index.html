@@ -17,6 +17,7 @@
 <script src="assets/library-branding.js?v=v834"></script>
 <script>window.LibraryBranding?.bootstrap()</script>
 <script async src="assets/library-loader.js?v=1"></script>
+<script src="assets/library-workspace-assets.js?v=1"></script>
 <link rel="stylesheet" href="assets/library-color-tokens.css?v=rc79">
 <link rel="stylesheet" href="assets/library-v813-premium.css?v=1">
 <meta name="description" content="Library Manager: shared book inventory, scanning, shelf imports, lending, returns and overdue tracking.">
@@ -36,8 +37,8 @@
 <script src="assets/scan-progress.js?v=5.32.0"></script>
 <script src="assets/scan-inventory-match.js?v=5.37.0"></script>
 <script src="assets/scan-auto-route.js?v=6.0.0-rc100"></script>
-<script src="assets/isbn-crop.js"></script>
-<script src="assets/review-excel.js"></script>
+
+
 <script src="assets/scanned-books.js"></script>
 <script src="assets/inventory-grouping.js?v=5.36.0"></script>
 <script src="assets/inventory-column-filters.js"></script>
@@ -1089,6 +1090,8 @@ async function ensureMemberRole(){
    if(invited||promoted)verifiedRole=await lookupVerifiedMemberRole(uid);
    if(uid!==session?.user?.id||generation!==authGeneration)return false;
    if(!['admin','user'].includes(verifiedRole))throw Error('This account has no recognized library role.');
+   await window.LibraryWorkspaceAssets.load();
+   if(uid!==session?.user?.id||generation!==authGeneration)return false;
    memberRole=verifiedRole;authUI();if(isAdmin())void recordAdminWorkspaceUse();tab(roleLanding());return true;
   }catch(e){
    if(uid===session?.user?.id&&generation===authGeneration){
@@ -2614,7 +2617,7 @@ async function exportRows(rows,name){if(!rows.length)return msg("Nothing to expo
 
 /* Batch import. Each physical barcode photo creates at most one book row. */
 const BATCH_MAX_FILES=12000,BATCH_MAX_IMAGE=60*1024*1024,BATCH_MAX_ZIP=2*1024*1024*1024,BATCH_MAX_TOTAL=4*1024*1024*1024;
-const reviewExcel=globalThis.LibraryReviewExcel;
+let reviewExcel=globalThis.LibraryReviewExcel;
 const batchImageUrls=new Map();
 // Stable, browser-decodable thumbnails take priority over temporary blob: URLs.
 // This also makes photo previews survive Review cloud restores and page changes.
@@ -4244,7 +4247,7 @@ async function exportBatchReviewExcel(){
  if(batchActive||batchSaving||batchZipLoading||reviewExportBusy)return;
  const rows=batchItems.filter(x=>!x.saved);
  if(!rows.length)return batchOutput('Review currently has no unsaved books. Use Export saved needs attention for incomplete inventory records, or scan/import new books.');
- if(!reviewExcel)return batchOutput('The Review export helper is unavailable. Reload the page.');
+ if(!reviewExcel)try{reviewExcel=await window.LibraryWorkspaceAssets.feature('review-excel','LibraryReviewExcel')}catch{return batchOutput('Review export helper could not load. Check your connection and try again.')}
  // Export keys are stable: importing the same workbook a second time must not create another copy.
  const sheetRows=rows.map(x=>reviewExcel.exportRow(x,uuid));
  const owner=session?.user?.id;if(!owner)return;
@@ -4259,7 +4262,7 @@ async function exportSavedAttentionExcel(){
  if(!session?.user)return batchOutput('Sign in before exporting saved inventory records.');
  const rows=books.filter(b=>bookQuality(b).attention);
  if(!rows.length)return batchOutput('All saved inventory books have complete details. There are no saved needs-attention records to export.');
- if(!reviewExcel)return batchOutput('The Review export helper is unavailable. Reload the page.');
+ if(!reviewExcel)try{reviewExcel=await window.LibraryWorkspaceAssets.feature('review-excel','LibraryReviewExcel')}catch{return batchOutput('Review export helper could not load. Check your connection and try again.')}
  const sheetRows=rows.map(b=>reviewExcel.exportRow({
   saveRecordId:b.record_id,fileName:b.book_id||b.record_id,path:b.shelf_location||'',
   shelf:b.shelf_location||'',barcode:b.barcode||'',title:b.title||'',authors:b.authors||'',
@@ -4329,7 +4332,7 @@ function parseReviewCsv(text){
 async function importBatchReviewExcel(file){
  if(!file||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
  if(!session?.user)return batchOutput('Sign in before importing corrected Excel books.');
- if(!reviewExcel)return batchOutput('Review import helper did not load. Reload the page.');
+ if(!reviewExcel)try{reviewExcel=await window.LibraryWorkspaceAssets.feature('review-excel','LibraryReviewExcel')}catch{return batchOutput('Review import helper could not load. Check your connection and try again.')}
  if(!/\.(?:xlsx?|csv)$/i.test(file.name||''))return batchOutput('Choose an Excel .xlsx, .xls or .csv file.');
  if(file.size>25*1024*1024)return batchOutput('Excel file exceeds 25 MB. Split it into smaller workbooks.');
  const uploader=session.user.id;
@@ -4542,7 +4545,9 @@ async function cropBatchIsbn(index){
  const row=batchItems[index],owner=session?.user?.id,generation=authGeneration;
  if(!row||row.saved||row.reviewBusy||!owner||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
  const src=batchOriginalPreview(row);if(!src)return;
- await LibraryIsbnCrop.open({src,previewOnly:!row.file,onScan:async file=>{
+ let crop;try{crop=await window.LibraryWorkspaceAssets.feature('isbn-crop','LibraryIsbnCrop')}catch{return batchOutput('ISBN crop tool could not load. Check your connection and try again.')}
+ if(session?.user?.id!==owner||authGeneration!==generation||row.saved||!batchItems.includes(row))return;
+ await crop.open({src,previewOnly:!row.file,onScan:async file=>{
   if(session?.user?.id!==owner||authGeneration!==generation||row.saved||!batchItems.includes(row))throw Error('Review session changed');
   batchActive=true;row.reviewApproval='';renderBatch();
   try{

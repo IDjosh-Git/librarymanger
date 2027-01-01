@@ -149,7 +149,8 @@
       "feature/v815-collection-overview": false,
       "feature/v816-mobile-navigation": false,
       "hotfix/v817-single-notifications": false,
-      "hotfix/v818-responsive-auth": false
+      "hotfix/v818-responsive-auth": false,
+      "feature/v819-asset-optimization": false
     }
   },
   "buildCommand": "npm run build:css",

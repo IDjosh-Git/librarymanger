@@ -1,7 +1,7 @@
 name: Library Manager quality benchmarks
 on:
   push:
-    branches: [main, hotfix/v818-responsive-auth]
+    branches: [main, hotfix/v818-responsive-auth, feature/v819-asset-optimization]
   workflow_dispatch:
 permissions:
   contents: read
