@@ -8,6 +8,8 @@ psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227031500_atomic_circulation
 psql -v ON_ERROR_STOP=1 -f tests/fixtures/circulation-checks.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20270101030143_library_preferences_and_ai_metrics.sql
 psql -v ON_ERROR_STOP=1 -f tests/fixtures/v89-preferences-checks.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20270101074100_inventory_filter_presets.sql
+psql -v ON_ERROR_STOP=1 -f tests/fixtures/v810-preset-checks.sql
 # Hold the first transaction open while a second session attempts the same physical copy.
 psql -v ON_ERROR_STOP=1 -c "begin;set local role authenticated;select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);select public.library_lend_copy_atomic('fixture-3','First',current_date,current_date+14);select pg_sleep(2);commit;" > /tmp/library-first-loan.log &
 first_pid=$!

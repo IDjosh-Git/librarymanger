@@ -121,14 +121,14 @@ function addMessage(role,message){
  $('bookGuideMessages').scrollTop=$('bookGuideMessages').scrollHeight;return m;
 }
 function selectBook(value){current=safeBook(value);if(!ready)init();$('bookGuideSettings').open=true;$('bookGuideContext').open=true;$('bookGuideContextLabel').textContent=current.title.slice(0,34);$('bookGuideHandoff').hidden=false;$('bookGuideDetails').textContent=[current.authors?'By '+current.authors:'Author unknown',current.shelf?'Shelf '+current.shelf:'Shelf not listed'].join(' · ')+' · Book context applies to your next question only.';renderOptions();}
-function openGeneral({search=false}={}){
+function openGeneral({search=false,query=''}={}){
  if(!ready)init();
  current=null;$('bookGuideHandoff').hidden=true;$('bookGuideSettings').open=false;
  $('bookGuideContextLabel').textContent='No book selected';
  $('bookGuideContext').open=false;
  $('bookGuideDetails').textContent='Ask about any topic; no library title is required.';
  $('bookGuideWebSearch').checked=!!search;
- renderOptions();open();
+ renderOptions();open();if(typeof query==='string'&&query.trim()){$('bookGuideInput').value=query.slice(0,1000);$('bookGuideInput').dispatchEvent(new Event('input',{bubbles:true}));$('bookGuideInput').focus()}
 }
 function addSources(messageNode,answer){
  messageNode.querySelector('.book-guide-sources')?.remove();

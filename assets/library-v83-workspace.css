@@ -924,3 +924,80 @@
  :root body .book-guide-root .v88-performance{padding:8px;border:1px solid var(--guide-border);border-radius:8px}
  :root body .book-guide-root .v88-performance summary{cursor:pointer;font-weight:700}
 }
+
+/* V8.10 — unified search/filter overlays. Native filter dialog remains modal. */
+@layer lm-quick-tools {
+ :root body #inventory #columnFiltersPanel[open]{width:min(1280px,calc(100vw - 48px))!important;height:min(90dvh,920px)!important;max-height:90dvh!important;min-height:0!important;inset:0!important;margin:auto!important;border-radius:24px!important;border:1px solid var(--border-default)!important;background:var(--surface-card)!important;color:var(--text-primary)!important}
+ :root body #inventory #columnFiltersPanel.v810-expanded[open]{width:calc(100vw - 24px)!important;height:calc(100dvh - 24px)!important;max-height:none!important}
+ :root body #inventory #columnFiltersPanel::backdrop{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;background:color-mix(in srgb,var(--palette-dark) 38%,transparent)!important}
+ :root body #inventory #columnFiltersPanel .inventory-filter-shell{background:var(--surface-card)!important;display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+ :root body #inventory #columnFiltersPanel .inventory-filter-head,:root body #inventory #columnFiltersPanel .inventory-filter-foot{flex:none!important;padding:16px 24px!important;background:var(--surface-card)!important}
+ :root body #inventory #inventoryFilterBody{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:start!important;align-items:start!important;gap:20px!important;padding:24px!important;min-height:0!important;flex:1!important;overflow:auto!important;background:var(--surface-raised)!important}
+ :root body #inventory #inventoryFilterBody>.inventory-filter-group{padding:16px!important;margin:0!important;border:1px solid var(--border-default)!important;border-radius:16px!important;background:var(--surface-card)!important;min-width:0!important}
+ :root body #inventory #inventoryFilterBody>:is(.v810-filter-presets,.v810-active-filters,.inventory-filter-fields){grid-column:1/-1!important}
+ :root body #inventory #columnFiltersPanel .filter-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+ :root body #inventory #columnFiltersPanel .filter-row button,:root body #inventory #columnFiltersPanel .v810-classification-shortcuts button{min-height:44px!important;flex:1 1 40%!important;white-space:normal!important}
+ :root body #inventory #columnFiltersPanel .v810-classification-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :root body #inventory #columnFiltersPanel :is(.column-picker-shortcuts,.column-filters-grid,.column-value-options){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+ :root body #inventory #columnFiltersPanel :is(.column-filter-field,.column-value-item){min-width:0!important}
+ :root body #inventory #columnFiltersPanel :is(.column-filter-field input,.column-filter-field select,.column-value-picker input[type=search]){min-height:44px!important;min-width:0!important}
+ :root body #inventory #columnFiltersPanel .column-filter-range{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+ :root body #inventory #columnFiltersPanel .column-value-options{max-height:240px!important;overflow:auto!important}
+ :root body #inventory #columnFiltersPanel .column-advanced-filters{margin-top:16px!important}
+ :root body #inventory #columnFiltersPanel .v810-filter-presets{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--border-default);border-radius:16px;background:var(--surface-card);padding:12px 16px}
+ :root body #inventory #columnFiltersPanel .v810-filter-presets>div{flex:1 1 200px;display:grid;gap:4px}
+ :root body #inventory #columnFiltersPanel .v810-filter-presets select{flex:1 1 180px;min-height:44px;width:auto}
+ :root body #inventory #columnFiltersPanel .v810-filter-presets button{min-height:44px}
+ :root body #inventory #columnFiltersPanel .v810-active-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--text-muted);font-size:.875rem}
+ :root body #inventory #columnFiltersPanel .v810-active-filters button{min-height:36px;border-radius:24px;background:var(--surface-selected);border:1px solid var(--border-default);color:var(--text-primary);max-width:100%;overflow-wrap:anywhere}
+ :root body #inventory #columnFiltersPanel .v810-overlay-tools{display:flex;gap:8px;align-items:center}
+ :root body #inventory #columnFiltersPanel .v810-overlay-tools button{min-width:44px;min-height:44px}
+ :root body #commandBackdrop:not([hidden]){display:grid!important;place-items:center!important;padding:24px!important;overflow:hidden!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;background:color-mix(in srgb,var(--palette-dark) 38%,transparent)!important}
+ :root body #commandBackdrop[hidden]{display:none!important}
+ :root body #commandBackdrop .command-dialog{display:flex!important;flex-direction:column!important;width:min(1100px,100%)!important;max-width:1100px!important;height:min(85dvh,840px)!important;max-height:85dvh!important;padding:24px!important;box-sizing:border-box!important;overflow:hidden!important;gap:16px!important;border-radius:24px!important;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important}
+ :root body #commandBackdrop .command-head{flex:none!important;margin:0!important}
+ :root body #commandBackdrop .v810-command-subtitle{margin:4px 0;color:var(--text-muted);font-size:.875rem}
+ :root body #commandBackdrop .command-search{flex:none!important;margin:0!important}
+ :root body #commandBackdrop #commandSearch{min-height:52px!important}
+ :root body #commandBackdrop .v810-command-tabs{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+ :root body #commandBackdrop .v810-command-tabs button{min-height:40px;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default);border-radius:10px}
+ :root body #commandBackdrop .v810-command-tabs button[aria-pressed=true]{background:var(--app-brand)!important;color:var(--app-on-brand)!important}
+ :root body #commandBackdrop .v810-command-body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:24px;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+ :root body #commandBackdrop .v810-command-primary{min-width:0}
+ :root body #commandBackdrop .v810-command-body h3{font-size:.875rem;margin:0 0 12px;color:var(--text-primary)}
+ :root body #commandBackdrop #commandList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-content:start!important;overflow:visible!important;max-height:none!important}
+ :root body #commandBackdrop #commandList button:not([hidden]){display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;min-height:66px!important;padding:12px!important;background:var(--surface-raised)!important;border:1px solid var(--border-default)!important;border-radius:12px!important;color:var(--text-primary)!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
+ :root body #commandBackdrop #commandList button[hidden]{display:none!important}
+ :root body #commandBackdrop #commandList button span{min-width:0!important}
+ :root body #commandBackdrop #commandList button small{display:block;color:var(--text-muted)!important;white-space:normal!important;line-height:1.4}
+ :root body #commandBackdrop #commandList button:is(:hover,:focus-visible,.v810-key-selected){background:var(--surface-selected)!important;border-color:var(--border-strong)!important}
+ :root body #commandBackdrop #commandList [data-result-kind=books]{grid-column:1/-1!important}
+ :root body #commandBackdrop #commandList .book-cover-slot,:root body #commandBackdrop #commandList .book-monogram{width:36px!important;height:48px!important;flex:0 0 36px!important}
+ :root body #commandBackdrop #commandList .book-cover-image{width:100%;height:100%;object-fit:contain}
+ :root body #commandBackdrop .v810-command-aside{min-width:0;border-left:1px solid var(--border-default);padding-left:20px;display:flex;flex-direction:column;align-items:stretch;gap:10px;color:var(--text-muted);font-size:.875rem}
+ :root body #commandBackdrop .v810-command-aside h3{margin:8px 0 0}
+ :root body #commandBackdrop .v810-shortcuts{display:grid;gap:6px}
+ :root body #commandBackdrop .v810-shortcuts button,:root body #commandBackdrop .v810-command-aside>button{min-height:44px;text-align:start;white-space:normal;overflow-wrap:anywhere;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default)}
+ :root body #commandBackdrop .v810-favorite-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px}
+ :root body #commandBackdrop .command-footer{margin:0!important;flex:none!important}
+ :root body.v810-command-open{overflow:hidden!important}
+ :root body #commandBackdrop [hidden],:root body #columnFiltersPanel [hidden]{display:none!important}
+ @media(max-width:1100px){
+  :root body #inventory #inventoryFilterBody{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;padding:16px!important}
+  :root body #inventory #inventoryFilterBody>.v810-classification{grid-column:1/-1!important}
+  :root body #inventory #columnFiltersPanel :is(.column-picker-shortcuts,.column-filters-grid,.column-value-options){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root body #commandBackdrop .v810-command-body{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+ }
+ @media(max-width:767px){
+  :root body #inventory #columnFiltersPanel[open],:root body #inventory #columnFiltersPanel.v810-expanded[open]{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important}
+  :root body #inventory #inventoryFilterBody{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:12px!important}
+  :root body #inventory #columnFiltersPanel :is(.column-filters-grid,.column-value-options){grid-template-columns:minmax(0,1fr)!important}
+  :root body #inventory #columnFiltersPanel .inventory-filter-head,:root body #inventory #columnFiltersPanel .inventory-filter-foot{padding:12px!important}
+  :root body #inventory #inventoryFilterExpand{display:none!important}
+  :root body #commandBackdrop:not([hidden]){padding:0!important}
+  :root body #commandBackdrop .command-dialog{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:16px!important;gap:12px!important}
+  :root body #commandBackdrop .v810-command-body{grid-template-columns:minmax(0,1fr);gap:20px}
+  :root body #commandBackdrop #commandList{grid-template-columns:minmax(0,1fr)!important}
+  :root body #commandBackdrop .v810-command-aside{border-left:0;border-top:1px solid var(--border-default);padding:16px 0 0}
+ }
+}

@@ -1,0 +1,12 @@
+/* V8.10: shared pure search and preset normalization. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.LibrarySearchStudio=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const fields=['isbn','title','authors','type','subject','edition','condition','acquisition','shelf','availableMin','availableMax','totalMin','totalMax','loanMin','loanMax','status','details'];
+const keys=['isbn','title','authors','type','subject','edition','condition','acquisition','shelf','available','total','loan','status','details'];
+const txt=(v,max=120)=>typeof v==='string'?v.trim().slice(0,max):'';
+function snapshot(value){const p=value&&typeof value==='object'?value:{},f=p.columnFilters||{},s=p.selectedColumnValues||{};
+return {bookFilter:['all','available','borrowed','overdue'].includes(p.bookFilter)?p.bookFilter:'all',qualityFilter:['all','attention','no-title','full'].includes(p.qualityFilter)?p.qualityFilter:'all',bookSearch:txt(p.bookSearch),columnFilters:Object.fromEntries(fields.map(k=>[k,txt(f[k])])),selectedColumnValues:Object.fromEntries(keys.filter(k=>Array.isArray(s[k])).map(k=>[k,[...new Set(s[k].map(x=>txt(x)).filter(Boolean))].slice(0,25)]).filter(([,v])=>v.length))}}
+function presets(value){return (Array.isArray(value)?value:[]).slice(0,8).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&typeof x.id==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(x.id)).map(x=>({id:x.id,name:txt(x.name,48),filters:snapshot(x.filters)}))}
+function search(groups,query,limit=12){const q=txt(query,160).toLocaleLowerCase();if(!q)return [];const matches=[];for(const g of groups||[]){let score=0;for(const b of g.copies||[]){const title=txt(b.title,400).toLocaleLowerCase(),isbn=String(b.barcode||'').toLocaleLowerCase(),author=txt(b.authors,400).toLocaleLowerCase();const terms=[title,isbn,author,String(b.book_id||'').toLocaleLowerCase(),String(b.shelf_location||'').toLocaleLowerCase()];const v=isbn===q||title===q?5:title.startsWith(q)?4:terms.some(x=>x.includes(q))?2:0;score=Math.max(score,v)}if(score)matches.push({group:g,score})}return matches.sort((a,b)=>b.score-a.score||String(a.group.representative?.title||'').localeCompare(String(b.group.representative?.title||''))).slice(0,limit).map(x=>x.group)}
+return {snapshot,presets,search};
+});

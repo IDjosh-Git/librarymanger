@@ -1,0 +1,1 @@
+alter table public.library_manager_preferences add column if not exists inventory_presets jsonb not null default '[]'::jsonb check (jsonb_typeof(inventory_presets)='array' and jsonb_array_length(inventory_presets)<=8 and octet_length(inventory_presets::text)<=32768);
