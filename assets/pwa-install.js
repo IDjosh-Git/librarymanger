@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const release=document.querySelector('meta[name="lm-release"]')?.content;
- let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,registeredOnce=false,workerReady=null,workerUpdate=null,lastInteraction=Date.now();
+ let registration=null,registering=false,checkingRelease=false,pendingRelease=null,reloading=false,dirty=false,workerReady=null,workerUpdate=null,readinessEpoch=0,confirmedController=null,lastInteraction=Date.now();
  const validRelease=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
  const sw='serviceWorker' in navigator?navigator.serviceWorker:null;
  const protectedPages=new Set(['shelfScan','review','inventory','lend','return','dailyLog','featuredAdmin','contactSettings','accountSettings','adminDirectory','attendance']);
@@ -15,13 +15,23 @@
   el=document.createElement('aside');el.id='lm-update-notice';el.className='lm-update-notice';el.setAttribute('aria-label','Application update');el.innerHTML='<span role="status" aria-live="polite"></span><button type="button">Refresh when ready</button>';document.body.append(el);
   el.querySelector('button').onclick=()=>{if(busy())return;if(dirty&&!window.confirm('Refresh Library Manager? Unsaved fields may be lost.'))return;dirty=false;void applyUpdate(true)};return el;
  }
- function workerVersion(){return new Promise(resolve=>{const controller=sw?.controller;if(!controller)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(null)},1800);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.release||null)};try{controller.postMessage({type:'LM_RELEASE'},[ch.port2])}catch{clearTimeout(timer);resolve(null)}})}
+ function workerVersion(controller){
+  return new Promise(resolve=>{
+   if(!controller)return resolve(null);
+   const ch=new MessageChannel();let timer;
+   const finish=value=>{clearTimeout(timer);ch.port1.close();resolve(value)};
+   ch.port1.onmessage=e=>finish(validRelease(e.data?.release)?e.data.release:null);
+   ch.port1.start();
+   timer=setTimeout(()=>finish(null),5000);
+   try{controller.postMessage({type:'LM_RELEASE'},[ch.port2]);}catch{finish(null)}
+  });
+ }
  async function applyUpdate(manual=false){
   if(!pendingRelease||reloading||document.hidden||navigator.onLine===false)return;
   const notice=banner(),blocked=busy()||(!manual&&(dirty||Date.now()-lastInteraction<5000));
-  notice.querySelector('span').textContent=blocked?'Update ready. Finish your work before refreshing.':'New version ready. Updating Library Manager…';
+  notice.querySelector('span').textContent=blocked?'Update ready. Finish your work before refreshing.':workerReady!==pendingRelease?'Preparing the new version…':'New version ready. Updating Library Manager…';
   notice.querySelector('button').disabled=busy()||workerReady!==pendingRelease;
-  if(blocked||workerReady!==pendingRelease)return;
+  if(blocked||workerReady!==pendingRelease||(sw?.controller&&confirmedController!==sw.controller))return;
   try{if(!manual&&sessionStorage.getItem('lm-reload-attempt')===pendingRelease){notice.querySelector('span').textContent='Update available. Reopen the app if the new version has not loaded.';return;}sessionStorage.setItem('lm-reload-attempt',pendingRelease)}catch{}
   reloading=true;location.reload();
  }
@@ -31,12 +41,16 @@
  }
  async function refreshWorkerReadiness(){
   const target=pendingRelease;if(!target)return;
+  const controller=sw?.controller||null,epoch=++readinessEpoch;
+  if(controller&&confirmedController===controller&&workerReady===target){await applyUpdate();return}
   let current=null;
-  if(sw?.controller)current=await workerVersion();
+  if(controller)current=await workerVersion(controller);
   else if(!registering&&!registration)current=target;
-  if(target!==pendingRelease)return;
-  workerReady=current;
-  if(workerReady!==target)requestWorkerUpdate();
+  if(target!==pendingRelease||epoch!==readinessEpoch||controller!==(sw?.controller||null))return;
+  // A failed or late reply must not erase a positive confirmation for
+  // the same controller. Older in-flight results cannot overwrite it.
+  if(current===target){workerReady=target;confirmedController=controller;}
+  else if(confirmedController!==controller||workerReady!==target){workerReady=current;confirmedController=null;requestWorkerUpdate();}
   await applyUpdate();
  }
  async function checkRelease(){
@@ -48,8 +62,8 @@
    await refreshWorkerReadiness();
   }catch{}finally{clearTimeout(timeout);checkingRelease=false}
  }
- const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});registeredOnce=true;requestWorkerUpdate()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
- sw?.addEventListener('controllerchange',()=>{if(pendingRelease)void refreshWorkerReadiness();void checkRelease()});
+ const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});requestWorkerUpdate()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
+ sw?.addEventListener('controllerchange',()=>{readinessEpoch++;confirmedController=null;workerReady=null;if(pendingRelease)void refreshWorkerReadiness();else void checkRelease()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkRelease()});
  window.addEventListener('focus',()=>void checkRelease());window.addEventListener('online',()=>void checkRelease());
  setInterval(()=>void checkRelease(),60000);
