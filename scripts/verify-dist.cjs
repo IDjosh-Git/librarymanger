@@ -6,7 +6,8 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  const css=s=>(s.match(/<link rel="stylesheet" href="\/?assets\/[^"]+\.css/g)||[]).length;
  assert(css(built)<css(source),page+' stylesheet requests');
  assert.deepEqual(built.match(/<style\b[^>]*>/g),source.match(/<style\b[^>]*>/g),page+' inline style order');
- assert.deepEqual(built.match(/<script\b[^>]*>/g),source.match(/<script\b[^>]*>/g),page+' script order');
+ const normalizeTags=tags=>tags.map(tag=>tag.replace(/(src="\/?assets\/[^"?]+\.js)(?:\?[^\"]*)?"/g,'$1"'));
+ assert.deepEqual(normalizeTags(built.match(/<script\b[^>]*>/g)),normalizeTags(source.match(/<script\b[^>]*>/g)),page+' script order');
  for(const m of built.matchAll(/(?:src|href)="(\/?assets\/[^"?#]+)(?:[?#][^"]*)?"/g)){
   if(/[{}$]/.test(m[1]))continue;
   assert(fs.existsSync(path.join(dist,m[1].replace(/^\//,''))),page+' missing '+m[1]);
@@ -14,9 +15,9 @@ for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){
  console.log(page+': '+css(source)+' -> '+css(built)+' local CSS requests');
 }
 const sw=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
-const release=JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release;
+const manifest=JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')),release=manifest.release;assert.equal(manifest.assetVersion,release);
 assert.match(release,/^[a-f0-9]{32}$/);assert(sw.includes("const RELEASE='"+release+"'"));
-for(const page of ['index.html','reading-guide.html','book-of-the-week.html'])assert(fs.readFileSync(path.join(dist,page),'utf8').includes('name="lm-release" content="'+release+'"'));
+for(const page of ['index.html','reading-guide.html','book-of-the-week.html']){const html=fs.readFileSync(path.join(dist,page),'utf8');assert(html.includes('name="lm-release" content="'+release+'"'));for(const m of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="\/?assets\/[^"?]+\.(?:js|css)(\?[^\"]*)?"/gi))assert.equal(m[1],'?v='+release,page+' release-scoped asset');}
 const local=JSON.parse(sw.match(/const LOCAL=(\[[\s\S]*?\]);/)[1]);
 for(const file of local)assert(fs.existsSync(path.join(dist,file.split('?')[0].replace(/^\//,''))),file+' missing in generated cache');
 assert.match(sw,/lm-app-shell-[^']+-build-[a-f0-9]{16}/);

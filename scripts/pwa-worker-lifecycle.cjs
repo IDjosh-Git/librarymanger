@@ -9,16 +9,16 @@ async function validateWorker(browser,engine,dist){
  const source=fs.readFileSync(path.join(dist,'sw.js'),'utf8'),built=JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release;
  const updater=fs.readFileSync(path.join(dist,'assets/pwa-install.js'));
  const cacheFor=v=>'lm-app-shell-worker-fixture-'+v;
- const worker=()=>source.replace(built,release).replace(/lm-app-shell-[a-zA-Z0-9-]+/g,cacheFor(release)).replace(/const LOCAL=\[[\s\S]*?\];/,'const LOCAL='+JSON.stringify(['/assets/release-probe.js?v='+release,'/assets/pwa-install.js?v=v811'])+';').replace(/const EXTERNAL=\[[\s\S]*?\];/,'const EXTERNAL=[];');
+ const worker=()=>source.replace(built,release).replace(/lm-app-shell-[a-zA-Z0-9-]+/g,cacheFor(release)).replace(/const LOCAL=\[[\s\S]*?\];/,'const LOCAL='+JSON.stringify(['/assets/release-probe.js?v='+release,'/assets/pwa-install.js?v='+release])+';').replace(/const EXTERNAL=\[[\s\S]*?\];/,'const EXTERNAL=[];');
  const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
   const send=(type,body,headers={})=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache',...headers});res.end(body)};
   if(u.pathname==='/sw.js')return send('text/javascript',worker(),{'Service-Worker-Allowed':'/','Cache-Control':'no-store'});
-  if(u.pathname==='/release.json')return send('application/json',JSON.stringify({release}),{'Cache-Control':'no-store'});
+  if(u.pathname==='/release.json')return send('application/json',JSON.stringify({release,assetVersion:release}),{'Cache-Control':'no-store'});
   if(u.pathname==='/assets/pwa-install.js')return send('text/javascript',updater);
   if(u.pathname==='/assets/release-probe.js')return send('text/javascript','window.probeRelease='+JSON.stringify(u.searchParams.get('v'))+';');
   if(u.pathname==='/api/private-fixture')return send('application/json',JSON.stringify({read:++privateReads}),{'Cache-Control':'private, no-store'});
-  if(u.pathname==='/'){loads++;return send('text/html','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="lm-release" content="'+release+'"><title>Worker fixture</title><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;</script><script src="/assets/release-probe.js?v='+release+'"></script><script src="/assets/pwa-install.js?v=v811"></script></body>')}
+  if(u.pathname==='/'){loads++;return send('text/html','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="lm-release" content="'+release+'"><title>Worker fixture</title><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;</script><script src="/assets/release-probe.js?v='+release+'"></script><script src="/assets/pwa-install.js?v='+release+'"></script></body>')}
   res.writeHead(404);res.end();
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let context;

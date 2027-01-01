@@ -40,13 +40,16 @@
  async function checkRelease(){
   if(!validRelease(release)||checkingRelease||document.hidden||navigator.onLine===false||reloading)return;
   checkingRelease=true;
-  try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const remote=(await r.json()).release;
+  try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const data=await r.json(),remote=data.release;
    if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
-   if(pendingRelease!==remote){pendingRelease=remote;workerReady=null;workerGeneration++;}await confirmWorker();
+   if(pendingRelease!==remote){pendingRelease=remote;workerReady=null;workerGeneration++;}
+   // Fingerprinted entry assets cannot hit a previous worker's cache. The
+   // navigation itself is network-only, so worker activation need not block it.
+   if(data.assetVersion===remote){workerReady=remote;requestWorkerUpdate();await applyUpdate();}else await confirmWorker();
   }catch{}finally{checkingRelease=false}
  }
  const register=async()=>{if(sw&&window.isSecureContext){registering=true;try{registration=await sw.register('/sw.js',{scope:'/',updateViaCache:'none'});requestWorkerUpdate()}catch(error){console.info('Service worker unavailable:',error?.message||error)}finally{registering=false}}void checkRelease()};
- sw?.addEventListener('controllerchange',()=>{workerGeneration++;workerReady=null;if(pendingRelease)void confirmWorker();else void checkRelease()});
+ sw?.addEventListener('controllerchange',()=>{workerGeneration++;void checkRelease()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkRelease()});
  window.addEventListener('focus',()=>void checkRelease());window.addEventListener('online',()=>void checkRelease());
  setInterval(()=>void checkRelease(),60000);
