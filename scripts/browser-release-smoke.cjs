@@ -255,6 +255,15 @@ async function run(){
     await page.locator('#dashboardResetView').click();assert.equal(await page.locator('#dashboardPeriod').inputValue(),'7');assert(await page.locator('[data-dashboard-section="growth"]').isVisible());
     await page.locator('#dashboardPersonalize summary').click();
    }
+   const threadId='22222222-2222-4222-8222-222222222222',otherId='33333333-3333-4333-8333-333333333333';
+   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}];
+   await page.route('**/api/library-ai-history*',async route=>{
+    const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
+    if(route.request().method()==='PATCH'){const title=route.request().postDataJSON().title;fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,title}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
+    if(u.searchParams.get('export')==='1')return route.fulfill({json:{thread,messages:[{role:'user',content:'Fixture export text'}],truncated:false}});
+    return route.fulfill({json:{threads:fixtureThreads,thread:thread||null,messages:[],cloud:true}});
+   });
+   await page.route('**/api/book-chat',route=>route.fulfill({json:{cloud:true,threadId,reply:'Fixture AI response',mode:'gemini',usage:{totalTokens:42},performance:{elapsedMs:250,providerAttempts:1}}}));
    const fab=page.locator('#quickAssistant');await fab.waitFor({state:'visible'});
    assert.equal(await page.locator('body').getAttribute('data-book-guide-visible'),'true');
    assert(await page.locator('#bookGuideFab').isHidden(),'floating AI must not overlay workspace');
@@ -264,6 +273,18 @@ async function run(){
    assert.equal(await page.locator('#bookGuideSidebar').getAttribute('aria-hidden'),'true','V87 default history collapsed');
    assert.equal(await page.locator('#bookGuidePanel').getAttribute('aria-modal'),'true');
    const aiBounds=await page.locator('#bookGuidePanel').evaluate(el=>{const r=el.getBoundingClientRect();return {centerX:r.x+r.width/2,centerY:r.y+r.height/2,w:innerWidth,h:innerHeight,blur:getComputedStyle(document.getElementById('bookGuideBackdrop')).backdropFilter}});assert(Math.abs(aiBounds.centerX-aiBounds.w/2)<=3&&Math.abs(aiBounds.centerY-aiBounds.h/2)<=3,'V87 centered AI '+JSON.stringify(aiBounds));assert(aiBounds.blur.includes('blur'),'V87 blurred backdrop');await visual(page,role+'-desktop-ai-modal');
+   await page.locator('#bookGuideSend').waitFor({state:'visible'});await page.waitForFunction(()=>!document.getElementById('bookGuideSend').disabled);
+   await page.locator('#bookGuideInput').fill('Synthetic request');await page.locator('#bookGuideSend').click();
+   await page.getByText('Fixture AI response',{exact:true}).waitFor();
+   await page.locator('#bookGuideMenu').click();await page.getByRole('button',{name:'Pin Second fixture conversation on this device',exact:true}).click();
+   assert.equal(await page.locator('.book-guide-thread-item').first().textContent(),'Second fixture conversation');
+   page.once('dialog',dialog=>dialog.accept('Renamed fixture'));
+   await page.getByRole('button',{name:'Rename Second fixture conversation',exact:true}).click();
+   await page.getByRole('button',{name:'Renamed fixture',exact:true}).waitFor();
+   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Export Renamed fixture',exact:true}).click();const downloaded=await downloadPromise;
+   assert.match(downloaded.suggestedFilename(),/^library-conversation-/);const downloadedPath=await downloaded.path();assert.match(fs.readFileSync(downloadedPath,'utf8'),/Fixture export text/);
+   await page.locator('#bookGuidePerformance summary').click();assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/42/);assert.match(await page.locator('#bookGuidePerformanceStats').textContent(),/gemini 1/);
+   await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
    await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());

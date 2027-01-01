@@ -66,7 +66,7 @@
 <script defer src="assets/compact-card-insights.js?v=5.17.0"></script>
 <script defer src="assets/premium-progress-upload.js?v=5.54.0"></script>
 <script defer src="assets/book-guide-format.js"></script>
-<script defer src="assets/book-guide.js?v=v88"></script>
+<script defer src="assets/book-guide.js?v=v88-2"></script>
 <script defer src="assets/public-contact.js?v=rc95"></script>
   <link rel="stylesheet" href="assets/library-manager-v542.css?v=v861">
 <link rel="stylesheet" href="assets/library-theme-rc62.css?v=rc65">
@@ -294,7 +294,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <link rel="stylesheet" href="assets/library-v81-access.css?v=2">
 <link rel="stylesheet" href="assets/library-v82-responsive.css?v=2">
 <script defer src="assets/library-responsive.js?v=1"></script>
-<link rel="stylesheet" href="assets/library-v83-workspace.css?v=27">
+<link rel="stylesheet" href="assets/library-v83-workspace.css?v=28">
 </head>
 <body data-account="out">
 <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -1957,7 +1957,7 @@ function renderDashboard(){
  $('dashboardGrowthTotal').textContent=totalAdded.toLocaleString('en-US')+' added';
  $('dashboardGrowth').style.setProperty('--v88-days',String(prefs.days));
  $('dashboardGrowth').setAttribute('aria-label',totalAdded+' currently held copies added in '+prefs.days+' days');
- $('dashboardGrowth').innerHTML=m.growth.map(d=>`<div class="v88-growth-day" title="${esc(d.date)}: ${d.added} added"><span style="height:${Math.max(2,d.added/maxAdded*100)}%"></span><small>${esc(d.date.slice(5))}</small></div>`).join('');
+ $('dashboardGrowth').innerHTML=m.growth.map(d=>`<div class="v88-growth-day" title="${esc(d.date)}: ${d.added} added"><span style="height:${d.added?Math.max(2,d.added/maxAdded*100):0}%"></span><small>${esc(d.date.slice(5))}</small></div>`).join('');
  const labels={borrowed:'Loan recorded',returned:'Book returned',added:'Book added'};
  const icons={borrowed:'arrow-up-right',returned:'arrow-down-left',added:'plus'};
  $('dashboardActivity').innerHTML=m.activity.length?m.activity.map(a=>`<article class="dashboard-activity-item"><span class="dashboard-activity-icon ${esc(a.type)}">${uiIcon(icons[a.type]||'book')}</span><div><strong>${esc(a.title)}</strong><p>${esc(labels[a.type]||'Activity')} · ${esc(a.description)}</p></div><time datetime="${esc(a.date)}">${esc(new Date(a.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}))}</time></article>`).join(''):'<p class="dashboard-empty">No activity yet. Add books or start lending to see changes here.</p>';

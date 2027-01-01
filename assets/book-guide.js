@@ -255,20 +255,20 @@ function historyStatus(message){$('bookGuideHistoryStatus').textContent=message;
 function togglePin(id){if(!cloudUser)return;const pins=pinnedIds();pins.has(id)?pins.delete(id):pins.add(id);try{localStorage.setItem('lm-ai-pins-v88:'+cloudUser,JSON.stringify([...pins]));renderThreads(latestThreads);historyStatus('Pin preferences saved on this device.')}catch{historyStatus('Unable to save pin preference on this device.');}}
 async function renameConversation(thread){
  if(busy||!cloudUser)return;const owner=cloudUser,title=root.prompt('Rename conversation (up to 80 characters)',thread.title||'');
- if(title===null||!title.trim()||title.trim().length>80)return;
+ if(title===null)return;if(!title.trim()||title.trim().length>80){historyStatus('Enter a name of 1–80 characters.');return;}
  try{const data=await cloudRequest('PATCH','/api/library-ai-history?thread='+encodeURIComponent(thread.id),{title:title.trim()});if(owner!==cloudUser)return;renderThreads(latestThreads.map(t=>t.id===thread.id?{...t,title:data.thread.title}:t));historyStatus('Conversation renamed across devices.')}catch{if(owner===cloudUser)historyStatus('Could not rename the conversation.');}
 }
 async function exportConversation(thread){
  if(!cloudUser)return;const owner=cloudUser;
  try{const data=await cloudRequest('GET','/api/library-ai-history?export=1&thread='+encodeURIComponent(thread.id));if(owner!==cloudUser)return;
- const content=[data.thread?.title||thread.title||'Conversation',data.truncated?'Export limited to the first 1,000 messages.':'',...(data.messages||[]).map(m=>String(m.role).toUpperCase()+' '+String(m.created_at||'')+'\n'+String(m.content||'')+(Array.isArray(m.sources)&&m.sources.length?'\nSources: '+m.sources.map(x=>String(x.url||'')).join(', '):''))].join('\n\n');
- const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='library-conversation-'+thread.id.slice(0,8)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);historyStatus(data.truncated?'Exported first 1,000 messages.':'Conversation exported.');}catch{if(owner===cloudUser)historyStatus('Conversation export unavailable.');}
+ const content=[data.thread?.title||thread.title||'Conversation',data.truncated?'Partial export: conversation exceeded the 1,000-message or 2 MiB limit.':'',...(data.messages||[]).map(m=>String(m.role).toUpperCase()+' '+String(m.created_at||'')+'\n'+String(m.content||'')+(Array.isArray(m.sources)&&m.sources.length?'\nSources: '+m.sources.map(x=>String(x.url||'')).join(', '):''))].join('\n\n');
+ const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='library-conversation-'+thread.id.slice(0,8)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);historyStatus(data.truncated?'Partial export saved (message or size limit).':'Conversation exported.');}catch{if(owner===cloudUser)historyStatus('Conversation export unavailable.');}
 }
 function renderPerformance(){
- if(!ready)return;const n=aiSamples.length,good=aiSamples.filter(x=>x.ok),latencies=good.map(x=>x.ms).sort((a,b)=>a-b),tokens=good.filter(x=>Number.isSafeInteger(x.tokens)),first=good.filter(x=>Number.isFinite(x.first)),modes={};
+ if(!ready)return;const n=aiSamples.length,good=aiSamples.filter(x=>x.ok),latencies=good.map(x=>x.ms).sort((a,b)=>a-b),tokens=good.filter(x=>Number.isSafeInteger(x.tokens)),first=good.filter(x=>Number.isFinite(x.first)),server=good.filter(x=>Number.isFinite(x.server)),attempts=good.filter(x=>Number.isSafeInteger(x.attempts)),modes=Object.create(null);
  good.forEach(x=>{modes[x.mode]=(modes[x.mode]||0)+1});
  const sec=ms=>(ms/1000).toFixed(2)+' s';
- $('bookGuidePerformanceStats').textContent=n?`${n} recent requests · ${good.length} completed · ${aiSamples.filter(x=>!x.ok&&!x.cancelled).length} failed · ${aiSamples.filter(x=>x.cancelled).length} stopped. Median response: ${latencies.length?sec(latencies[Math.ceil(latencies.length/2)-1]):'not measured'}. Mean first token: ${first.length?sec(first.reduce((v,x)=>v+x.first,0)/first.length):'not measured'}. Reported tokens: ${tokens.length?tokens.reduce((v,x)=>v+x.tokens,0).toLocaleString()+' ('+tokens.length+' responses)':'not reported'}. Routes: ${Object.entries(modes).map(([k,v])=>k+' '+v).join(', ')||'none'}.`:'No measured responses in this session.';
+ $('bookGuidePerformanceStats').textContent=n?`${n} recent requests · ${good.length} completed · ${aiSamples.filter(x=>!x.ok&&!x.cancelled).length} failed · ${aiSamples.filter(x=>x.cancelled).length} stopped. Median response: ${latencies.length?sec(latencies[Math.ceil(latencies.length/2)-1]):'not measured'}. P95 response: ${latencies.length?sec(latencies[Math.ceil(latencies.length*.95)-1]):'not measured'}. Mean first streamed text: ${first.length?sec(first.reduce((v,x)=>v+x.first,0)/first.length):'not measured'}. Mean server time: ${server.length?sec(server.reduce((v,x)=>v+x.server,0)/server.length):'not measured'}. Provider attempts: ${attempts.length?attempts.reduce((v,x)=>v+x.attempts,0):'not reported'}. Reported tokens: ${tokens.length?tokens.reduce((v,x)=>v+x.tokens,0).toLocaleString()+' ('+tokens.length+' responses)':'not reported'}. Routes: ${Object.entries(modes).map(([k,v])=>k+' '+v).join(', ')||'none'}.`:'No measured responses in this session.';
 }
 function recordPerformance(sample){aiSamples.push(sample);if(aiSamples.length>100)aiSamples.shift();renderPerformance();}
 function renderThreads(threads){
@@ -350,10 +350,10 @@ async function ask(question){
   $('bookGuideStop').hidden=false;
   let partial='';
   const response=await cloudRequest('POST','/api/book-chat',{book:current||null,question,searchWeb:searchRequested,threadId:activeThreadId,newConversation:!activeThreadId,page:currentPage(),stream:true},{signal:request.signal,onDelta:piece=>{if(epoch!==chatEpoch)return;if(firstDelta===null)firstDelta=performance.now()-started;partial+=piece;pending.querySelector('.book-guide-message-body').textContent=partial;},onReset:()=>{partial='';if(epoch===chatEpoch)setMessageText(pending,'Trying another available model…');}});
-  if(request.signal.aborted)return;
+  if(request.signal.aborted){if(epoch===chatEpoch)recordPerformance({ok:false,cancelled:true,ms:performance.now()-started});return;}
   if(epoch!==chatEpoch)return;
   if(!response.cloud||typeof response.reply!=='string')throw Error('Cloud persistence was not confirmed.');
-  recordPerformance({ok:true,ms:performance.now()-started,first:firstDelta,tokens:response.usage?.totalTokens??null,mode:response.mode||'unknown'});
+  recordPerformance({ok:true,ms:performance.now()-started,first:firstDelta,tokens:response.usage?.totalTokens??null,server:response.performance?.elapsedMs??null,attempts:response.performance?.providerAttempts??null,mode:response.mode||'unknown'});
   setMessageText(pending,response.reply);addSources(pending,response);addResponseActions(pending,response.reply,question);
   if(response.mode==='inventory'||response.mode==='inventory-research')renderBookResults(current?.title||'');
   const names={gemini:'Gemini',openrouter:'OpenRouter',groq:'Groq','app-help':'Verified app guide','live-catalogue':'Live library spotlight','inventory':'Live inventory','inventory-research':'Inventory + verified external catalogues','attendance-summary':'Verified visit totals'};
