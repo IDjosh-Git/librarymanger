@@ -16,6 +16,8 @@ async function main(){
  fs.mkdirSync(out,{recursive:true});
  const mobile=require('../lib/endpoint-mobile-branding.cjs');
  const server=http.createServer((req,res)=>{
+  // Chrome uses this same loopback listener as a deny-only proxy for external requests.
+  if(!req.url.startsWith('/')){res.writeHead(403,{'Connection':'close'});res.end();return;}
   const u=new URL(req.url,'http://127.0.0.1');
   const send=(type,body)=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body)};
   if(u.pathname==='/__fixture-sdk.js')return send('text/javascript',mockSupabase);
@@ -30,13 +32,15 @@ async function main(){
   }
   send(mime[path.extname(file)]||'application/octet-stream',fs.readFileSync(file));
  });
+ server.on('connect',(_request,socket)=>socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'));
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
+ const chromeFlags='--headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --proxy-server='+origin+' --proxy-bypass-list=127.0.0.1;localhost';
  const report={scope:'Synthetic local lab; not production field data',targets,release:JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release,pages:[],interactions:null,errors:[]};
  let browser;
  try{
   for(const [name,url,desktop] of [['sign-in-mobile','/',false],['sign-in-desktop','/',true],['collection-workspace-mobile','/?fixture=workspace#dashboard',false],['weekly-pick-mobile','/book-of-the-week.html',false],['reading-guide-mobile','/reading-guide.html',false]]){
    const dest=path.join(out,name+'.json');
-   try{await runCLI([origin+url,'--quiet','--only-categories=performance,accessibility,best-practices','--output=json','--output-path='+dest,'--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"',...(desktop?['--preset=desktop']:[])]);
+   try{await runCLI([origin+url,'--quiet','--only-categories=performance,accessibility,best-practices','--output=json','--output-path='+dest,'--chrome-flags='+chromeFlags,...(desktop?['--preset=desktop']:[])]);
     const r=JSON.parse(fs.readFileSync(dest,'utf8'));if(r.runtimeError)throw Error(r.runtimeError.code+': '+r.runtimeError.message);
     const measured={lcpMs:numeric(r.audits?.['largest-contentful-paint']?.numericValue),cls:numeric(r.audits?.['cumulative-layout-shift']?.numericValue),performance:score(r,'performance'),accessibility:score(r,'accessibility'),bestPractices:score(r,'best-practices')};
     const status=Object.fromEntries(Object.entries(measured).map(([k,v])=>[k,verdict(v,targets[k],k==='lcpMs'||k==='cls')]));

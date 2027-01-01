@@ -16,7 +16,7 @@ jobs:
       - name: Build the exact release distribution
         run: npm run build:css
       - name: Install isolated pinned lab tools
-        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3 lighthouse@12.8.2
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 axe-core@4.10.3 lighthouse@13.9.1
       - name: Record Lighthouse and interaction baselines
         run: node scripts/quality-audit.cjs
       - name: Upload quality evidence
