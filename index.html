@@ -983,7 +983,24 @@ const PENDING_ADMIN_INVITE_KEY="library_manager_pending_admin_invite_v1";
 const PENDING_ADMIN_ACCESS_KEY="library_manager_pending_admin_access_v1";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let session=null,books=[],loans=[],selectedLend=null,selectedReturn=null,busy=false,authMode="signin",authBusy=false,authGeneration=0,libraryOwnerId=null,memberRole=null,memberRolePromise=null;
-function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}let toastTimer;function msg(t,c="",showToast=true){ $("status").className="status "+c;$("status").textContent=t;if(!showToast)return;const el=$("toast");if(!el)return;el.textContent=t;el.className="toast "+c;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},c==="err"?10000:4600)}function localISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}function today(){return localISO(new Date())}function plusDays(d,n){let x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return localISO(x)}function isOverdue(l){return l.status==="Borrowed"&&l.due_date&&l.due_date<today()}function isDueSoon(l){return l.status==="Borrowed"&&!!l.due_date&&l.due_date>=today()&&l.due_date<=plusDays(today(),7)}function uuid(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID();const b=new Uint8Array(16);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}const isbnIds=globalThis.LibraryBookIdentifiers;
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}let toastTimer,toastKey='',toastSequence=0;const recentToasts=new Map();
+function clearToast(reset=false){clearTimeout(toastTimer);toastSequence++;toastKey='';const el=$('toast');if(el){el.hidden=true;if(reset)el.textContent=''}if(reset){recentToasts.clear();const status=$('status');if(status){status.dataset.v817Channel='inline';status.setAttribute('aria-live','polite');status.textContent='';status.className='status'}}}
+function msg(t,c="",showToast=true,inlineTarget=null){
+ const text=String(t??'').trim(),severity=['ok','warn','err'].includes(c)?c:'',key=severity+'|'+text.replace(/\s+/g,' '),status=$('status'),el=$('toast');
+ const signedIn=document.body.dataset.account==='in',local=!!(inlineTarget?.isConnected&&inlineTarget.getClientRects().length);
+ const channel=local?'local':signedIn&&showToast&&el&&text?'toast':'inline';
+ if(channel==='toast'){
+  const now=Date.now();for(const [k,time] of recentToasts)if(now-time>1800)recentToasts.delete(k);
+  if((!el.hidden&&toastKey===key)||recentToasts.has(key))return;
+  recentToasts.set(key,now);
+ }
+ if(status){status.dataset.v817Channel=channel;status.setAttribute('aria-live',channel==='inline'?'polite':'off');status.className='status '+severity;if(status.textContent!==text)status.textContent=text}
+ if(channel!=='toast'){if(!signedIn||local&&toastKey===key)clearToast();return}
+ clearTimeout(toastTimer);const seq=++toastSequence;toastKey=key;el.className='toast '+severity;el.textContent=text;el.hidden=false;
+ toastTimer=setTimeout(()=>{if(seq===toastSequence){el.hidden=true;toastKey=''}},severity==='err'?10000:4600);
+}
+window.LibraryNotifications=Object.freeze({show:msg,clear:()=>clearToast(true)});
+function localISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}function today(){return localISO(new Date())}function plusDays(d,n){let x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return localISO(x)}function isOverdue(l){return l.status==="Borrowed"&&l.due_date&&l.due_date<today()}function isDueSoon(l){return l.status==="Borrowed"&&!!l.due_date&&l.due_date>=today()&&l.due_date<=plusDays(today(),7)}function uuid(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID();const b=new Uint8Array(16);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}const isbnIds=globalThis.LibraryBookIdentifiers;
 function clean(v){return isbnIds.clean(v)}
 function normalizeIsbn(v){return isbnIds.normalize(v)}
 function isISBN(v){return isbnIds.valid(v)}
@@ -1146,7 +1163,7 @@ function jumpInventorySection(id){
 $('jumpCatalog').addEventListener('click',()=>jumpInventorySection('inventoryCatalog'));
 $('jumpQuickAdd').addEventListener('click',()=>{$('quickAddDrawer').open=true;jumpInventorySection('inventoryQuickAdd')});
 $('columnFiltersClose').addEventListener('click',()=>setColumnFiltersOpen(false));
-function resetAccountState(){$('v813LoanDetails').replaceChildren();$('borrowerName').value='';for(const mode of ['lend','return'])v813SetCirculationStep(mode,1,false);v813NoticeCategory='overdue';$('v813NoticeRead').value='all';$('v813ScanGroup').value='none';for(const mode of ['lend','return']){const receipt=$(mode+'V813Receipt');receipt.hidden=true;receipt.replaceChildren()}if($('v813LoanDialog').open)$('v813LoanDialog').close();v813VisibleInventory=[];v813VisibleLoans=[];v813InventorySelection.clear();scannedFrom='';scannedTo='';loanFrom='';loanTo='';notificationMinDays='';shortcutGeneration++;shortcutsReady=false;closeModuleFilters();presetRequest++;filterPresetOwner=null;presetsReady=false;filterPresets=[];showFilterPresets();dashboardPrefOwner=null;dashboardPrefSequence++;window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
+function resetAccountState(){clearToast(true);$('v813LoanDetails').replaceChildren();$('borrowerName').value='';for(const mode of ['lend','return'])v813SetCirculationStep(mode,1,false);v813NoticeCategory='overdue';$('v813NoticeRead').value='all';$('v813ScanGroup').value='none';for(const mode of ['lend','return']){const receipt=$(mode+'V813Receipt');receipt.hidden=true;receipt.replaceChildren()}if($('v813LoanDialog').open)$('v813LoanDialog').close();v813VisibleInventory=[];v813VisibleLoans=[];v813InventorySelection.clear();scannedFrom='';scannedTo='';loanFrom='';loanTo='';notificationMinDays='';shortcutGeneration++;shortcutsReady=false;closeModuleFilters();presetRequest++;filterPresetOwner=null;presetsReady=false;filterPresets=[];showFilterPresets();dashboardPrefOwner=null;dashboardPrefSequence++;window.LibraryDailyVisits?.clear();stopInventoryLiveSync();if($('columnFiltersPanel').open)closeInventoryFilter(false);adminDirectoryRows=[];adminRemovalTarget=null;if($('adminDirectoryList'))$('adminDirectoryList').replaceChildren();if($('adminRemoveBackdrop'))$('adminRemoveBackdrop').hidden=true;window.LibraryBookGuide?.setSession(null);window.LibraryBookGuide?.setBooks([]);window.LibraryBookGuide?.setVisible(false);memberRole=null;memberRolePromise=null;libraryOwnerId=null;books=[];loans=[];selectedLend=null;selectedReturn=null;refreshLendTitleAvailability();$("lendCopyDetail").textContent="Select a copy to view its Book ID and shelf below.";$("returnCopyDetail").textContent="Select a borrowed copy to view its Book ID and borrower below.";$("lendBookSearch").value="";$("returnBookSearch").value="";$("lendBookDisplay").value="";$("lendBookId").value="";$("returnBookDisplay").value="";$("returnBookId").value="";$("returnBorrower").value="";$("returnDue").value="";batchStopRequested=true;batchQueue=[];scanJobId=null;scanJournalOwner=null;scanResumeJob=null;scanResumeInitial=null;batchExcelLoading=false;autoScanSession={saved:0,review:0,failed:0,skipped:0,total:0};autoCommitQueue=[];reviewDraftVersion++;reviewDraftLoadedFor=null;if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;reviewRemoteHashes.clear();reviewRemoteOwners.clear();reviewDraftLastSignature='';savedAttentionPage=1;autoISBNChecked.clear();savedISBNSuggestions.clear();isbnAutoJob=null;lastCloudScanAt=0;reviewCloudStatus='loading';reviewCloudFailure='';releaseBatchPreviews();batchItems=[];batchMetadataCache.clear();$("batchProgress").value=0;bookSearch="";loanSearch="";columnFilters=LibraryInventoryColumnFilters.empty();selectedColumnValues={};resetColumnFilterInputs();bookFilter="all";qualityFilter="all";loanFilter="all";bookPage=1;loanPage=1;$("bookSearch").value="";$("loanSearch").value="";setPressed("book","all");setPressed("quality","all");setPressed("loan","all");notificationQuery="";$("notificationSearch").value="";renderBatch();renderAll()}
 function authRedirectOptions(){if(!/^https?:$/.test(location.protocol))return {};return {emailRedirectTo:location.origin+location.pathname}}
 function isBackendQuotaError(e){
  const code=String(e?.code||e?.error_code||'');
@@ -1229,7 +1246,7 @@ async function signIn(){
  if(!email||!password)return msg("Enter your email and password.","warn");
  // No workspace choice on sign-in: the database role determines navigation.
  // Pending registration codes (from a previous sign-up) are verified server-side by ensureMemberRole().
- authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Signing in...");
+ authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Signing in...","",false);
  try{
   let {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
   if(!data?.session)throw new Error("No session was created. Confirm your email if required.");
@@ -1248,7 +1265,7 @@ async function signUp(){
  const creatingAdmin=$('signupAccessRole').value==='admin',inviteCode=$('signupInviteCode').value.trim();
  if(!creatingAdmin)clearPendingAdminAccess();
  if(creatingAdmin&&!inviteCode)return msg('Enter the private administrator access code before creating an admin account.','warn');
- authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Creating your personal account...");
+ authBusy=true;$("authSubmit").disabled=true;$("authSubmit").setAttribute("aria-busy","true");msg("Creating your personal account...","",false);
  try{
   if(creatingAdmin){
     const linked=readPendingAdminInvite();
@@ -1272,7 +1289,7 @@ async function resendConfirmation(){
  if(resendConfirmationBusy)return;
  const secondsRemaining=Math.ceil((lastConfirmationRequest+60000-Date.now())/1000);
  if(secondsRemaining>0)return msg("A confirmation request was just accepted. Please check your inbox or spam folder and try again in "+secondsRemaining+" seconds if needed.","warn");
- resendConfirmationBusy=true;button.disabled=true;msg("Requesting a confirmation message...");
+ resendConfirmationBusy=true;button.disabled=true;msg("Requesting a confirmation message...","",false);
  try{
    const {error}=await sb.auth.resend({type:"signup",email,options:authRedirectOptions()});
    if(error)throw error;
@@ -1431,8 +1448,8 @@ $('spotlightPublish').addEventListener('click',async()=>{
   shelf:String(b.shelf_location||'').trim(),published_at:new Date().toISOString(),published_by:session.user.id};
  const button=$('spotlightPublish');button.disabled=true;feedback.textContent='Publishing the featured book…';
  try{const {error}=await sb.from(SPOTLIGHT_TABLE).upsert(payload,{onConflict:'id'});if(error)throw error;
-  feedback.textContent='Manual fallback saved: '+b.title+'. It will appear when no weekly recommendation is available for this week.';msg('Manual fallback saved.','ok');
- }catch(e){feedback.textContent='Unable to publish: '+(e.message||e)+'. Check the Book of the Week SQL setup and Admin permissions.';msg(feedback.textContent,'err')}
+  feedback.textContent='Manual fallback saved: '+b.title+'. It will appear when no weekly recommendation is available for this week.';msg('Manual fallback saved.','ok',true,feedback);
+ }catch(e){feedback.textContent='Unable to publish: '+(e.message||e)+'. Check the Book of the Week SQL setup and Admin permissions.';msg(feedback.textContent,'err',true,feedback)}
  finally{button.disabled=false;void refreshEditorialCurrent()}
 });
 
@@ -1474,8 +1491,8 @@ async function enableWeeklySelection({regenerate=false}={}){
   showWeeklyAIPick(body.pick,body.week);
   const aiWorked=body.pick.selection_source==='ai';
   feedback.textContent=(aiWorked?'Selected ':'Catalogue fallback selected ')+body.pick.title+'. Your saved backup remains available.';
-  msg('Book of the Week updated: '+body.pick.title,'ok');
- }catch(e){feedback.textContent=e.message||String(e);msg('Could not enable the weekly pick: '+feedback.textContent,'err')}
+  msg('Book of the Week updated: '+body.pick.title,'ok',true,feedback);
+ }catch(e){feedback.textContent=e.message||String(e);msg('Could not enable the weekly pick: '+feedback.textContent,'err',true,feedback)}
  finally{ai.disabled=false;auto.disabled=false;ai.innerHTML=original;void refreshEditorialCurrent()}
 }
 let editorialReadVersion=0;
@@ -1532,8 +1549,8 @@ $('publicContactForm').addEventListener('submit',async event=>{
  const button=$('publicContactSave'),status=$('publicContactStatus');button.disabled=true;status.textContent='Saving public contact links…';
  try{const {error}=await sb.from('library_public_contact').upsert(data,{onConflict:'id'});if(error)throw error;
   status.textContent='Saved. Contact links are now available on public and signed-in pages.';
-  window.dispatchEvent(new Event('library-contact-updated'));msg('Contact links published.','ok');
- }catch(e){status.textContent='Could not save contact details: '+(e.message||e)+'. Check the connection and try again.';msg(status.textContent,'err')}
+  window.dispatchEvent(new Event('library-contact-updated'));msg('Contact links published.','ok',true,status);
+ }catch(e){status.textContent='Could not save contact details: '+(e.message||e)+'. Check the connection and try again.';msg(status.textContent,'err',true,status)}
  finally{button.disabled=false}
 });
 
@@ -2344,7 +2361,7 @@ $('bookEditorForm').onsubmit=async e=>{
   closeBookEditor();
   msg('Updated '+(data.book_id||old.book_id||'book')+' successfully.','ok');
   try{await reloadAll()}catch(refreshError){console.warn('Book saved, but inventory refresh failed:',refreshError);msg('Book saved. Refresh the inventory to see the latest list.','warn')}
- }catch(error){target.textContent='Save failed: '+String(error?.message||error);msg('Could not save book changes. See the error in the editor.','err')}
+ }catch(error){target.textContent='Save failed: '+String(error?.message||error);msg('Could not save book changes. See the error in the editor.','err',true,target)}
  finally{btn.disabled=false;btn.textContent='Save book changes'}
 };
 
@@ -2500,7 +2517,7 @@ async function confirmLend(){
   const {data:recorded,error}=await sb.rpc('library_lend_copy_atomic',{p_record_id:chosen.record_id,p_borrower:borrower,p_borrowed:borrowed,p_due:due});
   if(session?.user?.id!==owner)return;if(error||recorded!==true){await reloadAll();return msg("Loan was not confirmed. Refresh the inventory and check the copy before retrying. "+(error?.message||""),"err")}
   clearSelectedBook("lend");$("borrowerName").value="";await reloadAll();
-  if(session?.user?.id!==owner)return;v813CirculationReceipt("lend",chosen,borrower,borrowed,due);msg("Loan recorded.","ok")
+  if(session?.user?.id!==owner)return;v813CirculationReceipt("lend",chosen,borrower,borrowed,due);msg("Loan recorded.","ok",true,$("lendV813Receipt"))
  }catch(e){await reloadAll();msg("Could not complete lending: "+(e?.message||e)+". Check the inventory and loan history before retrying.","err")}
  finally{btn.disabled=false}
 }
@@ -2516,7 +2533,7 @@ async function confirmReturn(){
   const {data:returned,error}=await sb.rpc('library_return_copy_atomic',{p_record_id:selectedReturn.record_id,p_return_date:rd});
   if(session?.user?.id!==owner)return;if(error||returned!==true){await reloadAll();return msg("Return was not confirmed. Check the loan history before retrying. "+(error?.message||""),"err")}
   clearSelectedBook("return");await reloadAll();
-  if(session?.user?.id!==owner)return;v813CirculationReceipt("return",returnedBook,returnedBorrower,rd,returnedDue);msg("Return recorded.","ok")
+  if(session?.user?.id!==owner)return;v813CirculationReceipt("return",returnedBook,returnedBorrower,rd,returnedDue);msg("Return recorded.","ok",true,$("returnV813Receipt"))
  }catch(e){msg("Could not complete return: "+(e?.message||e),"err")}
  finally{btn.disabled=false}
 }

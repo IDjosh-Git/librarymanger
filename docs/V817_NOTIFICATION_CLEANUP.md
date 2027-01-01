@@ -1,0 +1,3 @@
+# V8.17 feedback and accessibility cleanup
+
+One shared notification outlet across all workspace destinations. Normalize repeated identical messages, suppress repeats while visible and short interleaved duplicate bursts, retain distinct errors and subsequent actions. Authentication uses inline status; circulation receipts, visit feedback, editorial, contact and editor messages use their existing inline surfaces when visible. Status storage is retained for application/test compatibility without duplicate live announcements. Clear notification state at account changes. Mobile toast placement avoids bottom navigation. Stabilize selected sidebar foreground/background across theme changes. No database migration, no preview deployment.

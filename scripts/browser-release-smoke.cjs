@@ -204,6 +204,7 @@ async function run(){
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom,regions:['header','#mainContent','#accountCard','.auth-showcase','.auth-content','.auth-form-heading','#loggedOut','#accountForm','.auth-links','.v815-signin-public','#status'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,Math.round(r.top),Math.round(r.height)]})}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}
+   await quotaPage.evaluate(()=>{window.LibraryNotifications.show('V817 sign-in validation','warn');});assert(await quotaPage.locator('#toast').isHidden());assert.equal(await quotaPage.locator('#status').textContent(),'V817 sign-in validation');await quotaPage.evaluate(()=>window.LibraryNotifications.clear());
    await quotaPage.locator('#showSignUp').click();
    assert(await quotaPage.locator('#signupFields').isVisible());
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at registration');
@@ -273,6 +274,9 @@ async function run(){
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
+   // Test the actual shared notification outlet without mutating any live data.
+   const single=await page.evaluate(()=>{const n=window.LibraryNotifications,t=document.getElementById('toast'),s=document.getElementById('status');n.clear();n.show('V817 duplicate check','ok');const first=t.firstChild;n.show('V817   duplicate check','ok');const duplicate=first===t.firstChild&&t.textContent==='V817 duplicate check';const hiddenStatus=getComputedStyle(s).display==='none'&&s.getAttribute('aria-live')==='off';n.show('V817 distinct error','err');const distinct=t.textContent==='V817 distinct error'&&!t.hidden&&t.classList.contains('err');n.show('V817 duplicate check','ok');const interleaved=t.textContent==='V817 distinct error';n.show('Background refresh','',false);const quiet=t.textContent==='V817 distinct error';n.clear();return {duplicate,hiddenStatus,distinct,interleaved,quiet,cleared:t.hidden&&s.textContent===''};});assert(Object.values(single).every(Boolean),'V817 single notification '+JSON.stringify(single));
+
    if(role==='admin'){
     await page.locator('#dashboardPersonalize summary').click();await page.locator('#dashboardPeriod').selectOption('30');
     assert.equal(await page.locator('#dashboardTrendTitle').textContent(),'Last 30 days');
@@ -585,14 +589,14 @@ async function run(){
     assert((await page.locator('#dueDate').inputValue()).length===10,'default due date');
     if(await page.locator('[data-circulation-next="lend"]').isVisible())await page.locator('[data-circulation-next="lend"]').click();await page.locator('#confirmLend').click();
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_lend_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
-    await page.locator('#status').filter({hasText:'Loan recorded.'}).waitFor({state:'attached'});
+    await page.locator('#status').filter({hasText:'Loan recorded.'}).waitFor({state:'attached'});assert(await page.locator('#lendV813Receipt').isVisible());assert(!(await page.locator('#toast').isVisible())||await page.locator('#toast').textContent()!=='Loan recorded.','V817 lending receipt not duplicated');
     await page.locator('[data-tab="return"]:visible').first().click();
     await page.locator('#return.active').waitFor({state:'visible'});
     await page.locator('#returnBookSelect').selectOption('fixture-copy');
     assert((await page.locator('#returnDate').inputValue()).length===10,'default return date');
     if(await page.locator('[data-circulation-next="return"]').isVisible())await page.locator('[data-circulation-next="return"]').click();await page.locator('#confirmReturn').click();
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
-    await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
+    await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});assert(await page.locator('#returnV813Receipt').isVisible());assert(!(await page.locator('#toast').isVisible())||await page.locator('#toast').textContent()!=='Return recorded.','V817 return receipt not duplicated');
     await auditPage(page,role+' Return light');
     await switchTheme(page,'dark');await auditPage(page,role+' Return dark');await switchTheme(page,'light');
    }
@@ -622,6 +626,7 @@ async function run(){
      if(engine==='webkit')await page.waitForTimeout(400);
      const control=page.locator('[data-tab="'+destination+'"]').first();
      await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
+     if(viewport.width===390||viewport.width===1440){const unique=await page.evaluate(destination=>{const n=window.LibraryNotifications,t=document.getElementById('toast'),s=document.getElementById('status');n.clear();n.show('V817 '+destination,'ok');const child=t.firstChild;n.show('V817 '+destination,'ok');const ok=document.querySelectorAll('#toast:not([hidden])').length===1&&t.firstChild===child&&getComputedStyle(s).display==='none';n.clear();return ok;},destination);assert(unique,'V817 one notification on '+destination);}
      if(destination==='dashboard'){const order=await page.evaluate(()=>{const panel=document.getElementById('dashboard'),hero=panel.querySelector('.dashboard-hero'),h=hero.getBoundingClientRect(),toolbar=panel.querySelector('.overview-stats-header').getBoundingClientRect(),metrics=panel.querySelector('.dashboard-metrics').getBoundingClientRect();return {first:panel.firstElementChild===hero,heroBottom:h.bottom,toolbarTop:toolbar.top,metricsTop:metrics.top,heroHeight:h.height};});assert(order.first&&order.heroHeight>0&&order.heroBottom<=order.toolbarTop+1&&order.heroBottom<=order.metricsTop+1,'Overview hero must precede toolbar and metrics '+JSON.stringify({viewport,order}));}
      if(viewport.width===390||viewport.width===1440){await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-v813-'+destination+'-'+viewport.width)}
      if(viewport.width<=412){
