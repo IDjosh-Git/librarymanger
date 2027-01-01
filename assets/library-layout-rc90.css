@@ -16,7 +16,7 @@ body:not(.reading-guide-page):not([data-public-spotlight="true"]) > header {
   padding-inline: 0 !important;
 }
 
-header .head {
+body:not([data-account=in]) header .head {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--lm-page-max) !important;
@@ -24,7 +24,7 @@ header .head {
   padding-inline: var(--lm-page-gutter) !important;
 }
 
-#mainContent {
+body:not([data-account=in]) #mainContent {
   --layout-space-1: var(--lm-space-1);
   --layout-space-2: var(--lm-space-2);
   --layout-space-3: var(--lm-space-3);
@@ -37,11 +37,11 @@ header .head {
   padding-bottom: clamp(28px, 3.2vw, 48px) !important;
 }
 
-#mainContent .layout {
+body:not([data-account=in]) #mainContent .layout {
   gap: var(--lm-layout-gap) !important;
 }
 
-footer.footer {
+body:not([data-account=in]) footer.footer {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--lm-page-max) !important;
@@ -116,7 +116,7 @@ body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
 }
 
 @media (max-width: 899px) {
-  #mainContent {
+  body:not([data-account=in]) #mainContent {
     padding-bottom: 108px !important;
   }
 }
@@ -128,7 +128,7 @@ body.reading-guide-page :is(.guide-panel, .guide-aside-card) {
 }
 
 @media (max-width: 600px) {
-  #mainContent .layout {
+  body:not([data-account=in]) #mainContent .layout {
     gap: var(--lm-space-2) !important;
   }
 }

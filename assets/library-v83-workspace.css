@@ -1,5 +1,5 @@
 /* V8.3: compact workspace rhythm, mobile Review, dedicated settings. */
-:root{--lm-page-gutter:clamp(8px,1vw,14px);--lm-layout-gap:8px;--lm-card-padding:12px;--lm-panel-gap:10px;--lm-section-gap:14px;--lm-form-gap:9px;--v83-pad:clamp(6px,.75vw,10px)}
+:root:not(:has(body[data-account=in])){--lm-page-gutter:clamp(8px,1vw,14px);--lm-layout-gap:8px;--lm-card-padding:12px;--lm-panel-gap:10px;--lm-section-gap:14px;--lm-form-gap:9px;--v83-pad:clamp(6px,.75vw,10px)}
 :root[data-ui-density=compact]{--lm-card-padding:10px;--lm-panel-gap:6px;--lm-section-gap:10px;--lm-form-gap:7px;--lm-layout-gap:6px}
 :root[data-ui-density=spacious]{--lm-card-padding:16px;--lm-panel-gap:14px;--lm-section-gap:20px;--lm-form-gap:12px;--lm-layout-gap:12px}
 :root body #libraryArea>.pad{padding:var(--v83-pad)!important}
@@ -348,7 +348,7 @@
   --lm-hero-base:var(--app-brand);--lm-hero-ink:var(--app-on-brand);
   --lm-hero-photo:url('./library-shelves-fallback.jpg');
   --lm-hero-fade:linear-gradient(90deg,var(--lm-hero-base) 0%,var(--lm-hero-base) 57%,color-mix(in srgb,var(--lm-hero-base) 94%,transparent) 64%,color-mix(in srgb,var(--lm-hero-base) 72%,transparent) 73%,color-mix(in srgb,var(--lm-hero-base) 35%,transparent) 87%,color-mix(in srgb,var(--app-brand-secondary) 14%,transparent) 100%);
-  box-sizing:border-box!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;align-content:normal!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:128px!important;max-height:none!important;margin:0 0 12px!important;padding:16px!important;border:0!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important;background-color:var(--lm-hero-base)!important;background-image:var(--lm-hero-fade),var(--lm-hero-photo)!important;background-position:center,right center!important;background-size:100% 100%,cover!important;background-repeat:no-repeat!important;color:var(--lm-hero-ink)!important;text-align:left!important;
+  box-sizing:border-box!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;align-content:normal!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:148px!important;max-height:none!important;margin:0 0 var(--lm-section-gap)!important;padding:var(--v86-hero-padding)!important;border:0!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important;background-color:var(--lm-hero-base)!important;background-image:var(--lm-hero-fade),var(--lm-hero-photo)!important;background-position:center,right center!important;background-size:100% 100%,cover!important;background-repeat:no-repeat!important;color:var(--lm-hero-ink)!important;text-align:left!important;
  }
  :root body #libraryArea :is(#dashboard,#review,#lend,#history,#contactSettings,#dailyLog,#accountSettings) .lm-workspace-hero{--lm-hero-photo:url('./library-reading-fallback.jpg')}
  :root body #libraryArea .lm-workspace-hero::before,:root body #libraryArea .lm-workspace-hero::after{content:none!important;display:none!important}
@@ -357,11 +357,11 @@
   display:block!important;position:relative!important;z-index:1!important;box-sizing:border-box!important;flex:0 1 57%!important;width:57%!important;max-width:720px!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;text-align:left!important;
  }
  :root body #libraryArea .lm-workspace-hero :is(h2,p,.eyebrow,.shelf-kicker,.vl-kicker){color:var(--lm-hero-ink)!important;text-shadow:none!important;opacity:1!important;text-align:left!important;overflow-wrap:anywhere!important;max-width:100%!important}
- :root body #libraryArea .lm-workspace-hero h2{font-size:clamp(1.35rem,2.1vw,1.85rem)!important;line-height:1.18!important;letter-spacing:-.025em!important;margin:4px 0 5px!important;padding:0!important}
- :root body #libraryArea .lm-workspace-hero p{font-size:.87rem!important;line-height:1.4!important;margin:0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero h2{font-size:clamp(1.55rem,2.1vw,2rem)!important;line-height:1.18!important;letter-spacing:-.025em!important;margin:4px 0 5px!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero p{font-size:.95rem!important;line-height:1.4!important;margin:0!important;padding:0!important}
  :root body #libraryArea .lm-workspace-hero :is(.eyebrow,.shelf-kicker,.vl-kicker){font-size:.66rem!important;letter-spacing:.08em!important;line-height:1.3!important;white-space:normal!important;margin:0!important;padding:0!important}
- :root body #libraryArea .lm-workspace-hero .lm-hero-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:flex-start!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:9px 0 0!important;padding:0!important}
- :root body #libraryArea .lm-workspace-hero :is(button,a){box-sizing:border-box!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 12px!important;margin:0!important;line-height:1.25!important;font-size:.78rem!important;font-weight:700!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;border-radius:var(--lm-radius-control)!important;box-shadow:none!important}
+ :root body #libraryArea .lm-workspace-hero .lm-hero-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:flex-start!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:9px 0 0!important;padding:0!important}
+ :root body #libraryArea .lm-workspace-hero :is(button,a){box-sizing:border-box!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 12px!important;margin:0!important;line-height:1.25!important;font-size:.85rem!important;font-weight:700!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;border-radius:var(--lm-radius-control)!important;box-shadow:none!important}
  :root body #libraryArea .lm-workspace-hero :is(button,a):not([hidden]){display:inline-flex;align-items:center!important;justify-content:center!important;gap:6px!important}
  :root body #libraryArea .lm-workspace-hero :is(button.light,button.shelf-return,a){background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-strong)!important}
  :root body #libraryArea .lm-workspace-hero :is(button,a) svg{flex:0 0 16px!important;width:16px!important;height:16px!important}
@@ -380,7 +380,7 @@
  @media(max-width:900px){
   :root body[data-account=in] #libraryArea .lm-workspace-hero{
    --lm-hero-fade:linear-gradient(180deg,color-mix(in srgb,var(--lm-hero-base) 13%,transparent) 0px,color-mix(in srgb,var(--lm-hero-base) 28%,transparent) 18px,color-mix(in srgb,var(--lm-hero-base) 65%,transparent) 42px,color-mix(in srgb,var(--lm-hero-base) 91%,transparent) 62px,var(--lm-hero-base) 76px,var(--lm-hero-base) 100%);
-   display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;min-height:0!important;height:auto!important;padding:78px 12px 12px!important;margin:0 0 12px!important;background-size:100% 100%,100% auto!important;background-position:center top,center 32%!important;
+   display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;min-height:0!important;height:auto!important;padding:78px 12px 12px!important;margin:0 0 var(--lm-section-gap)!important;background-size:100% 100%,100% auto!important;background-position:center top,center 32%!important;
   }
   :root body #libraryArea .lm-workspace-hero>.lm-hero-content{flex:none!important;width:100%!important;max-width:100%!important;min-height:0!important}
   :root body #libraryArea .lm-workspace-hero h2{font-size:clamp(1.2rem,4.5vw,1.5rem)!important}
@@ -730,23 +730,13 @@
 :root:has(body[data-account=in])::-webkit-scrollbar{width:0;height:0;display:none}
 :root body[data-account=in],:root body[data-account=in] #accountCard,:root body[data-account=in] #accountCard .workspace-nav{scrollbar-width:none!important;scrollbar-gutter:auto!important}
 :root body[data-account=in]::-webkit-scrollbar,:root body[data-account=in] #accountCard::-webkit-scrollbar,:root body[data-account=in] #accountCard .workspace-nav::-webkit-scrollbar{width:0;height:0;display:none}
-:root:has(body[data-account=in]){--lm-layout-gap:12px;--lm-card-padding:16px;--lm-panel-gap:12px;--lm-section-gap:16px;--lm-form-gap:12px;--v86-hero-padding:20px;--v86-shell-gap:12px;--v86-upload-gap:12px}
+:root:has(body[data-account=in]){--lm-layout-gap:12px;--lm-card-padding:16px;--lm-panel-gap:12px;--lm-section-gap:16px;--lm-form-gap:12px;--v86-hero-padding:20px;--v86-shell-gap:12px;--v86-upload-gap:12px;--v83-pad:8px}
 :root[data-ui-density=compact]:has(body[data-account=in]){--lm-card-padding:12px;--lm-layout-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--v86-hero-padding:16px;--v86-shell-gap:8px;--v86-upload-gap:8px}
 :root[data-ui-density=spacious]:has(body[data-account=in]){--lm-card-padding:20px;--lm-layout-gap:16px;--lm-panel-gap:16px;--lm-section-gap:20px;--lm-form-gap:16px;--v86-hero-padding:24px;--v86-shell-gap:16px;--v86-upload-gap:16px}
 @media(max-width:767px){
  :root:has(body[data-account=in]){--lm-card-padding:10px;--lm-layout-gap:8px;--lm-panel-gap:8px;--lm-section-gap:12px;--lm-form-gap:8px;--v86-hero-padding:12px;--v86-shell-gap:8px;--v86-upload-gap:8px}
  :root[data-ui-density=compact]:has(body[data-account=in]){--lm-card-padding:8px;--lm-section-gap:8px}
  :root[data-ui-density=spacious]:has(body[data-account=in]){--lm-card-padding:14px;--lm-section-gap:16px;--v86-upload-gap:12px}
-}
-@layer lm-premium-hero{
- @media(min-width:1024px){
-  :root body[data-account=in] #libraryArea .lm-workspace-hero{padding:var(--v86-hero-padding)!important;min-height:148px!important;margin:0 0 var(--lm-section-gap)!important;border-radius:var(--lm-radius-card)!important}
-  :root body[data-account=in] #libraryArea .lm-workspace-hero h2{font-size:clamp(1.55rem,2.1vw,2rem)!important;line-height:1.18!important;margin:4px 0 6px!important}
-  :root body[data-account=in] #libraryArea .lm-workspace-hero p{font-size:.95rem!important;line-height:1.45!important}
-  :root body[data-account=in] #libraryArea .lm-workspace-hero .lm-hero-actions{margin-top:10px!important;gap:8px!important}
-  :root body[data-account=in] #libraryArea .lm-workspace-hero :is(button,a){font-size:.85rem!important}
- }
- @media(max-width:767px){:root body[data-account=in] #libraryArea .lm-workspace-hero{margin-bottom:var(--lm-section-gap)!important}}
 }
 @layer lm-quick-tools{
  @media(min-width:1024px){
@@ -761,6 +751,22 @@
  }
 }
 @layer lm-workspace-rhythm{
+ :root body[data-account=in] header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
+ :root body[data-account=in] header::before,:root body[data-account=in] header::after{content:none!important;display:none!important}
+ :root body[data-account=in] header .head{box-sizing:border-box!important;min-height:60px!important;height:auto!important;max-height:none!important;padding-block:max(8px,env(safe-area-inset-top,0px)) 8px!important;margin:0!important}
+ :root body[data-account=in] #mainContent{position:relative!important;margin:0!important;padding-top:var(--v86-shell-gap)!important;padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))!important}
+ :root body[data-account=in] #mainContent .layout{gap:var(--lm-layout-gap)!important;align-items:start!important;margin-top:0!important}
+ :root body[data-account=in] #libraryArea{margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+ :root body[data-account=in] #libraryArea>.pad{margin:0!important;padding:0!important}
+ :root body[data-account=in] #libraryArea>.pad>.panel{margin:0!important;padding:0!important;min-width:0!important}
+ :root body[data-account=in] #dashboard :is(.overview-intro>p,#dashboardUpdated){color:var(--text-primary)!important}
+ :root body[data-account=in] #dashboard .overview-toolbar{margin:0 0 var(--lm-section-gap)!important;padding:0!important}
+ :root body[data-account=in] #accountCard .pad.auth-content{scrollbar-width:none!important}
+ :root body[data-account=in] #accountCard .pad.auth-content::-webkit-scrollbar{width:0;height:0;display:none}
+ @media(max-width:1023px){:root body[data-account=in] header .head{flex-wrap:wrap!important}:root body[data-account=in] header .brand-wordmark p{display:none!important}:root body[data-account=in] #mainContent .layout{display:flex!important;flex-direction:column!important}:root body[data-account=in] #libraryArea{width:100%!important}}
+ @media(min-width:1024px){:root body[data-account=in] #mainContent .layout{display:grid!important;grid-template-columns:minmax(0,clamp(218px,19vw,280px)) minmax(0,1fr)!important}}
+ :root[data-keyboard-open=true] body[data-account=in] #mainContent{padding-bottom:24px!important}
+
  @media(min-width:1024px){
   :root body[data-account=in] header{box-sizing:border-box!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:var(--brand-gradient)!important;box-shadow:none!important}
   :root body[data-account=in] header::before,:root body[data-account=in] header::after{content:none!important;display:none!important}
@@ -824,5 +830,5 @@
  :root body[data-account=in] #libraryArea #shelfScan .scan-auto-destinations button{flex:0 1 auto!important;min-height:44px!important;height:auto!important}
  @container lm-scan (max-width:780px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
  @container lm-scan (max-width:460px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker{grid-template-columns:minmax(0,1fr)!important}:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker .premium-upload-choice{min-height:64px!important;padding:9px!important}:root body[data-account=in] #libraryArea #shelfScan .scan-shelf-simple input{width:100%!important}}
- @media(min-width:1024px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
+ @media(min-width:901px){:root body[data-account=in] #libraryArea #shelfScan .scan-auto-picker #takeCoverPhoto.responsive-camera-choice{display:none!important}}
 }
