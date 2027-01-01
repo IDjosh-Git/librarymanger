@@ -63,7 +63,7 @@
 :root body #accountSettings .settings-directory-link strong{font-size:.88rem;overflow-wrap:anywhere;color:var(--text-primary)}
 :root body #accountSettings .settings-directory-link small{font-size:.75rem;color:var(--text-muted);line-height:1.3;overflow-wrap:anywhere}
 :root body #accountSettings .v83-settings-detail{min-width:0}
-:root body #accountSettings .v83-settings-view{padding:var(--lm-card-padding)!important;min-width:0;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;box-shadow:none!important;border-radius:var(--lm-radius-card)!important}
+:root body #accountSettings .v83-settings-view{min-width:0;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;box-shadow:none!important;border-radius:var(--lm-radius-card)!important}
 :root body #accountSettings .v83-settings-view[hidden]{display:none!important}
 :root body #accountSettings .v83-settings-section-head{margin-bottom:12px;min-width:0}
 :root body #accountSettings .v83-settings-section-head h3{margin:0 0 4px;font-size:1.18rem;color:var(--text-primary)}
@@ -151,8 +151,8 @@
 /* Explicit theme-safe navigation states across engines, including persistent pointer hover after resize. */
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible){background:var(--surface-selected)!important;background-image:none!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
 :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:not(.active):not([aria-current=page]):is(:hover,:focus-visible) :is(span,.app-icon,svg){color:var(--text-primary)!important;stroke:currentColor!important}
-:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--action-primary)!important;background-image:none!important;color:var(--action-primary-text)!important}
-:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--action-primary-text)!important;stroke:currentColor!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--action-primary)!important;color:var(--action-primary-text)!important}
+:root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]) :is(span,.app-icon,svg){color:var(--action-primary-text)!important;}
 
 /* V8.3: a single native theme dropdown; a non-interactive swatch keeps the visual preview. */
 :root body #accountSettings #appearanceTheme{box-sizing:border-box;display:block!important;width:100%!important;min-height:46px!important;max-width:100%;font-size:1rem!important;border:1px solid var(--border-strong)!important;border-radius:var(--lm-radius-control)!important;background-color:var(--surface-input)!important;color:var(--text-primary)!important}
@@ -344,6 +344,10 @@
    layer outrank unlayered legacy overrides, including old mobile flex rules.
    Keep legacy class names, IDs and event bindings for application workflows. */
 @layer lm-premium-hero {
+ /* Scan sections share one vertical rhythm; do not stack hero/section margins on top of grid gaps. */
+ :root body[data-account=in] #libraryArea #shelfScan.active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:start!important;align-items:start!important;gap:var(--lm-section-gap)!important}
+ :root body[data-account=in] #libraryArea #shelfScan.active>section:is(.shelf-page-hero,.inventory-secondary-section,.scanned-review-section){margin:0!important;min-width:0!important}
+
  :root body[data-account=in] #libraryArea .lm-workspace-hero{
   --lm-hero-base:var(--app-brand);--lm-hero-ink:var(--app-on-brand);
   --lm-hero-photo:url('./library-shelves-fallback.jpg');

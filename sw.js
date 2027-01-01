@@ -3,7 +3,7 @@
    uploaded book images, Supabase/auth requests and API responses are NEVER cached.
    Those remain in Supabase or the authenticated user's IndexedDB scan journal. */
 'use strict';
-const VERSION='lm-app-shell-v8-appearance-review-33',SHELL='lm-app-shell-v8-appearance-review-33',LIBRARIES='lm-libraries-rc103-pwa1';
+const VERSION='lm-app-shell-v8-appearance-review-34',SHELL='lm-app-shell-v8-appearance-review-34',LIBRARIES='lm-libraries-rc103-pwa1';
 const PAGES=['/','/index.html','/book-of-the-week.html','/reading-guide.html'];
 const LOCAL=[
  '/assets/library-shelves-fallback.jpg',
@@ -36,7 +36,7 @@ const LOCAL=[
  '/assets/book-guide-format.js',
  '/assets/book-guide.js?v=v85-3',
  '/assets/public-contact.js?v=rc95',
- '/assets/library-manager-v542.css?v=v86',
+ '/assets/library-manager-v542.css?v=v861',
  '/assets/library-theme-rc62.css?v=rc65',
  '/assets/library-theme-rc65-contrast.css?v=rc66',
  '/assets/library-theme-rc66-unified.css?v=rc66-theme5',
@@ -47,20 +47,20 @@ const LOCAL=[
  '/assets/library-theme-rc71-ai-icons.css?v=rc71-theme5',
  '/assets/library-theme-rc72-ai-contrast.css?v=rc72-theme3',
  '/assets/library-theme-rc73-ai-premium.css?v=rc73-theme5',
- '/assets/library-theme-rc74-ai-sidebar-collapse.css?v=rc74',
+ '/assets/library-theme-rc74-ai-sidebar-collapse.css?v=rc74-v861',
  '/assets/library-theme-rc75-ai-compact-compose.css?v=rc75',
  '/assets/library-theme-rc76-ai-chat-options.css?v=rc76-theme3',
  '/assets/library-sidebar-rc77.css?v=rc77',
  '/assets/library-brand-rc78.css?v=rc82',
  '/assets/library-dark-rc81.css?v=rc81',
- '/assets/library-review-rc82-mobile.css?v=rc94',
+ '/assets/library-review-rc82-mobile.css?v=rc94-v861',
  '/assets/library-spacing-rc83.css?v=rc83-inventory-subject',
  '/assets/library-appearance-rc84.css?v=rc84',
  '/assets/library-appearance-rc85.css?v=rc92',
  '/assets/library-appearance-rc85.css?v=rc85',
  '/assets/library-mobile-premium.css?v=rc88',
  '/assets/library-mobile-premium.css?v=rc87',
- '/assets/account-settings-rc89.css?v=rc92',
+ '/assets/account-settings-rc89.css?v=rc92-v861',
  '/assets/library-workflow.css?v=3',
  '/assets/library-inventory-rc86-responsive.css?v=rc86',
  '/assets/library-layout-rc90.css?v=v86',
@@ -70,7 +70,7 @@ const LOCAL=[
  '/assets/library-v81-access.css?v=2',
  '/assets/library-v82-responsive.css?v=2',
  '/assets/library-responsive.js?v=1',
- '/assets/library-v83-workspace.css?v=21',
+ '/assets/library-v83-workspace.css?v=22',
  '/assets/automation-centre.js?v=6.0.0-rc99',
  '/assets/operations-integration.js?v=6.0.0-rc99',
  '/assets/member-reservations.js?v=6.0.0-rc19',
@@ -81,9 +81,9 @@ const LOCAL=[
  '/assets/ux-refinement.js?v=rc65',
  '/assets/account-settings-rc89.js?v=v83-6',
  '/assets/reading-guide.js?v=rc99-v85',
- '/assets/reading-v542.css?v=rc65',
+ '/assets/reading-v542.css?v=rc65-v861',
  '/assets/book-of-the-week.js?v=rc99',
- '/assets/book-of-week-v542.css?v=rc65'
+ '/assets/book-of-week-v542.css?v=rc65-v861'
 ];
 const EXTERNAL=[
  'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
