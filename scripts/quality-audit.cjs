@@ -8,12 +8,12 @@ const {mockSupabase,settings}=require('./browser-release-smoke.cjs');
 const dist=path.resolve(__dirname,'../dist'),out=path.resolve(__dirname,'../artifacts/quality');
 const targets={lcpMs:2500,cls:0.1,interactionSampleMs:200,performance:90,accessibility:95,bestPractices:95};
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-function runCLI(args){return new Promise((resolve,reject)=>{const child=spawn(process.execPath,[path.resolve('node_modules/lighthouse/cli/index.js'),...args],{stdio:'inherit'});const timer=setTimeout(()=>{child.kill('SIGTERM');reject(Error('Lighthouse exceeded 120 seconds'))},120000);child.on('error',error=>{clearTimeout(timer);reject(error)});child.on('exit',code=>{clearTimeout(timer);code===0?resolve():reject(Error('Lighthouse exit '+code))});});}
+function runCLI(args){return new Promise((resolve,reject)=>{const child=spawn(process.execPath,[path.resolve('node_modules/lighthouse/cli/index.js'),...args],{stdio:'inherit'});const timer=setTimeout(()=>{child.kill('SIGKILL');reject(Error('Lighthouse exceeded 120 seconds'))},120000);child.on('error',error=>{clearTimeout(timer);reject(error)});child.on('exit',code=>{clearTimeout(timer);code===0?resolve():reject(Error('Lighthouse exit '+code))});});}
 const numeric=x=>Number.isFinite(x)?x:null;
 const score=(report,key)=>Number.isFinite(report.categories?.[key]?.score)?Math.round(report.categories[key].score*100):null;
 function verdict(value,target,upper){return value===null?'not measured':(upper?value<=target:value>=target)?'met':'below target';}
 async function main(){
- fs.mkdirSync(out,{recursive:true});
+ fs.mkdirSync(out,{recursive:true});fs.copyFileSync(path.join(dist,'asset-budget.json'),path.join(out,'asset-budget.json'));
  const mobile=require('../lib/endpoint-mobile-branding.cjs');
  const server=http.createServer((req,res)=>{
   // Chrome uses this same loopback listener as a deny-only proxy for external requests.
@@ -32,7 +32,8 @@ async function main(){
   }
   send(mime[path.extname(file)]||'application/octet-stream',fs.readFileSync(file));
  });
- server.on('connect',(_request,socket)=>socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'));
+ server.on('connect',(_request,socket)=>{socket.on('error',()=>socket.destroy());socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')});
+ server.on('clientError',(_error,socket)=>{socket.on('error',()=>{});socket.destroy()});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  const chromeFlags='--headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --proxy-server='+origin+' --proxy-bypass-list=127.0.0.1;localhost';
  const report={scope:'Synthetic local lab; not production field data',targets,release:JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release,pages:[],interactions:null,errors:[]};
@@ -61,6 +62,6 @@ async function main(){
   if(errors.length)report.errors.push({name:'workspace-interactions',error:errors.length+' unhandled JavaScript errors'});
   await context.close();
  }catch(error){report.errors.push({name:'quality audit',error:String(error.message).slice(0,300)});}
- finally{await browser?.close();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('QUALITY AUDIT',JSON.stringify(report));if(process.env.GITHUB_STEP_SUMMARY){const rows=report.pages.map(p=>'| '+p.name+' | '+Object.values(p.measured).map(v=>v??'N/A').join(' | ')+' |').join('\n');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Synthetic quality baseline\n\n| Page | LCP ms | CLS | Performance | Accessibility | Best practices |\n|---|---:|---:|---:|---:|---:|\n'+rows+'\n\n'+(report.errors.length?'Audit errors: '+report.errors.length+' (see artifact).\n':'')+'Field INP and real-device measurements are not available from this fixture.\n');}if(report.errors.length)process.exitCode=1;}
+ finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('QUALITY AUDIT',JSON.stringify(report));if(process.env.GITHUB_STEP_SUMMARY){const rows=report.pages.map(p=>'| '+p.name+' | '+Object.values(p.measured).map(v=>v??'N/A').join(' | ')+' |').join('\n');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Synthetic quality baseline\n\n| Page | LCP ms | CLS | Performance | Accessibility | Best practices |\n|---|---:|---:|---:|---:|---:|\n'+rows+'\n\n'+(report.errors.length?'Audit errors: '+report.errors.length+' (see artifact).\n':'')+'Field INP and real-device measurements are not available from this fixture.\n');}if(report.errors.length)process.exitCode=1;}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
