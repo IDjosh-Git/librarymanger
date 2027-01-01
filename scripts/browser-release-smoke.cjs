@@ -203,6 +203,7 @@ async function run(){
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
+   for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}
    await quotaPage.locator('#showSignUp').click();
    assert(await quotaPage.locator('#signupFields').isVisible());
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at registration');
@@ -248,6 +249,10 @@ async function run(){
    assert.match(await offlinePage.locator('#lm-connection-title').textContent(),/No internet connection/i);
    await context.setOffline(false);
    await offlinePage.locator('#lm-connection-dialog').waitFor({state:'hidden'});
+   let blockConnection=true;await offlinePage.route('**/manifest.webmanifest',async route=>{if(blockConnection)return route.abort();return route.continue()});
+   await offlinePage.evaluate(()=>window.LibraryConnection.check());await offlinePage.locator('#lm-connection-dialog[open]').waitFor({state:'visible'});assert.match(await offlinePage.locator('#lm-connection-title').textContent(),/Unable to reach Library Manager/);
+   blockConnection=false;await offlinePage.locator('#lm-connection-retry').click();await offlinePage.locator('#lm-connection-dialog').waitFor({state:'hidden'});
+
    await context.close();
   }
   for(const role of ['admin','user']){
