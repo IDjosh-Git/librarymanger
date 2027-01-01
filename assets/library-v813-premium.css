@@ -1,0 +1,181 @@
+/* V8.13 unified premium surfaces. First author layer controls intentional overrides. */
+@layer lm-v813 {
+ :root body [hidden]{display:none!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab{box-sizing:border-box!important;min-height:44px!important;padding:8px 12px!important;gap:10px!important;border-radius:12px!important;color:var(--text-primary)!important;font-size:.875rem!important;font-weight:600!important;background:transparent!important;border:1px solid transparent!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--surface-selected)!important;border-color:var(--border-default)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;color:var(--text-primary)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(:hover,:focus-visible){background:var(--surface-hover)!important;color:var(--text-primary)!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav button.tab>.app-icon,:root body[data-account=in] #workspaceNavToggle>.app-icon{display:block!important;position:static!important;visibility:visible!important;opacity:1!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px!important;box-sizing:content-box!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;stroke:currentColor!important;fill:none!important;clip-path:none!important;color:inherit!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav .tab>span{color:inherit!important;min-width:0}
+ :root body[data-account=in] #accountCard.auth .workspace-nav-label{font-size:.65rem!important;letter-spacing:.08em!important;font-weight:750!important;color:var(--text-muted)!important;padding:6px 12px!important;margin:0!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav-section{margin:0 0 10px!important;gap:2px!important}
+ :root body[data-account=in] #accountCard.auth .workspace-nav-header{padding:10px 12px!important;margin:0!important}
+ :root body[data-account=in] #accountCard .v813-account-footer{padding-top:10px;border-top:1px solid var(--border-default)}
+ :root body[data-account=in] #accountCard .v813-profile-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ :root body[data-account=in] #accountCard .v813-profile-actions button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:5px;font-size:.75rem;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default)}
+ :root body[data-account=in] #accountCard .v813-profile-actions svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none}
+ :root body[data-account=in] #accountCard .workspace-nav [data-v813-admin=true]{display:flex}
+ :root body[data-role=user] #accountCard .workspace-nav [data-v813-admin=true]{display:none!important}
+ :root body[data-account=in] #accountCard .v813-pinned{margin:0 0 8px;border-bottom:1px solid var(--border-default);padding-bottom:6px}
+ :root body[data-account=in] #accountCard .v813-pinned-link{display:block;width:100%;min-height:44px;text-align:start;padding:8px 12px;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default);border-radius:10px;margin:2px 0;white-space:normal}
+ :root body[data-account=in] #accountCard #reviewNavCount[data-zero=true],:root body #mobileReviewNavCount[data-zero=true]{display:none!important}
+ :root body[data-account=in] #accountCard .v813-group-toggle{background:transparent;border:0;color:var(--text-muted);min-height:30px;width:100%;text-align:start;padding:0;display:flex;align-items:center;justify-content:space-between}
+ :root body[data-account=in] #accountCard .v813-group-toggle::after{content:'⌄';font-size:1rem;padding-right:10px}
+ :root body[data-account=in] #accountCard .v813-group-toggle[aria-expanded=false]::after{content:'›'}
+ :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.tab:not(.active){display:none!important}
+ :root body[data-account=in] #accountCard .workspace-nav .tab .nav-new-pill{color:var(--state-warning-ink)!important;background:var(--state-warning-bg)!important}
+ @media(min-width:1024px){
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{grid-template-columns:clamp(224px,19.2vw,272px) minmax(0,1fr)!important}
+  :root body[data-account=in] #accountCard.auth{position:sticky!important;top:12px!important;align-self:start!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;scrollbar-width:thin!important}
+  :root body[data-account=in] #accountCard #loggedIn{display:flex!important;flex-direction:column!important;min-height:0!important}
+  :root body[data-account=in] #accountCard .workspace-nav{overflow:auto!important;scrollbar-width:thin!important;min-height:0!important}
+  :root body[data-account=in] #accountCard .v813-account-footer{flex:none!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section[data-v813-closed=true]>.tab:not([hidden]){display:flex!important}
+  :root body[data-account=in][data-workspace-nav=collapsed] #accountCard .workspace-nav-section .v813-group-toggle,:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-pinned{display:none!important}
+  :root body[data-account=in][data-role=user][data-workspace-nav=collapsed] #accountCard .workspace-nav [data-v813-admin=true]{display:none!important}
+ }
+ :root body #mobileNavSheet:not([hidden]){border-radius:24px 0 0 24px!important;box-shadow:0 12px 48px color-mix(in srgb,var(--palette-dark) 18%,transparent)!important}
+ :root body #mobileNavSheet .mobile-sheet-links{gap:10px!important}
+ :root body #mobileNavSheet .mobile-sheet-links button{min-height:48px!important;border-radius:12px!important}
+ :root body #libraryArea .panel.active{min-width:0!important}
+ :root body #libraryArea .panel :is(.dashboard-surface,.inventory-workspace-card,.scanned-data-card,.history-data-surface,.vl-card,.review-editor-section,.editorial-current,.spotlight-admin-manager){border-radius:16px!important;min-width:0!important}
+ :root body #libraryArea .panel :is(.dashboard-card-heading,.scanned-data-heading,.inventory-panel-heading,.vl-card-heading){gap:10px!important}
+ :root body #libraryArea .panel :is(.inventory-options,.toolbar,.notification-controls,.scanned-filters,.vl-filter-grid){gap:12px!important}
+ :root body #libraryArea .panel :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px}
+ :root body #dashboard .dashboard-hero{margin-top:16px!important}
+ :root body #dashboard .overview-toolbar{margin-bottom:10px!important}
+ :root body #dashboard #dashboardPersonalize>summary{display:flex;align-items:center;gap:8px;min-height:44px}
+ :root body #inventory .inventory-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+ :root body #inventory #bookTable .v813-select-row{display:flex;align-items:center;gap:5px;min-width:0}
+ :root body #inventory #bookTable .v813-select-row input{width:18px;height:18px;margin:0}
+ :root body #inventory #bookTable .book-card>.v813-select-row{font-size:.75rem;justify-content:flex-end;color:var(--text-muted)}
+ :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap){scrollbar-width:thin;scrollbar-color:var(--border-strong) var(--surface-raised)}
+ :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap) thead th{position:sticky;top:0;background:var(--surface-raised)!important;color:var(--text-primary)!important;z-index:2}
+ :root body #libraryArea :is(#bookTable,#loanTable,#scannedTable,.vl-table-wrap) tbody tr:hover{background:var(--surface-hover)!important}
+ :root body #bookTable th .v813-column-resize{position:absolute;right:0;top:0;width:12px;height:100%;min-height:44px;background:transparent;border:0;border-right:2px solid var(--border-default);padding:0;cursor:col-resize;touch-action:none}
+ :root body #bookTable th .v813-column-resize:is(:hover,:focus-visible){border-color:var(--focus-ring)}
+ :root body #bookTable .v813-resized{overflow-wrap:anywhere}
+ :root body #shelfScan .scan-auto-picker{border-radius:16px!important}
+ :root body #shelfScan .premium-upload-choice{border-style:dashed!important}
+ :root body #review .review-editor-section{display:flex!important;flex-direction:column!important;gap:10px!important}
+ :root body #review .review-card-footer{border-top:1px solid var(--border-default)!important}
+ :root body #review .review-studio-grid{gap:12px!important}
+ :root body #review .review-queue-tools{border-radius:12px!important}
+ :root body #review .review-stats{gap:8px!important}
+ :root body #review .review-cover-column{background:var(--surface-raised)!important;border-radius:12px!important;padding:8px!important}
+ :root body #review .review-cover-column .batch-book-photo{border-radius:8px!important;object-fit:contain!important}
+ :root body #libraryArea .v813-scan-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 14px}
+ :root body #libraryArea .v813-scan-summary>div{display:grid;gap:6px;min-width:0;border:1px solid var(--border-default);border-radius:12px;background:var(--surface-raised);padding:14px;color:var(--text-primary)}
+ :root body #libraryArea .v813-scan-summary small{color:var(--text-muted)}
+ :root body #libraryArea .v813-scan-summary strong{font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ :root body #libraryArea .v813-trend{display:grid;gap:8px}
+ :root body #libraryArea .v813-trend-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr) auto;align-items:center;gap:8px;font-size:.85rem}
+ :root body #libraryArea .v813-trend-row meter{width:100%;height:18px;accent-color:var(--app-brand)}
+ :root body #libraryArea .v813-notification-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+ :root body #libraryArea .v813-notification-overview button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px}
+ :root body #libraryArea .notification-days[data-severity=critical]{background:var(--state-error-bg)!important;color:var(--state-error-ink)!important}
+ :root body #libraryArea .notification-days[data-severity=high]{background:var(--state-warning-bg)!important;color:var(--state-warning-ink)!important}
+ :root body #libraryArea .circulation-form-modern{gap:14px!important}
+ :root body #libraryArea .circulation-form-modern .book-picker{border:1px solid var(--border-default)!important;border-radius:16px!important;padding:16px!important}
+ :root body #libraryArea .circulation-submit-section{border-radius:12px!important}
+ :root body #libraryArea .v813-editorial-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+ :root body #libraryArea .v813-live-preview{padding:20px;border:1px solid var(--border-default);border-radius:16px;background:var(--surface-raised);min-width:0;overflow-wrap:anywhere}
+ :root body #libraryArea .v813-preview-title{font-size:1.25rem;font-weight:750;margin:12px 0}
+ :root body #libraryArea #publicContactForm .v813-contact-preview{border:1px solid var(--border-default);border-radius:16px;background:var(--surface-raised);padding:16px;grid-column:1/-1}
+ :root body #libraryArea #publicContactForm .v813-contact-preview dl{display:grid;gap:10px;margin:0}
+ :root body #libraryArea #publicContactForm .v813-contact-preview dd{margin:2px 0;overflow-wrap:anywhere}
+ :root body #v813LoanDialog[open]{width:min(720px,calc(100vw - 24px));max-height:90dvh;overflow:auto;padding:24px;border:1px solid var(--border-default);border-radius:24px;background:var(--surface-card);color:var(--text-primary)}
+ :root body #v813LoanDialog::backdrop{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--palette-dark) 38%,transparent)}
+ :root body #v813LoanDialog header{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;color:inherit}
+ :root body #v813LoanDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ :root body #v813LoanDetails>div{padding:12px;background:var(--surface-raised);border-radius:12px;overflow-wrap:anywhere}
+ :root body #v813LoanDetails dd{margin:6px 0 0;font-weight:650}
+ :root body #bookGuidePanel .book-guide-message-body{line-height:1.65!important;overflow-wrap:anywhere}
+ :root body #bookGuidePerformance{border-radius:12px!important}
+ :root body #bookGuidePerformance :is(#bookGuideMetricsHistory,#bookGuideDiagnosticsStatus,#bookGuideQuotaStatus,#bookGuideGroqQuota){padding:10px;border:1px solid var(--border-default);border-radius:10px;background:var(--surface-raised);color:var(--text-primary)}
+ :root body #commandBackdrop #commandList button:not([hidden]){min-height:56px!important}
+ :root body #inventoryCopiesBackdrop :is(.inventory-copies-modal,.inventory-copies-dialog){border-radius:24px!important}
+ :root body #libraryArea :is(.empty,.scanned-empty,.notification-empty,.vl-empty){border-radius:14px!important;padding:18px!important}
+ :root body .v813-reading-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;margin:12px 0;border:1px solid var(--border-default);border-radius:14px;background:var(--surface-card);color:var(--text-primary)}
+ :root body .v813-reading-tools a{color:var(--text-accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+ :root body .v813-reading-tools details{flex:1 1 100%}
+ :root body .v813-reading-tools summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+ :root body .v813-reading-tools nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:8px 0}
+ :root body .v813-reading-tools nav a{min-height:32px;display:flex;align-items:center}
+ :root body .v813-reading-tools :is(a,summary):focus-visible{outline:2px solid var(--focus-ring)}
+ @media(max-width:767px){
+  :root body #mobileNavSheet:not([hidden]){width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0!important}
+  :root body #inventory .inventory-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root body #review .review-editor-section #batchResults{order:1}
+  :root body #review .review-editor-section #reviewQueueTools{order:2}
+  :root body #review .review-editor-section #savedReviewResults{order:3}
+  :root body #review .review-editor-section #reviewActionStatus{order:0}
+  :root body #libraryArea .v813-editorial-grid{grid-template-columns:minmax(0,1fr)}
+  :root body #v813LoanDetails{grid-template-columns:minmax(0,1fr)}
+  :root body #commandBackdrop .command-dialog{gap:8px!important;padding:12px!important}
+  :root body #commandBackdrop .v810-command-body{gap:12px!important}
+  :root body #commandBackdrop .v810-command-tabs button{min-height:44px}
+  :root body .bottomnav{padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+ }
+ @media(prefers-reduced-motion:reduce){:root body :is(#accountCard,#mobileNavSheet,.panel){scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+}
+
+@layer lm-v813{
+ :root body #bookTable .inventory-title-with-cover>.v813-select-row{flex:0 0 auto!important}
+ @media(min-width:1024px){:root body #bookTable:not(.grid-wrap) tr>[data-label=Title]{position:sticky!important;left:0!important;z-index:1;background:var(--surface-card)!important;box-shadow:1px 0 0 var(--border-default)}:root body #bookTable thead th[data-label=Title]{z-index:3!important;background:var(--surface-raised)!important}}
+ :root body #bookTable th:has(.v813-column-resize){padding-right:14px!important}
+ :root body #scannedTable .v813-scan-group th{position:static!important;background:var(--surface-selected)!important;color:var(--text-primary)!important;text-align:left;padding:12px}
+ :root body #review .scan-review-heading{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+ :root body #review .scan-title-review-card .review-cover-column{align-self:start}
+ @media(min-width:1200px){:root body #review .scan-title-review-card .batch-book-content{grid-template-columns:minmax(110px,28%) minmax(0,1fr)!important}:root body #review .scan-title-review-card .review-cover-column .batch-book-photo{width:100%!important;max-width:180px!important;max-height:240px!important}}
+ :root body #libraryArea :is(.v813-circulation-summary,.v813-circulation-receipt){border:1px solid var(--border-default);border-radius:12px;padding:14px;background:var(--surface-raised);overflow-wrap:anywhere}
+ :root body #libraryArea .v813-circulation-receipt{background:var(--state-success-bg);color:var(--state-success-ink);border-color:var(--state-success-border)}
+ :root body #libraryArea .v813-overdue-warning{color:var(--state-error-ink);background:var(--state-error-bg);border-radius:8px;display:inline-block;padding:8px}
+ :root body #libraryArea .v813-notification-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root body #libraryArea .v813-notification-overview button[aria-pressed=true],:root body .v813-reservation-tabs button[aria-pressed=true]{background:var(--surface-selected)!important;color:var(--text-primary)!important;border-color:var(--border-strong)!important}
+ :root body .v813-notice-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+ :root body .v813-notice-controls label{display:grid;gap:4px}
+ :root body .v813-reservation-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+ :root body .v813-reservation-tabs button{min-height:44px}
+ :root body .reservation-dialog{border-radius:24px!important}
+ :root body .v813-reservation-admin{min-height:44px}
+ :root body .v813-editorial-schedule,:root body .v813-public-archive{padding:18px;border:1px solid var(--border-default);border-radius:16px;background:var(--surface-card);color:var(--text-primary);margin:12px 0}
+ :root body .v813-archive-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+ :root body .v813-archive-list article{display:grid;gap:8px;border:1px solid var(--border-default);border-radius:12px;padding:14px;background:var(--surface-raised);min-width:0;overflow-wrap:anywhere}
+ :root body .v813-archive-list small{color:var(--text-muted)}
+ :root body .v813-copies-preview{display:flex;align-items:center;gap:12px;padding:16px 0}
+ :root body .v813-copy-cover{width:64px;flex:0 0 64px}
+ :root body .v813-copy-cover img{width:100%;height:auto;object-fit:contain}
+ :root body[data-account=out] #accountCard.auth{border-radius:24px!important;border:1px solid var(--border-default)!important}
+ :root body[data-account=out] #accountCard :is(.auth-switch,.auth-password-wrap,.auth-form){border-radius:14px!important}
+ :root body[data-account=out] #accountCard .auth-switch button{min-height:44px}
+ :root body .guide-panel p,:root body .weekly-reason p{line-height:1.75!important}
+ :root body .guide-content .guide-panel{border-radius:16px!important}
+ @media(min-width:1000px){:root body .editorial-chapters:not([hidden]){position:sticky!important;top:12px!important;z-index:3;background:var(--surface-card)!important;border:1px solid var(--border-default);border-radius:12px;padding:8px}}
+ @media(max-width:767px){:root body #libraryArea .v813-notification-overview{grid-template-columns:repeat(2,minmax(0,1fr))}:root body #libraryArea .v813-notification-overview button:first-child{grid-column:1/-1}:root body #review .scan-review-heading{flex-wrap:wrap!important}}
+}
+
+@layer lm-v813{
+.v813-circulation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}.v813-circulation-controls{display:none!important}.v813-circulation-panel .circulation-stepper [aria-current=step]{color:var(--text-accent);font-weight:700}.v813-circulation-panel .circulation-form-modern>.v813-circulation-fields{grid-column:1/-1}.v813-circulation-panel .circulation-form-modern>.book-picker{min-width:0}
+@media(min-width:1024px){.v813-circulation-panel .circulation-form-modern{grid-template-columns:repeat(2,minmax(0,1fr))!important}.v813-circulation-panel .circulation-form-modern>.book-picker,.v813-circulation-panel .circulation-form-modern>.v813-circulation-fields{grid-column:auto!important;align-self:start}.v813-circulation-panel .circulation-form-modern>.full:not(.book-picker){grid-column:1/-1!important}}
+@media(max-width:700px){.v813-circulation-panel .v813-circulation-fields{grid-template-columns:minmax(0,1fr)}.v813-circulation-panel[data-circulation-step="1"] :is(.v813-circulation-fields,.v813-circulation-summary,.circulation-submit-section),.v813-circulation-panel[data-circulation-step="2"] :is(.book-picker,.v813-circulation-summary,.circulation-submit-section),.v813-circulation-panel[data-circulation-step="3"] :is(.book-picker,.v813-circulation-fields){display:none!important}.v813-circulation-panel .v813-circulation-controls{display:flex!important;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;gap:10px;padding:12px;background:var(--surface-card);border-radius:16px}.v813-circulation-controls button{flex:1;min-height:44px}.v813-circulation-controls button[hidden]{display:none!important}}
+}
+
+@layer lm-v813{
+:root body #v813ScanDrop{display:grid;justify-items:center;gap:8px;padding:22px;border:1px dashed var(--border-strong);border-radius:16px;background:var(--surface-raised);text-align:center;margin:12px 0}:root body #v813ScanDrop span{color:var(--text-muted)}:root body #v813ScanDrop[data-drag=true]{background:var(--surface-selected);border-color:var(--text-accent)}:root body #v813ScanDrop button{min-height:44px}
+@media(pointer:coarse){:root body #v813ScanDrop{display:none}}
+@media(min-width:1024px){:root body[data-account=in][data-workspace-nav=collapsed] #accountCard #loggedIn>.v813-account-footer{display:block!important;padding-top:8px}:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-account-footer .workspace-account{display:none!important}:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-profile-actions{grid-template-columns:minmax(0,1fr)}:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-profile-actions button span{display:none}:root body[data-account=in][data-workspace-nav=collapsed] #accountCard .v813-profile-actions button{padding:6px!important;justify-content:center!important}}
+}
+
+/* Native modal uses the same responsive surfaces and focus tokens as workspace overlays. */
+@layer lm-v813{
+ :root body #v813ReservationConfirm[open]{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--border-default);border-radius:20px;background:var(--surface-card);color:var(--text-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--palette-dark) 25%,transparent)}
+ :root body #v813ReservationConfirm::backdrop{background:color-mix(in srgb,var(--palette-dark) 42%,transparent)}
+ :root body #v813ReservationConfirm h2{font-size:1.25rem;line-height:1.3;margin:0 0 10px;color:var(--text-primary);overflow-wrap:anywhere}
+ :root body #v813ReservationConfirm p{margin:0 0 20px;line-height:1.6;color:var(--text-secondary,var(--text-primary));overflow-wrap:anywhere}
+ :root body #v813ReservationConfirm .v813-reservation-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+ :root body #v813ReservationConfirm button{min-height:44px;white-space:normal}
+ :root body #v813ReservationConfirm button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+ @media(max-width:400px){:root body #v813ReservationConfirm[open]{padding:18px}:root body #v813ReservationConfirm .v813-reservation-confirm-actions button{flex:1 1 100%}}
+}

@@ -16,12 +16,12 @@ const mockSupabase='('+function(settings,pick){
  const uid='00000000-0000-0000-0000-000000000001';
  const session=role?{user:{id:uid,email:'fixture@example.invalid'},access_token:'synthetic-fixture',expires_at:4102444800}:null;
  const books=role?[{id:'00000000-0000-0000-0000-000000000003',user_id:uid,record_id:'fixture-copy',book_id:'FIX-001',title:'Validation Copy',authors:'Fixture Author',barcode:'9780140328721',book_status:'Available',shelf_location:'A1',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'}]:[];
- const loans=[];window.__fixtureCalls=[];
+ const loans=[];const reservations=role?[{id:'fixture-reservation',member_user_id:uid,book_record_id:'fixture-copy',status:'waiting',created_at:'2026-12-01T00:00:00Z'}]:[];window.__fixtureCalls=[];
  const reviewRows=role==='admin'?[{saveRecordId:'00000000-0000-0000-0000-000000000011',fileName:'ready-cover.jpg',title:'Review fixture ready',authors:'Fixture author',barcode:'',reviewStaged:true},{saveRecordId:'00000000-0000-0000-0000-000000000012',fileName:'unknown-cover.jpg',title:'Re a = % 4 —— 4 — = ¢ i OR — BA WW Rh TN g TE NR',authors:'',barcode:'156098693X',error:'Conflicting ISBN catalogue records.',reviewStaged:true}].map(data=>({user_id:uid,review_key:data.saveRecordId,data,status:'pending',updated_at:'2026-12-01T00:00:00Z'})):[];
  function query(table){
   const filters={};
   const single=async()=>{if(table==='library_app_settings'&&window.__fixtureBrandHold)await window.__fixtureBrandHold;if(table==='library_app_settings'&&window.__fixtureBrandRestricted)return {data:null,error:{status:402,message:'Project restricted'}};return {data:table==='library_app_settings'?settings:null,error:null};};
-  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
+  const empty=()=>Promise.resolve({data:table==='library_books'?books.map(x=>({...x})):table==='library_loans'?loans.map(x=>({...x})):table==='library_reservations'?reservations.map(x=>({...x})):table==='library_review_queue'?reviewRows.filter(row=>!filters.status||row.status===filters.status).map(x=>({...x,data:{...x.data}})):[],error:null});
   let p;
   p=new Proxy({maybeSingle:single,single,eq:(key,value)=>{filters[key]=value;return p;},then:(resolve,reject)=>empty().then(resolve,reject)},{get(target,key){return key in target?target[key]:()=>p}});
   return p;
@@ -31,6 +31,12 @@ const mockSupabase='('+function(settings,pick){
     from:query,rpc:async(name,args)=>{
       window.__fixtureCalls.push({name,args});
       if(name==='library_resolve_my_role')return {data:role,error:null};
+      if(name==='library_my_reservations')return {data:reservations.map(x=>({...x})),error:null};
+      if(name==='library_cancel_my_reservation'||name==='library_admin_close_reservation'){
+       const record=reservations.find(x=>x.id===args.p_id);
+       if(!record||(name==='library_admin_close_reservation'&&(role!=='admin'||record.status!==args.p_expected)))return {data:false,error:null};
+       record.status=args.p_target||'cancelled';return {data:true,error:null};
+      }
       if(name==='library_lend_copy_atomic'){
        const book=books.find(x=>x.record_id===args.p_record_id);
        if(!['admin','user'].includes(role)||!book||book.book_status!=='Available')return {data:null,error:{message:'Unavailable'}};
@@ -307,10 +313,22 @@ async function run(){
    await page.locator('#bookGuideSidebarClose').click();
    await page.locator('#bookGuideClose').click();assert.equal(await fab.getAttribute('aria-expanded'),'false');
    const reservation=page.locator('#quickReservations');await reservation.waitFor({state:'visible'});assert(await page.locator('#memberReservationsOpen').isHidden());
-   await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
+   await reservation.click();await page.locator('#memberReservationsBackdrop').waitFor({state:'visible'});assert.equal(await page.locator('[data-reservation-filter]').count(),6);if(role==='admin')assert(await page.locator('.v813-reservation-admin').isVisible());else assert(await page.locator('.v813-reservation-admin').isHidden());const cancelReservation=page.locator('.reservation-history-row .reservation-cancel').first();
+   await cancelReservation.waitFor({state:'visible'});
+   await cancelReservation.click();const confirmation=page.locator('#v813ReservationConfirm');
+   await confirmation.waitFor({state:'visible'});assert.equal(await confirmation.locator('h2').textContent(),'Cancel reservation?');
+   assert(await confirmation.getByRole('button',{name:'Keep reservation'}).evaluate(el=>document.activeElement===el));
+   await page.keyboard.press('Escape');await confirmation.waitFor({state:'hidden'});
+   assert(await cancelReservation.evaluate(el=>document.activeElement===el),'cancel action focus restored');
+   assert.equal(await page.evaluate(()=>window.__fixtureCalls.filter(c=>c.name==='library_cancel_my_reservation').length),0);
+   await cancelReservation.click();await confirmation.waitFor({state:'visible'});await visual(page,role+'-v813-reservation-confirm');
+   await confirmation.getByRole('button',{name:'Cancel reservation',exact:true}).click();
+   await page.locator('.reservation-history-row').getByText(/Cancelled/).waitFor({state:'visible'});
+   assert.equal(await page.evaluate(()=>window.__fixtureCalls.filter(c=>c.name==='library_cancel_my_reservation').length),1);
+   await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
-   await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');const compact=await page.locator('#accountCard').boundingBox();assert(compact.width<=88,'V87 compact navigation '+JSON.stringify(compact));await visual(page,role+'-desktop-nav-collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
+   await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'collapsed');const navIcons=await page.locator('#workspaceNavigation .tab:visible .app-icon').evaluateAll(icons=>icons.map(el=>{const css=getComputedStyle(el),r=el.getBoundingClientRect(),num=k=>parseFloat(css[k])||0;return {width:r.width-num('paddingLeft')-num('paddingRight')-num('borderLeftWidth')-num('borderRightWidth'),height:r.height-num('paddingTop')-num('paddingBottom')-num('borderTopWidth')-num('borderBottomWidth'),opacity:css.opacity,visibility:css.visibility,stroke:css.stroke,background:css.backgroundColor}}));assert(navIcons.length>0&&navIcons.every(i=>i.width>=18&&i.height>=18&&i.opacity==='1'&&i.visibility==='visible'&&i.stroke!=='none'),'V813 compact navigation SVG drawing area '+JSON.stringify(navIcons));const compact=await page.locator('#accountCard').boundingBox();assert(compact.width<=88,'V87 compact navigation '+JSON.stringify(compact));await visual(page,role+'-desktop-nav-collapsed');await page.locator('#workspaceNavToggle').click();assert.equal(await page.locator('body').getAttribute('data-workspace-nav'),'expanded');
    await page.locator('#commandOpen').click();await page.locator('#commandBackdrop').waitFor({state:'visible'});assert(await page.locator('#commandList button:visible').count()>0);if(role==='user')assert(!(await page.locator('#commandList button:visible').allTextContents()).join(' ').includes('Administrators'));await page.keyboard.press('Escape');assert(await page.locator('#commandBackdrop').isHidden());
    for(const width of [1440,960,390]){
     await page.setViewportSize({width,height:900});await page.locator('#commandOpen').click();
@@ -350,6 +368,8 @@ async function run(){
     }
     await page.locator('[data-tab="dashboard"]:visible').first().click();
    }
+   if(role==='admin'){await page.locator('[data-tab="inventory"]:visible').first().click();assert.equal(await page.locator('#v813TotalCopies').textContent(),'1');await page.locator('#clearFilters').click();await page.locator('#viewTable').click();const selected=page.locator('#bookTable [data-v813-select]').first();await selected.check();assert((await page.locator('#v813InventoryExportSelection').textContent()).includes('(1)'));await selected.uncheck();assert(await page.locator('#v813InventoryExportSelection').isDisabled());await page.locator('#v813InventorySelectPage').click();assert((await page.locator('#v813InventoryExportSelection').textContent()).includes('(1)'));await page.locator('#v813InventoryClearSelection').click();await page.locator('[data-tab="dashboard"]:visible').first().click()}
+   console.log('V813 navigation and inventory selection verified',role);
    console.log('V810 search and filter studio passed',role);
    console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));
    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-workspace-mobile');await page.setViewportSize({width:1440,height:900});
@@ -512,6 +532,20 @@ async function run(){
     await page.locator('#accountSettings [data-settings-section="appearance"] [data-settings-back]').click();await page.locator('#accountSettings [data-settings-view="overview"]').click();assert(await page.locator('#settingsProfileEmail').isVisible());assert.equal(await page.locator('#settingsProfileEmail').textContent(),'fixture@example.invalid');
     await page.setViewportSize({width:1440,height:900});
     await page.locator('#accountSettings [data-settings-view="overview"]').click();
+    const settingsNav=page.locator('#v813SettingsNavToggle'), workspaceNav=page.locator('#workspaceNavToggle');
+    assert(await settingsNav.isVisible(),'desktop navigation setting visible');
+    const initialExpanded=await workspaceNav.getAttribute('aria-expanded');
+    assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded);
+    await settingsNav.click();
+    assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded==='true'?'false':'true');
+    assert.equal(await settingsNav.getAttribute('aria-expanded'),await workspaceNav.getAttribute('aria-expanded'));
+    await settingsNav.click();
+    assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded);
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#v813SettingsNavRow').waitFor({state:'hidden'});
+    await page.setViewportSize({width:1440,height:900});
+    await settingsNav.waitFor({state:'visible'});
+    assert.equal(await settingsNav.getAttribute('aria-expanded'),initialExpanded);
     await page.locator('[data-tab="inventory"]:visible').first().click();
     await page.locator('#inventory.active').waitFor({state:'visible'});
     await page.locator('#bookTable input[data-inventory-edit="title"]').first().waitFor({state:'visible'});
@@ -527,14 +561,14 @@ async function run(){
     await page.locator('#borrowerName').fill('Synthetic borrower');
     assert((await page.locator('#dateBorrowed').inputValue()).length===10,'default borrowed date');
     assert((await page.locator('#dueDate').inputValue()).length===10,'default due date');
-    await page.locator('#confirmLend').click();
+    if(await page.locator('[data-circulation-next="lend"]').isVisible())await page.locator('[data-circulation-next="lend"]').click();await page.locator('#confirmLend').click();
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_lend_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Loan recorded.'}).waitFor({state:'attached'});
     await page.locator('[data-tab="return"]:visible').first().click();
     await page.locator('#return.active').waitFor({state:'visible'});
     await page.locator('#returnBookSelect').selectOption('fixture-copy');
     assert((await page.locator('#returnDate').inputValue()).length===10,'default return date');
-    await page.locator('#confirmReturn').click();
+    if(await page.locator('[data-circulation-next="return"]').isVisible())await page.locator('[data-circulation-next="return"]').click();await page.locator('#confirmReturn').click();
     await page.waitForFunction(()=>window.__fixtureCalls.some(c=>c.name==='library_return_copy_atomic'),{},{timeout:10000}).catch(async error=>{throw Error(error.message+' — '+await page.locator('#status').textContent())});
     await page.locator('#status').filter({hasText:'Return recorded.'}).waitFor({state:'attached'});
     await auditPage(page,role+' Return light');
@@ -566,6 +600,7 @@ async function run(){
      if(engine==='webkit')await page.waitForTimeout(400);
      const control=page.locator('[data-tab="'+destination+'"]').first();
      await control.evaluate(el=>el.click());await page.locator('#'+destination+'.active').waitFor({state:'visible',timeout:10000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify(await page.evaluate(()=>({hash:location.hash,active:[...document.querySelectorAll('.panel.active')].map(p=>p.id),role:document.body.dataset.role}))))});
+     if(viewport.width===390||viewport.width===1440){await page.evaluate(()=>window.scrollTo(0,0));await visual(page,role+'-v813-'+destination+'-'+viewport.width)}
      if(viewport.width<=412){
       const hero=await page.evaluate(({destination})=>{const el=document.getElementById(destination).querySelector("#dashboard .dashboard-hero,#inventory .hero-library,#shelfScan .shelf-page-hero,#review .review-workspace-hero,#scanned .scanned-hero,#lend .circulation-hero,#return .circulation-hero,#history .circulation-hero,#notifications .notification-hero,#contactSettings .public-settings-hero,#adminDirectory .admin-directory-hero,#dailyLog .vl-hero,#attendance .vl-hero,#featuredAdmin .featured-admin-intro,#accountSettings .v83-settings-header");if(!el||!el.getBoundingClientRect().width)return null;const r=el.getBoundingClientRect(),css=getComputedStyle(el);const copy=el.querySelector('.lm-hero-content'),actions=el.querySelector('.lm-hero-actions');const controls=[...el.querySelectorAll('button,a')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const b=e.getBoundingClientRect();return {label:e.textContent.trim(),height:b.height,width:b.width,inside:b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1}});return {height:r.height,width:r.width,photo:css.backgroundImage.includes('fallback.jpg'),paddingTop:parseFloat(css.paddingTop),component:el.classList.contains('lm-workspace-hero'),copyBackground:copy?getComputedStyle(copy).backgroundColor:null,copyPadding:copy?parseFloat(getComputedStyle(copy).paddingLeft):0,actionDirection:actions?getComputedStyle(actions).flexDirection:null,controls};},{destination});
       if(hero){assert(hero.component&&hero.photo&&hero.paddingTop>=70&&hero.height<=420&&hero.copyPadding===0&&(!hero.copyBackground||hero.copyBackground==='rgba(0, 0, 0, 0)')&&(!hero.actionDirection||hero.actionDirection==='row'),role+' mobile hero '+destination+' '+JSON.stringify(hero));assert(hero.controls.every(c=>c.inside&&c.height>=43&&c.height<=72),role+' stretched hero controls '+destination+' '+JSON.stringify(hero));console.log('V835 HERO GEOMETRY',JSON.stringify({engine,role,viewport,destination,hero}));}

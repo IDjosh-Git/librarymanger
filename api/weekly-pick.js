@@ -126,6 +126,7 @@ module.exports=async function handler(req,res){
  if(!['POST','GET'].includes(req.method)){res.setHeader('Allow','GET, POST');return respond(res,405,{error:'Method not allowed'});}
  try{
   if(req.method==='GET'){
+   if(String(req.query?.archive||'')==='1'){const picks=await rest('rpc/library_public_weekly_archive',PUB_KEY,'',{method:'POST',body:{}});return respond(res,200,{picks:(Array.isArray(picks)?picks:[]).map(publicPick)})}
    if(String(req.query?.ensure||'')!=='1')return respond(res,401,{error:'Unauthorized scheduled request'});
    const rows=await rest('rpc/library_public_weekly_spotlight_v2',PUB_KEY,'',{method:'POST',body:{}});
    const pick=publicPick(rows?.[0]);
@@ -138,7 +139,8 @@ module.exports=async function handler(req,res){
   const times=(rate.get(uid)||[]).filter(x=>x>Date.now()-60000);
   if(times.length>=3)return respond(res,429,{error:'Please wait a minute before generating another weekly pick.'});
   times.push(Date.now());rate.set(uid,times);
-  return respond(res,200,await selectWeekly({key:PUB_KEY,token,week:isoWeekStart(),replace:req.body?.regenerate===true}));
+  const current=isoWeekStart();let week=current;const requested=req.body?.scheduleWeek;if(requested!==undefined){if(typeof requested!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(requested))return respond(res,400,{error:'Choose a valid future Monday.'});const date=new Date(requested+'T00:00:00Z'),from=new Date(current+'T00:00:00Z'),days=(date-from)/86400000;if(!Number.isFinite(days)||date.toISOString().slice(0,10)!==requested||date.getUTCDay()!==1||days<7||days>84)return respond(res,400,{error:'Schedule a Monday within the next 12 weeks.'});week=requested;}
+  return respond(res,200,await selectWeekly({key:PUB_KEY,token,week,replace:requested===undefined&&req.body?.regenerate===true}));
  }catch(e){
   const status=[400,401,403,404,409,429].includes(e?.status)?e.status:503;
   if(status>=500)console.error('Weekly selection failed:',e.message);
