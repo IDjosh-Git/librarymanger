@@ -3,7 +3,7 @@ create or replace function public.library_admin_close_reservation(p_id uuid,p_ex
 returns boolean language plpgsql security definer set search_path='' as $$
 begin
  if not exists(select 1 from public.library_member_roles r where r.user_id=(select auth.uid()) and r.role='admin') then raise exception 'Administrator access required' using errcode='42501'; end if;
- if p_expected not in ('waiting','notified') or p_target not in ('cancelled','expired') then raise exception 'Invalid transition' using errcode='22023'; end if;
+ if p_expected is null or p_target is null or p_expected not in ('waiting','notified') or p_target not in ('cancelled','expired') then raise exception 'Invalid transition' using errcode='22023'; end if;
  update public.library_reservations set status=p_target where id=p_id and status=p_expected;
  return found;
 end;$$;
@@ -22,9 +22,9 @@ begin
   and (p_to is null or v.checked_in_at < ((p_to+1)::timestamp at time zone 'Africa/Lagos'))
   and (coalesce(p_status,'all')='all' or (p_status='open' and not v.completed) or (p_status='completed' and v.completed))
   and (q='' or v.visitor_name ilike '%'||q||'%' or v.visitor_email ilike '%'||q||'%' or exists(select 1 from public.library_visit_books b where b.visit_id=v.id and b.book_title ilike '%'||q||'%'))
- ),daily as (select (checked_in_at at time zone 'Africa/Lagos')::date day,count(*) visits from matching group by 1),
- recent as (select * from daily order by day desc limit 31)
- select jsonb_build_object('average_minutes',(select avg(extract(epoch from checked_out_at-checked_in_at)/60) from matching where completed and checked_out_at>=checked_in_at),'peak_day',(select day from daily order by visits desc,day desc limit 1),'days',coalesce((select jsonb_agg(jsonb_build_object('day',day,'visits',visits) order by day) from recent),'[]'::jsonb)) into result;
+ ),daily as (select (checked_in_at at time zone 'Africa/Lagos')::date as visit_day,count(*) as visits from matching group by 1),
+ recent as (select * from daily order by visit_day desc limit 31)
+ select jsonb_build_object('average_minutes',(select avg(extract(epoch from checked_out_at-checked_in_at)/60) from matching where completed and checked_out_at>=checked_in_at),'peak_day',(select visit_day from daily order by visits desc,visit_day desc limit 1),'days',coalesce((select jsonb_agg(jsonb_build_object('day',visit_day,'visits',visits) order by visit_day) from recent),'[]'::jsonb)) into result;
  return result;
 end;$$;
 revoke all on function public.library_admin_attendance_analytics(date,date,text,text) from public,anon;

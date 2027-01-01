@@ -143,12 +143,12 @@
     const trend=$('v813VisitTrend');if(trend)trend.textContent='Loading filtered analytics…';$('v813VisitAverage').textContent='—';$('v813VisitPeak').textContent='—';
     try{const {p_page,p_page_size,...filters}=params;const {data,error}=await sb.rpc('library_admin_attendance_analytics',filters);if(error)throw error;if(uid!==owner||role!=='admin'||JSON.stringify(adminParams(1))!==JSON.stringify({...params,p_page:1}))return;
      $('v813VisitAverage').textContent=Number.isFinite(data?.average_minutes)?Math.round(data.average_minutes)+' min':'—';$('v813VisitPeak').textContent=data?.peak_day||'—';trend.replaceChildren();const days=Array.isArray(data?.days)?data.days:[];for(const item of days){const row=document.createElement('div');row.className='v813-trend-row';const label=document.createElement('span');label.textContent=item.day;const meter=document.createElement('meter');meter.min=0;meter.max=Math.max(1,...days.map(x=>Number(x.visits)||0));meter.value=Number(item.visits)||0;meter.setAttribute('aria-label',item.day+': '+item.visits+' visits');const value=document.createElement('strong');value.textContent=item.visits;row.append(label,meter,value);trend.append(row)}if(!days.length)trend.textContent='No matching visits.';
-    }catch{if(uid===owner&&trend)trend.textContent='Analytics could not be loaded. The attendance register remains available.'}
+    }catch{if(uid===owner&&role==='admin'&&trend&&JSON.stringify(adminParams(1))===JSON.stringify({...params,p_page:1}))trend.textContent='Analytics could not be loaded. The attendance register remains available.'}
   }
-  async function fetchReport(page){const {data,error}=await sb.rpc('library_daily_admin_report',adminParams(page));if(error)throw error;return data||{rows:[],total:0,open:0,completed:0,books:0,page,page_size:PAGE_SIZE}}
+  async function fetchReport(page,params=adminParams(page)){const {data,error}=await sb.rpc('library_daily_admin_report',params);if(error)throw error;return data||{rows:[],total:0,open:0,completed:0,books:0,page,page_size:PAGE_SIZE}}
   async function loadAdmin(page=1){if(!sb||role!=='admin'||!uid||adminLoading)return;
-    adminLoading=true;const key=uid;if($('vlAdminSync'))$('vlAdminSync').textContent='↻ Syncing…';
-    try{const data=await fetchReport(page);if(uid!==key||role!=='admin')return;report=data;expandedId=null;renderAdmin();void renderAnalytics(key,adminParams(1));setReportMessage('','Last refreshed from the shared library. Showing only recorded check-ins.');if($('vlAdminSync'))$('vlAdminSync').textContent='● Cloud synced'}
+    adminLoading=true;const key=uid,params=adminParams(page);if($('vlAdminSync'))$('vlAdminSync').textContent='↻ Syncing…';
+    try{const data=await fetchReport(page,params);if(uid!==key||role!=='admin'||JSON.stringify(adminParams(page))!==JSON.stringify(params))return;report=data;expandedId=null;renderAdmin();void renderAnalytics(key,params);setReportMessage('','Last refreshed from the shared library. Showing only recorded check-ins.');if($('vlAdminSync'))$('vlAdminSync').textContent='● Cloud synced'}
     catch(e){if(uid===key){setReportMessage('error','Could not retrieve attendance records: '+errText(e));if($('vlAdminSync'))$('vlAdminSync').textContent='Cloud unavailable'}}
     finally{adminLoading=false}
   }

@@ -10,7 +10,7 @@ do $$declare result jsonb;begin
  if not public.library_admin_close_reservation('00000000-0000-0000-0000-000000000013','waiting','cancelled') then raise exception 'Expected transition failed';end if;
  if public.library_admin_close_reservation('00000000-0000-0000-0000-000000000013','waiting','expired') then raise exception 'Stale transition succeeded';end if;
  result:=public.library_admin_attendance_analytics('2026-12-01','2026-12-01','all','');
- if (result->>'average_minutes')::numeric<>60 or (result->'days'->0->>'visits')::integer<>2 then raise exception 'Attendance aggregate incorrect: %',result;end if;
+ if (result->>'average_minutes')::numeric is distinct from 60 or (result->'days'->0->>'visits')::integer is distinct from 2 then raise exception 'Attendance aggregate incorrect: %',result;end if;
 end$$;
 reset role;
 set local role anon;
