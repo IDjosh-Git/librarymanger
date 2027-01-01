@@ -873,14 +873,9 @@
  }
  :root body[data-account=in] #dashboard button.dashboard-metric{width:100%;text-align:start;cursor:pointer;align-items:start;min-width:0;color:var(--text-primary)!important;background:var(--surface-card)!important;border:1px solid var(--border-default)!important;border-radius:16px!important}
  :root body[data-account=in] #dashboard button.dashboard-metric:is(:hover,:focus-visible){border-color:var(--text-accent)!important;background:var(--surface-selected)!important}
- :root body[data-account=in] #workspaceCommand{min-width:44px;min-height:44px}
- :root body #workspaceCommandDialog{box-sizing:border-box;width:min(640px,calc(100% - 32px));max-height:85dvh;padding:20px;border-radius:20px;border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);overflow:auto}
- :root body #workspaceCommandDialog::backdrop{background:color-mix(in srgb,var(--palette-dark) 36%,transparent);backdrop-filter:blur(6px)}
- #workspaceCommandDialog .command-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
- #workspaceCommandDialog .command-head h2{margin:0;font-size:1.2rem}
- #workspaceCommandDialog input{width:100%;min-height:44px;box-sizing:border-box}
- #workspaceCommandResults{display:grid;gap:8px;margin-top:12px}
- #workspaceCommandResults button{width:100%;text-align:start;min-height:44px;background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border-default)}
+ :root body[data-account=in] #commandBackdrop:not([hidden]){backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ :root body[data-account=in] #commandBackdrop .command-dialog{border-radius:20px!important;max-height:85dvh;overflow:auto}
+ :root body[data-account=in] #commandList button[data-v87-command]{min-height:44px;text-align:start;color:var(--text-primary);overflow-wrap:anywhere}
 }
 @layer lm-intelligence{
  @media(min-width:900px){
