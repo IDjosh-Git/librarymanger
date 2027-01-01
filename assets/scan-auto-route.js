@@ -22,7 +22,7 @@
  function payload(row,owner,stamp=new Date()){
   const val=value=>String(value??'').trim();
   const nullable=value=>val(value)||null;
-  return {user_id:owner,record_id:row.saveRecordId,source_signature:row.sourceSignature||null,
+  return {user_id:owner,record_id:row.saveRecordId,source_signature:row.sourceSignature||null,scan_session_id:row.scanSessionId||null,
    scan_date:stamp.toLocaleDateString(),scan_time:stamp.toLocaleTimeString(),barcode:(ids?.valid(row.barcode)?ids.normalize(row.barcode):val(row.barcode).replace(/[^\dA-Za-z]/g,'')),
    title:nullable(row.title),authors:nullable(row.authors),publisher:nullable(row.publisher),
    publication_year:nullable(row.publication_year),language:nullable(row.language),pages:nullable(row.pages),
