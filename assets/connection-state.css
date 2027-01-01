@@ -8,5 +8,5 @@
 .lm-connection-dialog button:disabled{opacity:.65;cursor:wait}
 .lm-connection-dialog .lm-connection-status{margin:var(--lm-space-3,12px) 0 0;min-height:1.5em;font-size:.875rem}
 
-.lm-update-notice{position:fixed;inset:auto 12px 12px auto;z-index:9997;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100% - 24px));padding:12px;border:1px solid var(--app-brand-border,GrayText);border-radius:12px;background:var(--surface-page,Canvas);color:var(--text-primary,CanvasText);box-shadow:0 4px 18px #0002;font-size:.875rem}
+.lm-update-notice{position:fixed;inset:auto 12px 12px auto;z-index:9997;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100% - 24px));padding:12px;border:1px solid var(--app-brand-border,GrayText);border-radius:12px;background:var(--surface-page,Canvas);color:var(--text-primary,CanvasText);box-shadow:0 4px 18px var(--tone-neutral-l0-c0-a3333);font-size:.875rem}
 .lm-update-notice button{min-height:44px;flex-shrink:0;border-radius:8px;background:var(--library-action,ButtonFace);color:var(--library-action-text,ButtonText)}
