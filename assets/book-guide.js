@@ -175,12 +175,14 @@ function authNotice(){
  addMessage('assistant','Sign in on the Library Manager homepage to use this assistant. Conversations are saved to your account.');
  $('bookGuideSend').disabled=true;
 }
+function requestDeadline(ms,parent){const controller=new AbortController(),abort=()=>controller.abort();if(parent?.aborted)abort();else parent?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,ms);return {signal:controller.signal,dispose(){clearTimeout(timer);parent?.removeEventListener('abort',abort)}}}
 async function cloudRequest(method,path,payload,{signal,onDelta,onReset}={}){
  if(!activeSession?.access_token)throw Error('Sign in with your Library Manager account to use the assistant.');
  const headers={'Authorization':'Bearer '+activeSession.access_token};
  if(payload!==undefined)headers['Content-Type']='application/json';
+ const deadline=requestDeadline(signal?55000:60000,signal);try{
  let response;
- try{response=await fetch(path,{method,headers,cache:'no-store',...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(55000)]):AbortSignal.timeout(60000)});}
+ try{response=await fetch(path,{method,headers,cache:'no-store',...(payload===undefined?{}:{body:JSON.stringify(payload)}),signal:deadline.signal});}
  catch(e){if(signal?.aborted)throw e;const error=Error('Could not connect to your account.');error.code='AI_CLOUD_UNAVAILABLE';throw error;}
  let data;
  if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson')&&response.body){
@@ -197,6 +199,7 @@ async function cloudRequest(method,path,payload,{signal,onDelta,onReset}={}){
   error.code=data.code||'AI_REQUEST_FAILED';error.userSaved=data.userSaved===true;throw error;
  }
  return data;
+ }finally{deadline.dispose()}
 }
 async function loadCloud(){
  if(!ready)init();if(!activeSession?.user?.id){authNotice();return;}
@@ -234,7 +237,7 @@ async function loadCloud(){
 function setSession(next){
  const oldId=cloudUser,nowId=next?.user?.id||null;
  activeSession=next?.user?.id&&next?.access_token?next:null;
- if(ready){$('bookGuideAdminInsights').hidden=true;$('bookGuideProviderQuota').hidden=true;}
+ if(ready&&(!next?.user||oldId!==nowId)){$('bookGuideAdminInsights').hidden=true;$('bookGuideProviderQuota').hidden=true;}
  cloudUser=activeSession?.user?.id||null;
  if(oldId!==cloudUser){activeRequest?.abort();activeRequest=null;activeThreadId=null;chatEpoch++;cloudLoaded=false;cloudLoading=null;busy=false;
   latestThreads=[];aiSamples=[];if(ready){renderThreads([]);renderPerformance();$('bookGuideHistoryStatus').textContent='';$('bookGuideMetricsHistory').textContent='No historical data loaded.';$('bookGuideDiagnosticsStatus').textContent='No checks run on this device.';$('bookGuideQuotaStatus').textContent='No provider checks run.';$('bookGuideGroqQuota').textContent='No Groq generation headers observed.';$('bookGuideSend').disabled=true;$('bookGuideInput').value='';fitComposer();clearChatView();}
@@ -267,11 +270,12 @@ async function exportConversation(thread){
 const quotaCount=x=>Number.isSafeInteger(x)&&x>=0?x.toLocaleString():'not reported';
 async function runDiagnostics(){
  if(!cloudUser)return;const owner=cloudUser,el=$('bookGuideDiagnosticsStatus'),button=$('bookGuideDiagnosticsRun');button.disabled=true;el.textContent='Checking this device and account…';
- const get=async path=>{const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();return r.json()};
+ const get=async path=>{const deadline=requestDeadline(5000);try{const r=await fetch(path,{cache:'no-store',signal:deadline.signal});if(!r.ok)throw Error();return await r.json()}finally{deadline.dispose()}};
  try{
   const local=document.querySelector('meta[name="lm-release"]')?.content||'',standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const [release,worker,account]=await Promise.allSettled([get('/release.json'),navigator.serviceWorker?.controller?get('/__lm_worker_release'):Promise.reject(Error('No controlling worker')),cloudRequest('GET','/api/library-ai-history?diagnostics=1')]);
   if(owner!==cloudUser)return;
+  $('bookGuideProviderQuota').hidden=!(account.status==='fulfilled'&&account.value.authenticated===true&&account.value.role==='admin'&&document.body.dataset.role==='admin');
   const version=release.status==='fulfilled'&&release.value.release===local&&release.value.assetVersion===local?'current':'not verified';
   const control=worker.status==='fulfilled'&&worker.value.release===local?'current':navigator.serviceWorker?.controller?'version not confirmed':'not controlling this tab';
   const checks=account.status==='fulfilled'&&account.value.authenticated===true?account.value.checks.map(x=>x.name+': '+(x.passed?'read passed':'read failed')).join(' · '):'authenticated connection unavailable';
