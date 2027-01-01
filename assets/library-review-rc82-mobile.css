@@ -140,7 +140,7 @@
   background:var(--app-brand-soft,var(--theme-surface-soft,var(--lm65-surface)));
 }
 #review .review-save-instructions {min-width:0;line-height:1.45;}
-#review .review-save-instructions strong {color:var(--text-accent);}
+#review .review-save-instructions strong {}
 #review .review-approve-button,
 #review #reviewSaveCorrected {
   border:1px solid var(--border-strong)!important;
