@@ -99,7 +99,7 @@ async function run(){
   // registration here so the no-worker fallback is exercised on every engine.
   const updateContext=await browser.newContext({serviceWorkers:'block'});
   let remoteRelease='a'.repeat(32),loadedRelease=remoteRelease,loads=0;
-  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v89-2"></script></body>'})});
+  await updateContext.route('**/update-fixture.html',route=>{loads++;loadedRelease=remoteRelease;return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="lm-release" content="'+loadedRelease+'"><body><script>window.fixtureBusy=true;window.LibraryUpdateCanReload=()=>!window.fixtureBusy;Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true});</script><script src="/assets/pwa-install.js?v=v811"></script></body>'})});
   await updateContext.route('**/release.json',route=>route.fulfill({json:{release:remoteRelease}}));
   const updatePage=await updateContext.newPage();
   await updatePage.goto(origin+'/update-fixture.html');remoteRelease='b'.repeat(32);
@@ -270,9 +270,10 @@ async function run(){
     await page.locator('#dashboardPersonalize summary').click();
    }
    const threadId='22222222-2222-4222-8222-222222222222',otherId='33333333-3333-4333-8333-333333333333';
-   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}],fixturePresets=[];
+   let fixtureThreads=[{id:threadId,title:'First fixture conversation'},{id:otherId,title:'Second fixture conversation'}],fixturePresets=[],fixtureShortcuts=null;
    await page.route('**/api/library-ai-history*',async route=>{
     const u=new URL(route.request().url()),id=u.searchParams.get('thread'),thread=fixtureThreads.find(t=>t.id===id);
+    if(u.searchParams.get('shortcuts')==='1'){if(route.request().method()==='PATCH')fixtureShortcuts=route.request().postDataJSON().shortcuts;return route.fulfill({json:{shortcuts:fixtureShortcuts}})}
     if(u.searchParams.get('presets')==='1'){if(route.request().method()==='PATCH')fixturePresets=route.request().postDataJSON().presets;return route.fulfill({json:{presets:fixturePresets}})}
     if(route.request().method()==='PATCH'){const patch=route.request().postDataJSON();fixtureThreads=fixtureThreads.map(t=>t.id===id?{...t,...patch}:t);return route.fulfill({json:{thread:fixtureThreads.find(t=>t.id===id)}})}
     if(u.searchParams.get('metrics')==='1')return route.fulfill({json:{count:2,completed:1,failed:1,p95Ms:250,tokens:42,tokenSamples:1,capped:false}});
@@ -313,7 +314,7 @@ async function run(){
     const geometry=await page.locator('#commandBackdrop .command-dialog').evaluate(el=>{const r=el.getBoundingClientRect(),body=el.querySelector('.v810-command-body');return {width:r.width,x:r.x,viewport:innerWidth,columns:getComputedStyle(body).gridTemplateColumns.split(' ').length,overflow:el.scrollWidth-el.clientWidth}});
     assert(geometry.x>=-2&&geometry.width<=width+2&&geometry.overflow<=3,'V810 search geometry '+JSON.stringify(geometry));assert.equal(geometry.columns,width<768?1:2);
     await page.locator('[data-search-category="books"]').click();await page.locator('#commandSearch').fill('Validation Copy');
-    if(role==='admin'){await page.locator('#commandList [data-result-kind="books"]').first().waitFor();assert((await page.locator('#commandList').textContent()).includes('Validation Copy'));await page.locator('#commandSearch').press('ArrowDown');assert.equal(await page.locator('#commandList .v810-key-selected').count(),1);}else{assert.equal(await page.locator('#commandList [data-result-kind="books"]').count(),0);}
+    if(role==='admin'){await page.locator('#commandList [data-result-kind="books"]').first().waitFor();assert((await page.locator('#commandList').textContent()).includes('Validation Copy'));await page.locator('#commandSearch').press('ArrowDown');assert.equal(await page.locator('#commandList .v810-key-selected').count(),1);}else{await page.locator('#commandList [data-result-kind="books"]').first().waitFor();assert((await page.locator('#commandList').textContent()).includes('available to borrow'));assert(!(await page.locator('#commandList').textContent()).includes('physical copies'));}
     if(width===1440||width===390)await visual(page,role+'-search-studio-'+width);
     await page.keyboard.press('Escape');assert(await page.locator('#commandBackdrop').isHidden());
    }
@@ -336,6 +337,15 @@ async function run(){
      await page.locator('#inventoryFiltersCancel').click();assert(await page.locator('#columnFiltersPanel').isHidden());
     }
     await page.setViewportSize({width:1440,height:900});await page.locator('[data-tab="dashboard"]:visible').first().click();
+   }
+   await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');
+   if(role==='admin'){
+    for(const module of ['review','scanned','notifications','history','attendance']){
+     await page.locator('[data-tab="'+module+'"]:visible').first().click();await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());
+     const draft=page.locator('#moduleFilterFields input,#moduleFilterFields select').first();const original=await draft.inputValue();await page.locator('#moduleFilterReset').click();await page.locator('#moduleFilterCancel').click();assert(await page.locator('#moduleFilterDialog').isHidden());
+     await page.locator('[data-module-filter="'+module+'"]').click();assert.equal(await page.locator('#moduleFilterFields input,#moduleFilterFields select').first().inputValue(),original);await page.locator('#moduleFilterApply').click();assert(await page.locator('#moduleFilterDialog').isHidden());
+    }
+    await page.locator('[data-tab="dashboard"]:visible').first().click();
    }
    console.log('V810 search and filter studio passed',role);
    console.log('AI LAUNCHER',JSON.stringify({role,...launcher}));

@@ -1,0 +1,1 @@
+alter table public.library_manager_preferences add column if not exists search_shortcuts jsonb check (search_shortcuts is null or (jsonb_typeof(search_shortcuts)='object' and octet_length(search_shortcuts::text)<=4096));
