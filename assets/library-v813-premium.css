@@ -43,7 +43,7 @@
  :root body #libraryArea .panel :is(.dashboard-card-heading,.scanned-data-heading,.inventory-panel-heading,.vl-card-heading){gap:10px!important}
  :root body #libraryArea .panel :is(.inventory-options,.toolbar,.notification-controls,.scanned-filters,.vl-filter-grid){gap:12px!important}
  :root body #libraryArea .panel :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px}
- :root body #dashboard .dashboard-hero{margin-top:16px!important}
+ :root body #dashboard>.dashboard-hero{margin-top:0!important;order:-1!important}
  :root body #dashboard .overview-toolbar{margin-bottom:10px!important}
  :root body #dashboard #dashboardPersonalize>summary{display:flex;align-items:center;gap:8px;min-height:44px}
  :root body #inventory .inventory-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
