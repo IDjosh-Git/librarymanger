@@ -8,9 +8,9 @@ const source=fs.readFileSync(path.join(__dirname,'../api/book-chat.js'),'utf8');
 const routing=require('../lib/library-ai-routing.cjs');
 
 async function exercise(scenario){
- const requests=[],events=[],writes=[],logs=[],headers={};
+ const requests=[],events=[],writes=[],logs=[],headers={},metrics=[];
  let status=200,body,ended=false,close,externalLookups=0;
- const cloud={authenticate:async()=>({id:'fixture',role:'user'}),ensureThread:async()=>({id:'fixture-thread'}),messages:async()=>[],knowledge:async()=>[],matchKnowledge:()=>[],insertUserMessage:async()=>writes.push('user'),insertAssistantMessage:async(_,__,answer)=>writes.push(answer.reply)};
+ const cloud={storeMetrics:async(_,status,performance,usage)=>metrics.push({status,performance,usage}),authenticate:async()=>({id:'fixture',role:'user'}),ensureThread:async()=>({id:'fixture-thread'}),messages:async()=>[],knowledge:async()=>[],matchKnowledge:()=>[],insertUserMessage:async()=>writes.push('user'),insertAssistantMessage:async(_,__,answer)=>writes.push(answer.reply)};
  const modules={
   '../lib/library-ai-cloud.cjs':cloud,
   '../lib/library-ai-context.cjs':{APP_CAPABILITIES:'Fixture',referencesWeekly:()=>scenario==='weekly',loadSpotlight:async()=>({book:{title:'Fixture'}}),directWeeklyQuestion:()=>true,answerWeekly:()=> 'Featured: Fixture'},
@@ -37,7 +37,7 @@ async function exercise(scenario){
  vm.runInNewContext(source,{module,require:k=>{if(!Object.hasOwn(modules,k))throw Error('Unexpected dependency');return modules[k]},process:{env:{GROQ_API_KEY:'fixture',GEMINI_API_KEY:'fixture',OPENROUTER_API_KEY:'fixture'}},fetch,AbortController,AbortSignal,URL,console:{info:(...args)=>logs.push(args)}});
  const res={setHeader:(key,value)=>headers[key]=value,on:(type,fn)=>{if(type==='close')close=fn},get writableEnded(){return ended},write:line=>events.push(JSON.parse(line)),end:()=>{ended=true},status:code=>{status=code;return res},json:value=>{body=value;ended=true;return res}};
  await module.exports({method:'POST',headers:{},body:{question:'Explain photosynthesis',stream:true}},res);
- return {requests,events,writes,logs,headers,status,body,externalLookups};
+ return {requests,events,writes,logs,headers,status,body,externalLookups,metrics};
 }
 test('general question streams deltas then final only after saved reply',async()=>{
  const r=await exercise('success');
@@ -45,7 +45,7 @@ test('general question streams deltas then final only after saved reply',async()
  assert.deepEqual(r.events.map(x=>x.type),['delta','delta','final']);
  assert.deepEqual(r.writes,['user','Fixture reply']);
  assert.equal(r.events.at(-1).data.cloud,true);
- assert.equal(r.events.at(-1).data.reply,'Fixture reply');
+ assert.equal(r.events.at(-1).data.reply,'Fixture reply');assert.equal(r.metrics.length,1);assert.equal(r.metrics[0].status,200);assert.equal(r.metrics[0].performance.providerAttempts,1);
  assert.match(r.headers['Content-Type'],/ndjson/);
  const timing=JSON.parse(r.logs.find(x=>x[0]==='library-ai-response')[1]);
  assert.equal(timing.providerAttempts,1);assert.equal(timing.streamed,true);assert.ok(Number.isFinite(timing.firstDeltaMs));

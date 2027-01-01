@@ -22,14 +22,14 @@
   notice.querySelector('span').textContent=blocked?'Update ready. Finish your work before refreshing.':'New version ready. Updating Library Manager…';
   notice.querySelector('button').disabled=busy()||workerReady!==pendingRelease;
   if(blocked||workerReady!==pendingRelease)return;
-  try{if(sessionStorage.getItem('lm-reload-attempt')===pendingRelease){notice.querySelector('span').textContent='Update available. Reopen the app if the new version has not loaded.';return;}sessionStorage.setItem('lm-reload-attempt',pendingRelease)}catch{}
+  try{if(!manual&&sessionStorage.getItem('lm-reload-attempt')===pendingRelease){notice.querySelector('span').textContent='Update available. Reopen the app if the new version has not loaded.';return;}sessionStorage.setItem('lm-reload-attempt',pendingRelease)}catch{}
   reloading=true;location.reload();
  }
  async function checkRelease(){
   if(!validRelease(release)||checkingRelease||document.hidden||navigator.onLine===false||reloading)return;
   checkingRelease=true;
   try{const r=await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(!r.ok)return;const remote=(await r.json()).release;
-   if(!validRelease(remote)||remote===release){pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
+   if(!validRelease(remote)||remote===release){if(remote===release)try{sessionStorage.removeItem('lm-reload-attempt')}catch{}pendingRelease=null;document.getElementById('lm-update-notice')?.remove();return;}
    pendingRelease=remote;
    if(registration){try{await registration.update()}catch{}workerReady=await workerVersion();}
    else if(!registering&&(!sw?.controller||registeredOnce))workerReady=sw?.controller?await workerVersion():remote;

@@ -980,7 +980,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <script src="assets/automation-centre.js?v=6.0.0-rc99"></script>
 <script src="assets/operations-integration.js?v=6.0.0-rc99"></script>
 <script src="assets/member-reservations.js?v=6.0.0-rc19"></script>
-<script src="assets/daily-visit-register.js?v=6.0.0-rc99"></script>
+<script src="assets/daily-visit-register.js?v=v89"></script>
 <script src="assets/lending-catalogue.js?v=5.46.0"></script>
 <script src="assets/inventory-display.js?v=2"></script>
 <script>
@@ -1921,7 +1921,7 @@ function renderBooks(){
  renderPager('bookPager',bookPage,pages,p=>{bookPage=p;renderBooks();$('bookTable').scrollIntoView({block:'start',behavior:'smooth'})});
 }
 
-let dashboardPrefOwner=null,dashboardPrefSequence=0,dashboardPrefSave=Promise.resolve();
+let dashboardPrefOwner=null,dashboardPrefSequence=0,dashboardPrefSave=Promise.resolve(),dashboardPrefPending=0;
 async function syncDashboardPreferences(){const owner=session?.user?.id;if(!owner||!isAdmin()||dashboardPrefOwner===owner)return;dashboardPrefOwner=owner;const seq=dashboardPrefSequence;try{const r=await fetch('/api/library-ai-history?preferences=1',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(session?.user?.id!==owner||seq!==dashboardPrefSequence)return;if(data.dashboard){localStorage.setItem('lm-dashboard-v88:'+owner,JSON.stringify(data.dashboard));renderDashboard()}$('dashboardSyncStatus').textContent='Synced.'}catch{if(session?.user?.id===owner){dashboardPrefOwner=null;$('dashboardSyncStatus').textContent='Local preferences only; cloud unavailable.'}}}
 function dashboardPreferences(){
  const defaults={days:7,growth:true,activity:true,insights:true};if(!session?.user?.id||!isAdmin())return defaults;
@@ -1934,7 +1934,7 @@ function saveDashboardPreferences(reset=false){
  try{localStorage.setItem('lm-dashboard-v88:'+session.user.id,JSON.stringify(reset?{days:7,growth:true,activity:true,insights:true}:p))}catch{if(reset){$('dashboardPeriod').value='7';document.querySelectorAll('[data-dashboard-widget]').forEach(el=>el.checked=true)}}
  const owner=session.user.id,token=session.access_token,seq=++dashboardPrefSequence,desired=reset?{days:7,growth:true,activity:true,insights:true}:p;
  $('dashboardSyncStatus').textContent='Saving…';
- dashboardPrefSave=dashboardPrefSave.catch(()=>{}).then(async()=>{try{const r=await fetch('/api/library-ai-history?preferences=1',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({dashboard:desired}),cache:'no-store'});if(!r.ok)throw Error();if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Synced.'}catch{if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Saved locally; cloud unavailable.'}});
+ dashboardPrefPending++;dashboardPrefSave=dashboardPrefSave.catch(()=>{}).then(async()=>{try{const r=await fetch('/api/library-ai-history?preferences=1',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({dashboard:desired}),cache:'no-store'});if(!r.ok)throw Error();if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Synced.'}catch{if(session?.user?.id===owner&&seq===dashboardPrefSequence)$('dashboardSyncStatus').textContent='Saved locally; cloud unavailable.'}finally{dashboardPrefPending--}});
  renderDashboard()
 }
 function renderDashboard(){
@@ -5545,7 +5545,7 @@ $("forgotPassword").onclick=showAccessRecovery;$("resendConfirmation").onclick=r
 $("signOut").onclick=signOut;$("roleGateSignOut").onclick=signOut;$('roleGateRetry').onclick=async()=>{if(await ensureMemberRole())await reloadAll()};$("reload").onclick=reloadAll;$("reloadLoans").onclick=reloadAll;
 $("bookTable").addEventListener("focusout",async e=>{let c=e.target.closest('[contenteditable][data-field="shelf_location"]');if(!c||!session?.user)return;let val=c.innerText.trim();let upd={shelf_location:val||null,updated_at:new Date().toISOString()};let {data,error}=await sb.from(BOOKS).update(upd).eq("record_id",c.dataset.book).select("*").single();if(error)msg(error.message,"err");else{let b=books.find(x=>x.record_id===c.dataset.book);if(b)books=books.map(x=>x.record_id===b.record_id?{...x,[c.dataset.field]:val}:x);msg("Book updated.","ok")}});
 setInterval(()=>{if(session?.user&&!document.hidden)renderNotifications()},60_000);
-window.LibraryUpdateCanReload=()=>!(batchActive||batchSaving||batchZipLoading||batchExcelLoading||scanJournalPreparing||scanJobId||scanResumeJob||scanQueueActive()||reviewSaveTimer||reviewCardJobs.size||autoCommitTask||isbnAutoJob||reviewExportBusy||editingRecordId||window.LibraryBookGuide?.isBusy?.()||window.LibraryDailyVisits?.isBusy?.());
+window.LibraryUpdateCanReload=()=>!(batchActive||batchSaving||batchZipLoading||batchExcelLoading||scanJournalPreparing||scanJobId||scanResumeJob||scanQueueActive()||reviewSaveTimer||reviewCardJobs.size||autoCommitTask||isbnAutoJob||reviewExportBusy||dashboardPrefPending||editingRecordId||window.LibraryBookGuide?.isBusy?.()||window.LibraryDailyVisits?.isBusy?.());
 function scanQueueActive(){return !!(batchQueue.length||scanJournalWrites.size||scanResumeRestoring)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.user){if(reviewSaveTimer)clearTimeout(reviewSaveTimer);reviewSaveTimer=null;persistReviewDraft(session.user.id,reviewDraftVersion)}else if(session?.user)reloadAll({background:true,force:!!document.querySelector('#shelfScan.panel.active')})});
 window.addEventListener('focus',()=>{if(session?.user&&document.querySelector('#shelfScan.panel.active'))void reloadAll({background:true,force:true})});
@@ -5575,7 +5575,7 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
 })();
 })();
 </script>
-<script defer src="/assets/pwa-install.js?v=v89"></script>
+<script defer src="/assets/pwa-install.js?v=v89-2"></script>
 <script defer src="assets/ux-refinement.js?v=rc65"></script><script src="assets/account-settings-rc89.js?v=v83-6"></script>
 </body>
 </html>

@@ -199,5 +199,5 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&currentPage==='attendance'&&role==='admin')void loadAdmin(report.page||1)});
     setInterval(()=>{if(uid&&role==='user'&&currentPage==='dailyLog'&&!document.hidden&&active()&&$('vlElapsed'))$('vlElapsed').textContent=elapsed(active().checked_in_at)},60000);
   }
-  root.LibraryDailyVisits={init,setContext,onTab,clear,displayTime,displayDate,todayWat,elapsed,csvCell};
+  root.LibraryDailyVisits={init,setContext,onTab,clear,displayTime,displayDate,todayWat,elapsed,csvCell,isBusy:()=>busy};
 })(window);
