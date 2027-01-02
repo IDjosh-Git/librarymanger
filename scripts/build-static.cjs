@@ -79,6 +79,17 @@ function deferWorkspace(html,read,emit,release){
  html=html.replace(anchor,anchor+'\n'+tags);
  return {html,mainName,mainBytes:Buffer.byteLength(code),scriptOrder:ordered.map(s=>s.name)};
 }
+// Inline only the small synchronous, local bootstrap units, preserving their
+// separate execution scopes and order. The same release hash covers their bytes.
+function inlineBootstrap(html,read){
+ const allowed=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js']);
+ return html.replace(/<script src="(\\/?assets\\/[^"]+\\.js(?:\\?[^"]*)?)"><\\/script>/g,(tag,url)=>{
+  const name=pathFromUrl(url);if(!allowed.has(path.basename(name)))return tag;
+  const code=read(name);
+  if(/<\\/script/i.test(code)||/document\\.currentScript/.test(code))throw Error('Unsafe inline bootstrap '+name);
+  return '<script data-lm-inline="'+name+'">\\n'+code+'\\n</script>';
+ });
+}
 function build(root,output){
  const rootPath=path.resolve(root),out=path.resolve(output);
  if(out!==path.join(rootPath,'dist'))throw Error('Output must be the project dist directory.');
@@ -120,6 +131,7 @@ function build(root,output){
   }
   // The system fallback is stable and avoids an external font download or late font swap.
   built=built.replace(/<link href="https:\/\/fonts\.googleapis\.com\/[^"]+" rel="stylesheet">/g,'').replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"(?: crossorigin)?>/g,'');
+  built=inlineBootstrap(built,p=>fs.readFileSync(path.join(out,p),'utf8'));
   fs.writeFileSync(path.join(out,page),versionHtml(built,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles,critical,workspace:workspace&&{mainName:workspace.mainName,mainBytes:workspace.mainBytes,scriptOrder:workspace.scriptOrder},sourceHtmlBytes:Buffer.byteLength(html),outputHtmlBytes:Buffer.byteLength(built)});
  }
@@ -139,4 +151,4 @@ function build(root,output){
  return report;
 }
 if(require.main===module){const root=path.resolve(__dirname,'..');console.log(JSON.stringify(build(root,path.join(root,'dist')),null,2));}
-module.exports={bundlePage,eligible,build,scaleTypography,scaleHtmlTypography,deferWorkspace};
+module.exports={bundlePage,eligible,build,scaleTypography,scaleHtmlTypography,deferWorkspace,inlineBootstrap};
