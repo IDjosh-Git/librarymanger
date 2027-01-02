@@ -129,7 +129,7 @@ function build(root,output){
  const existing=[...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
  // Only the small public bootstrap set is installed eagerly. All other versioned
  // public assets retain safe on-demand caching in the service worker.
- for(const asset of ['/assets/library-published-fallback.js','/assets/library-theme-presets.js','/assets/library-branding.js','/assets/library-loader.js','/assets/pwa-install.js','/assets/icons.svg'])startupAssets.add(asset);
+ for(const asset of ['/assets/library-published-fallback.js','/assets/library-theme-presets.js','/assets/library-branding.js','/assets/library-loader.js','/assets/library-modal-experience.js','/assets/pwa-install.js','/assets/icons.svg'])startupAssets.add(asset);
  const cached=[...startupAssets].map(url=>versionAsset(url,release));
  fs.writeFileSync(path.join(out,'asset-budget.json'),JSON.stringify(report,null,2));
  sw=sw.replace(match[0],'const LOCAL='+JSON.stringify(cached)+';');

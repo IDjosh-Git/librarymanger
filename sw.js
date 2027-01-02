@@ -17,6 +17,7 @@ const LOCAL=[
  '/assets/library-color-tokens.css?v=rc79',
  '/assets/library-v813-premium.css?v=1',
  '/assets/library-v813-experience.js?v=1',
+ '/assets/library-modal-experience.js?v=1',
  '/assets/library-loader.js?v=1',
  '/assets/library-workspace-assets.js?v=1',
  '/assets/feature-scripts.js?v=1',
