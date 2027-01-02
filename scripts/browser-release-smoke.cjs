@@ -449,6 +449,17 @@ async function run(){
    await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){
     await page.locator('#workspaceNavigation [data-tab="dashboard"]').click();
+    // V826.3: incremental observers must preserve new/updated messages and disclosures.
+    await page.evaluate(()=>{const node=document.createElement('div');node.id='lmIncrementalObserverFixture';node.className='dashboard-surface';node.innerHTML='<p class="dashboard-chart-note" id="lmObserverNote">Short note</p><details><summary>New disclosure</summary><p>Details</p></details>';document.getElementById('dashboard').append(node)});
+    const note=page.locator('#lmObserverNote'),toggle=page.locator('#lmIncrementalObserverFixture .compact-insight-toggle'),newDisclosure=page.locator('#lmIncrementalObserverFixture summary');
+    await newDisclosure.locator(':scope > .lm-disclosure-icon').waitFor({state:'attached'});
+    await note.evaluate(el=>el.textContent='A long dynamic note. '.repeat(9));
+    await toggle.waitFor({state:'attached'});assert.equal(await toggle.count(),1);
+    await toggle.evaluate(el=>el.click());assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await note.evaluate(el=>el.textContent='Short again');await page.waitForFunction(()=>document.querySelector('#lmIncrementalObserverFixture .compact-insight-toggle')?.hidden===true);
+    await note.evaluate(el=>el.textContent='Another long dynamic note. '.repeat(9));await page.waitForFunction(()=>document.querySelector('#lmIncrementalObserverFixture .compact-insight-toggle')?.hidden===false);
+    assert.equal(await toggle.count(),1);assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await newDisclosure.locator(':scope > .lm-disclosure-icon').count(),1);
+    await page.locator('#lmIncrementalObserverFixture').evaluate(el=>el.remove());console.log('V826.3 incremental workspace observers passed');
     for(const width of [320,390,1024,1440,1920,2560]){
      await page.setViewportSize({width,height:900});
      const cards=await page.locator('#dashboard .dashboard-metric').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {h:r.height,w:r.width,gradient:c.backgroundImage,contained:[...el.children].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})}}));

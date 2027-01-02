@@ -26,7 +26,8 @@
     '#dashboard .dashboard-surface .dashboard-status-message',
     '.public-settings-card .form-help'
   ].join(',');
-  let sequence=0,queued=false;
+  let sequence=0,queued=false,fullRefresh=false;
+  const dirty=new Set();
   function check(el){
     if(!(el instanceof HTMLElement)||el.closest('button,summary,label,[contenteditable="true"]'))return;
     const value=(el.textContent||'').trim();
@@ -48,7 +49,8 @@
     }
     if(!button||!button.classList.contains('compact-insight-toggle'))return;
     if(!long){
-      button.hidden=true;el.classList.add('is-expanded');
+      if(!button.hidden)button.hidden=true;
+      if(!el.classList.contains('is-expanded'))el.classList.add('is-expanded');
     }else if(button.hidden){
       button.hidden=false;el.classList.remove('is-expanded');
       button.setAttribute('aria-expanded','false');
@@ -61,10 +63,19 @@
   function refresh(){
     queued=false;
     const root=document.querySelector('#libraryArea');
-    if(!root)return;
-    root.querySelectorAll(targets).forEach(check);
+    if(!root){dirty.clear();fullRefresh=false;return}
+    const candidates=fullRefresh?root.querySelectorAll(targets):[...dirty];
+    dirty.clear();fullRefresh=false;
+    for(const el of candidates)if(root.contains(el)&&el.matches(targets))check(el);
   }
   function schedule(){if(queued)return;queued=true;requestAnimationFrame(refresh)}
+  function requestFullRefresh(){fullRefresh=true;schedule()}
+  function collect(node){
+    const el=node.nodeType===1?node:node.parentElement;
+    if(!el||el.closest('.compact-insight-toggle'))return;
+    const parent=el.closest(targets);if(parent)dirty.add(parent);
+    if(node.nodeType===1)for(const item of el.querySelectorAll(targets))dirty.add(item);
+  }
   function init(){
     const root=document.querySelector('#libraryArea');if(!root)return;
     root.addEventListener('click',e=>{
@@ -81,12 +92,19 @@
       button.querySelector('.compact-insight-label').textContent=expanded?'Show less':'Read more';
     });
     const observer=new MutationObserver(changes=>{
-      // Existing queue and inventory rendering adds DOM nodes. Update only after those changes.
-      if(changes.some(c=>c.type==='childList' || (c.type==='characterData' && c.target.parentElement?.matches(targets))))schedule();
+      // Refresh only affected messages, not every hidden workspace section on
+      // unrelated mutations. New subtrees are inspected once and deduplicated.
+      for(const change of changes){
+        const el=change.target.nodeType===1?change.target:change.target.parentElement;
+        if(!el||el.closest('.compact-insight-toggle'))continue;
+        const parent=el.closest(targets);if(parent)dirty.add(parent);
+        for(const node of change.addedNodes)collect(node);
+      }
+      if(dirty.size)schedule();
     });
     observer.observe(root,{subtree:true,childList:true,characterData:true});
-    refresh();
-    window.LibraryCompactInsights={refresh:schedule};
+    fullRefresh=true;refresh();
+    window.LibraryCompactInsights={refresh:requestFullRefresh};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
