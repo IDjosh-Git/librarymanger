@@ -387,6 +387,27 @@ async function run(){
    await page.waitForTimeout(100);
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
+   // V823 full-width enclosure on large monitors, no sidebar collection duplicate.
+   assert.equal(await page.locator('#workspaceNavigation [data-tab="collectionOverview"]').count(),0);
+   for(const width of [1440,1920,2560]){
+    await page.setViewportSize({width,height:900});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    const wide=await page.locator('#mainContent>.layout').evaluate(el=>{const r=el.getBoundingClientRect(),s=document.getElementById('accountCard').getBoundingClientRect(),w=document.getElementById('libraryArea').getBoundingClientRect(),c=getComputedStyle(el);return {left:r.left,right:innerWidth-r.right,width:r.width,viewport:innerWidth,sidebar:s.width,workspace:w.width,background:c.backgroundImage,border:parseFloat(c.borderLeftWidth),overflow:document.documentElement.scrollWidth-innerWidth}});
+    assert(wide.left>=20&&wide.left<=60&&Math.abs(wide.left-wide.right)<=3&&wide.width>=width-120&&wide.sidebar>=230&&wide.workspace>0&&wide.border===1&&wide.background.includes('gradient')&&wide.overflow<=3,'V823 wide workspace '+JSON.stringify(wide));
+    if(width===1920)await visual(page,role+'-v823-wide-workspace');
+   }
+   await page.setViewportSize({width:1440,height:900});
+   if(role==='admin'){
+    await page.locator('#workspaceNavigation [data-tab="dashboard"]').click();
+    for(const width of [320,390,1024,1440,1920,2560]){
+     await page.setViewportSize({width,height:900});
+     const cards=await page.locator('#dashboard .dashboard-metric').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {h:r.height,w:r.width,gradient:c.backgroundImage,contained:[...el.children].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})}}));
+     assert(cards.length===4&&cards.every(c=>c.h>=44&&c.h<=125&&c.w>0&&c.gradient.includes('gradient')&&c.contained),'V823 compact KPI '+JSON.stringify({width,cards}));
+     if(width===390||width===1920)await visual(page,'admin-v823-kpis-'+width);
+    }
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('#collectionOverviewLink').click();await page.locator('#collectionOverview.active').waitFor({state:'visible'});await page.locator('#collectionOverview [data-gotab="dashboard"]').click();
+   }
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    // V821: exercise real document scrolling with a long, synthetic workspace.
    // The sticky sidebar must release at its grid boundary, never cover footer.
    await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
