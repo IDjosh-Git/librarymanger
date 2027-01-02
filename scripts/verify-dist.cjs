@@ -38,3 +38,5 @@ assert.match(sw,/lm-app-shell-[^']+-build-[a-f0-9]{16}/);
 assert(fs.existsSync(path.join(dist,'manifest-fallback.webmanifest')));
 assert(!fs.existsSync(path.join(dist,'manifest.webmanifest')),'dynamic manifest must not be shadowed by static output');
 console.log('Static output, source order and cache assets verified.');
+
+for(const [name,budget] of [['library-reading-fallback.jpg',85000],['book-stack-fallback.jpg',26000]]){const a=fs.statSync(path.join(root,'assets',name)).size,b=fs.statSync(path.join(dist,'assets',name)).size;assert(b<a&&b<=budget,name+' public artwork budget');}
