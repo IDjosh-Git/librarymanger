@@ -46,10 +46,7 @@ function criticalCSS(source){
   if(/^@(media|supports|layer|container)\b/i.test(selector))return leading+rule.slice(0,open+1)+process(body)+'}';
   if(selector.startsWith('@')||/[{}]/.test(body))return raw;
   const list=splitSelectors(selector);
-  if(list.length&&!/(?:^|;)\s*--[\w-]+\s*:/.test(body)){
-   const publicArms=list.filter(arm=>!workspaceOnly(arm));
-   if(publicArms.length!==list.length){removed+=list.length-publicArms.length;if(!publicArms.length)return leading;return leading+publicArms.join(',')+'{'+body+'}';}
-  }
+  if(list.length&&list.every(workspaceOnly)&&!/(?:^|;)\s*--[\w-]+\s*:/.test(body)){removed++;return leading;}
   return raw;
  }).join('');}
  return {css:process(source),removed};
