@@ -761,7 +761,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
  <section class="review-workspace-hero lm-workspace-hero"><div class="lm-hero-content"><span class="eyebrow">REVIEW · AUTOMATIC INTAKE</span><h2 id="reviewWorkspaceTitle">Review Studio</h2><p>Verify, enrich and approve books for your catalogue.</p><div class="review-hero-actions lm-hero-actions"><button id="reviewBackToScan" type="button" class="light">← Scan more</button><button id="reviewCloudRefresh" type="button">Refresh queue</button></div></div></section>
  <div class="review-stats" aria-live="polite"><span class="review-stat-pending"><strong id="reviewPendingCount">0</strong> Awaiting review</span><span><strong id="reviewReadyCount">0</strong> Ready to save</span><span><strong id="reviewIncompleteCount">0</strong> Incomplete</span><span class="review-stat-saved"><strong id="reviewSavedAttentionCount">0</strong> Saved corrections</span></div>
  <section class="review-editor-section" aria-label="Pending book corrections">
-  <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve. Use Alt + left/right to change books.</p></div><button type="button" id="v813ReviewToolsJump" class="light" hidden>Search &amp; tools</button></div><details id="reviewQueueTools" class="review-queue-tools lm-review-command" open>
+  <div class="scan-review-heading"><div><h3>Review queue</h3><p>Select, verify and approve. Use Alt + left/right to change books.</p></div><button type="button" id="v813ReviewToolsJump" class="light" hidden>Search &amp; tools</button></div><details id="reviewQueueTools" class="review-queue-tools lm-review-command">
  <summary><span class="lm-command-heading"><svg class="app-icon sm" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg><span><strong>Search, filters &amp; bulk tools</strong><small>Find books and manage your review queue</small></span></span><span class="lm-command-chevron" aria-hidden="true">⌄</span></summary>
  <div class="review-queue-tools-body">
   <div class="lm-command-find" role="group" aria-label="Find and filter pending books">
@@ -5162,8 +5162,7 @@ $("batchResults").addEventListener('change',e=>{
  }else row.multiPhotoStatus='Front cover added. Add a back-cover or title-page photo to check the edition.';
  renderBatch();
 });
-// Start with search visible on every device; never overwrite manual disclosure state on resize.
-$('reviewBulkTools').open=matchMedia('(min-width: 901px)').matches;
+// Search, filters and bulk tools start collapsed on all devices. Native disclosure state is preserved on resize.
 $('reviewCoverClose').addEventListener('click',()=>$('reviewCoverDialog').close());
 $('reviewCoverDialog').addEventListener('close',()=>$('reviewCoverLarge').removeAttribute('src'));
 $("batchResults").addEventListener('click',e=>{

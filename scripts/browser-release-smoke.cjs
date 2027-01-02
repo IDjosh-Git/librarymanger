@@ -481,6 +481,21 @@ async function run(){
     await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
     await page.setViewportSize({width:1440,height:900});
     await page.locator('#review [data-review-view]').click();
+    const reviewToolsDefault=page.locator('#reviewQueueTools'),reviewBulkDefault=page.locator('#reviewBulkTools');
+    for(const width of [1440,390,320,1440]){
+     await page.setViewportSize({width,height:900});
+     assert(!(await reviewToolsDefault.evaluate(el=>el.open))&&!(await reviewBulkDefault.evaluate(el=>el.open)),'V821 search and bulk tools collapsed on all initial viewports');
+     assert(await page.locator('#scanReviewSearch').isHidden(),'V821 collapsed search is hidden');
+     assert(await reviewToolsDefault.locator(':scope > summary').isVisible(),'V821 disclosure remains discoverable');
+    }
+    await reviewToolsDefault.locator(':scope > summary').click();
+    assert(await page.locator('#scanReviewSearch').isVisible()&&!(await reviewBulkDefault.evaluate(el=>el.open)),'V821 expand search without opening bulk actions');
+    await page.setViewportSize({width:390,height:844});assert(await reviewToolsDefault.evaluate(el=>el.open),'V821 resize preserves expanded tools');
+    await reviewToolsDefault.locator(':scope > summary').click();assert(await page.locator('#scanReviewSearch').isHidden());
+    await visual(page,'v821-review-tools-default-collapsed');
+    await page.setViewportSize({width:1440,height:900});
+    assert(!(await reviewToolsDefault.evaluate(el=>el.open)),'V821 resize preserves collapsed tools');
+    await reviewToolsDefault.locator(':scope > summary').click();
     await page.locator('#scanReviewSearch').fill('unknown-cover');
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===1);
     assert.equal(await page.locator('#reviewPrioritySummary').textContent(),'Showing 1 of 2 pending books');
