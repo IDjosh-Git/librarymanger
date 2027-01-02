@@ -1,0 +1,3 @@
+# V8.23 — Premium workspace and navigation
+
+Desktop workspace uses the available width with balanced gutters on 1024–2560px screens, a continuous themed canvas in normal document flow, sticky sidebar, and unobstructed footer. Navigation groups: overview, collection, circulation, operations, administration, member visits, discovery. Existing destination nodes, permissions, pinned links and account card retained. Stable group keys migrate old collapse preferences. Compact icon-only mode retains accessible names and titles. Mobile navigation unchanged. No new dependencies, migrations or preview deployments.

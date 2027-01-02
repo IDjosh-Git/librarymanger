@@ -560,3 +560,39 @@
  :root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a) :is(span,svg){transition:none!important}
  @media(prefers-reduced-motion:reduce){:root[data-theme] body[data-account=in] #mobileNavSheet .v816-menu-group .mobile-sheet-links :is(button,a){transition:none!important}}
 }
+
+/* V8.23 — desktop workspace canvas and organised navigation.
+   Normal document flow is deliberate: the enclosing canvas grows with content,
+   sticky navigation releases at its boundary, and the footer stays unobstructed. */
+@layer lm-v813{
+ @media(min-width:1024px){
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) :is(#mainContent,header .head,footer.footer){box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-inline:auto!important;padding-inline:max(clamp(24px,2.5vw,56px),env(safe-area-inset-left,0px)) max(clamp(24px,2.5vw,56px),env(safe-area-inset-right,0px))!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent{padding-bottom:24px!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{
+   box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:calc(100dvh - var(--lm-sticky-header-height,76px) - 100px)!important;
+   margin-inline:0!important;padding:clamp(12px,1.25vw,24px)!important;gap:clamp(12px,1.5vw,24px)!important;
+   grid-template-columns:clamp(236px,19.2vw,300px) minmax(0,1fr)!important;align-items:start!important;overflow:visible!important;
+   background:linear-gradient(145deg,color-mix(in srgb,var(--library-primary) 7%,var(--surface-raised)),var(--surface-raised) 70%)!important;
+   border:1px solid var(--border-default)!important;border-radius:24px!important;
+  }
+  :root[data-theme] body[data-account=in][data-workspace-nav=collapsed]:is([data-role=admin],[data-role=user]) #mainContent>.layout{grid-template-columns:76px minmax(0,1fr)!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea{width:100%!important;max-width:none!important;min-width:0!important;align-self:stretch!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth{scrollbar-width:thin!important;scrollbar-color:var(--border-strong) transparent;scrollbar-gutter:auto!important;border-radius:18px!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth::-webkit-scrollbar{display:block;width:6px}
+  :root[data-theme] body[data-account=in] #accountCard.auth::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:12px}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav-section[data-nav-group]{padding-bottom:6px!important;border-bottom:1px solid var(--border-default);margin:0 0 8px!important;gap:3px!important}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav-section[data-nav-group=discover]{border-bottom:0}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav .workspace-nav-label>.v813-group-toggle{min-height:32px!important;letter-spacing:.065em!important;color:var(--text-muted)!important}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab{min-height:44px!important;padding:8px 10px!important;gap:10px!important;border-radius:10px!important;font-weight:600!important}
+  :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--surface-selected)!important;border:1px solid var(--border-default)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;color:var(--text-primary)!important;font-weight:750!important}
+  :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page])>.app-icon{color:var(--text-accent)!important}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-nav button.tab>span:not(.nav-new-pill):not(.notification-nav-count):not(.nav-current-mark){white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
+  :root[data-theme] body[data-account=in] #accountCard.auth #workspaceNavToggle{justify-content:flex-start!important;background:var(--surface-raised)!important;border:1px solid var(--border-default)!important;border-radius:10px!important;padding-inline:10px!important}
+  :root[data-theme] body[data-account=in] #accountCard.auth .v813-account-footer{margin-top:6px;padding-top:12px}
+  :root[data-theme] body[data-account=in] #accountCard.auth .workspace-account{padding:12px!important;border-radius:12px!important}
+  :root[data-theme] body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
+  :root[data-theme] body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth #workspaceNavToggle{justify-content:center!important;padding-inline:6px!important}
+  :root[data-theme] body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav-section[data-nav-group]{padding-bottom:6px!important;margin-bottom:6px!important}
+ }
+ :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.workspace-spotlight-link{display:none!important}
+}

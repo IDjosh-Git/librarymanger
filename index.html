@@ -393,34 +393,42 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <button type="button" id="workspaceNavToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Collapse navigation"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#panel-left"></use></svg><span>Collapse navigation</span></button>
 <nav id="workspaceNavigation" class="workspace-nav" aria-label="Library workspace">
   <section id="v813Pinned" class="v813-pinned" hidden aria-label="Pinned pages"><p class="workspace-nav-label">PINNED</p><div id="v813PinnedLinks"></div></section>
-  <div class="workspace-nav-section nav-admin-only">
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="overview">
+    <p class="workspace-nav-label">OVERVIEW</p>
     <button class="tab active" type="button" data-tab="dashboard" aria-pressed="true" aria-current="page"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span>Overview</span><span class="nav-current-mark" aria-hidden="true"></span></button>
     <button class="tab" type="button" data-tab="collectionOverview" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#library"></use></svg><span>Collection Overview</span></button>
   </div>
-  <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">CATALOGUE</p>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="catalogue" data-legacy-group="1">
+    <p class="workspace-nav-label">COLLECTION</p>
     <button class="tab" type="button" data-tab="inventory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>Inventory</span></button>
     <button class="tab" type="button" data-tab="shelfScan" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scan books</span></button>
-    <button class="tab" type="button" data-tab="review" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span>Review books</span><span class="nav-new-pill" id="reviewNavCount">0</span></button>
+    <button class="tab" type="button" data-tab="review" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span>Review Studio</span><span class="nav-new-pill" id="reviewNavCount">0</span></button>
     
     <button class="tab" type="button" data-tab="scanned" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#archive"></use></svg><span>Scanned books</span></button>
   </div>
-  <div class="workspace-nav-section">
+  <div class="workspace-nav-section" data-nav-group="circulation" data-legacy-group="2">
     <p class="workspace-nav-label">CIRCULATION</p>
     <button class="tab" type="button" data-tab="lend" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><span>Lend a book</span></button>
     <button class="tab" type="button" data-tab="return" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down-left"></use></svg><span>Return a book</span></button>
 
+
+
+
+  </div>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="operations">
+    <p class="workspace-nav-label">OPERATIONS</p>
     <button class="tab notification-tab" type="button" data-tab="notifications" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span>Notifications</span><span id="notificationNavCount" class="notification-nav-count" hidden>0</span></button>
     <button class="tab" type="button" data-tab="attendance" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><span>Daily usage log</span></button>
     <button class="tab" type="button" data-tab="history" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Loan history</span></button>
   </div>
-  <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">MANAGEMENT</p>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="administration" data-legacy-group="3">
+    <p class="workspace-nav-label">ADMINISTRATION</p>
     <button class="tab" type="button" data-tab="featuredAdmin" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg><span>Manage weekly pick</span></button>
+
     <button class="tab" type="button" data-tab="adminDirectory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Administrators</span></button>
     <button class="tab" type="button" data-tab="contactSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Contact &amp; social links</span></button><button class="tab" type="button" data-tab="accountSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Account settings</span></button>
   </div>
-  <div class="workspace-nav-section nav-user-only">
+  <div class="workspace-nav-section nav-user-only" data-nav-group="visits" data-legacy-group="4">
     <p class="workspace-nav-label">YOUR LIBRARY VISITS</p>
     <button class="tab" type="button" data-tab="dailyLog" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Check in / out</span></button>
   </div>
@@ -432,7 +440,7 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button type="button" id="navImportShelf" class="workspace-nav-action" data-nav-action="import"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#folder"></use></svg><span>Import a shelf</span></button>
     </div>
   </details>
-  <div class="workspace-nav-section nav-discovery-section">
+  <div class="workspace-nav-section nav-discovery-section" data-nav-group="discover" data-legacy-group="6">
     <p class="workspace-nav-label">DISCOVER</p>
     <a class="workspace-spotlight-link" href="book-of-the-week.html"><span class="spotlight-nav-mark" aria-hidden="true">✦</span><span>Public reading pick</span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
   </div>

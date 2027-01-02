@@ -391,7 +391,7 @@ async function run(){
    // The sticky sidebar must release at its grid boundary, never cover footer.
    await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
    const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
-   for(const width of [1440,1024]){
+   for(const width of [1024,1440,1920,2560]){
     await page.setViewportSize({width,height:720});
     await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
     await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
@@ -399,7 +399,9 @@ async function run(){
     if(second.sidebarScrollHeight>second.sidebarClientHeight+4){const internal=await page.evaluate(()=>{const s=document.getElementById('accountCard'),y=scrollY;s.scrollTop=100;const result={before:y,after:scrollY,side:s.scrollTop};s.scrollTop=0;return result});assert(internal.side>0&&internal.before===internal.after,'V821 independent sidebar scroll '+JSON.stringify(internal));}
     await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await page.waitForTimeout(100);const end=await readSticky();
     assert(end.footerPosition!=='fixed'&&end.footerPosition!=='sticky'&&end.footerTop<end.viewport&&end.footerBottom<=end.viewport+3&&end.sidebarBottom<=end.footerTop+2&&end.sidebarBottom<=end.layoutBottom+2&&end.footerText.includes('A calm home for every collection.')&&end.footerText.includes('Shared inventory · Account access'),'V821 footer remains accessible '+JSON.stringify({width,end}));
-    if(width===1440)await visual(page,role+'-v821-footer-visible');
+    const shellWidth=await page.evaluate(()=>{const l=document.querySelector('#mainContent>.layout'),r=l.getBoundingClientRect(),s=getComputedStyle(l),main=document.getElementById('mainContent').getBoundingClientRect();return {width:innerWidth,left:r.left,right:innerWidth-r.right,canvas:r.width,main:main.width,border:parseFloat(s.borderLeftWidth),background:s.backgroundImage,overflow:document.documentElement.scrollWidth-innerWidth};});
+    assert(shellWidth.left>=20&&shellWidth.left<=64&&Math.abs(shellWidth.left-shellWidth.right)<=3&&shellWidth.main>=width-3&&shellWidth.canvas>=width-128&&shellWidth.border===1&&shellWidth.background.includes('linear-gradient')&&shellWidth.overflow<=3,'V823 full-width continuous canvas '+JSON.stringify(shellWidth));
+    if(width===1440||width===2560)await visual(page,role+'-v823-footer-visible-'+width);
    }
    await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
    await page.setViewportSize({width:1440,height:900});
@@ -420,6 +422,11 @@ async function run(){
    assert.equal(await page.locator('#workspaceNavigation .workspace-nav-header').count(),0,'V814 redundant navigation heading removed');
    assert(await page.locator('#accountCard .sidebar-title').isHidden(),'V814 duplicated account header hidden');
    assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');
+   const groups=await page.locator('#workspaceNavigation [data-nav-group]').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>({key:n.dataset.navGroup,tabs:[...n.querySelectorAll(':scope > button[data-tab]:not([hidden])')].map(b=>b.dataset.tab)})));
+   if(role==='admin'){assert.deepEqual(groups.map(g=>g.key),['overview','catalogue','circulation','operations','administration','discover']);assert.deepEqual(groups.find(g=>g.key==='operations').tabs,['notifications','attendance','history']);}
+   else{assert.deepEqual(groups.map(g=>g.key),['circulation','visits','discover']);assert.deepEqual(groups.flatMap(g=>g.tabs),['lend','return','dailyLog']);}
+   const navNames=await page.locator('#workspaceNavigation button[data-tab]:visible').evaluateAll(nodes=>nodes.map(b=>({name:b.getAttribute('aria-label'),title:b.title})));assert(navNames.every(n=>n.name&&n.title),'V823 accessible compact navigation labels');
+   await page.setViewportSize({width:2560,height:1440});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await visual(page,role+'-v823-ultrawide');await page.setViewportSize({width:1440,height:900});
    const headings=await page.locator('#workspaceNavigation .v813-group-toggle:visible').evaluateAll(nodes=>nodes.map(el=>({bg:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,height:el.getBoundingClientRect().height})));assert(headings.every(h=>h.bg==='none'&&h.height>=24),'V814 quiet accessible group headings '+JSON.stringify(headings));
    const disclosure=page.locator('#workspaceNavigation .v813-group-toggle:visible').first();
    if(await disclosure.count()){const icon=disclosure.locator('.v814-nav-chevron.lm-disclosure-icon');assert.equal(await icon.count(),1);const size=await icon.boundingBox();assert(size.width>=15&&size.height>=15,'V814 chevron drawing area');const expanded=await disclosure.getAttribute('aria-expanded');await disclosure.click();assert.notEqual(await disclosure.getAttribute('aria-expanded'),expanded);await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),expanded);}
