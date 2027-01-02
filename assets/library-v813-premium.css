@@ -599,3 +599,16 @@
  @media(min-width:1280px){:root[data-theme] body[data-account=in] #libraryArea #dashboard .dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
  @media(max-width:480px){:root[data-theme] body[data-account=in] #libraryArea #dashboard button.dashboard-metric{grid-template-columns:28px minmax(0,1fr)!important;column-gap:6px!important;padding:8px!important}:root[data-theme] body[data-account=in] #libraryArea #dashboard .dashboard-metric>.dashboard-metric-icon{width:28px!important;height:28px!important}:root[data-theme] body[data-account=in] #libraryArea #dashboard .dashboard-metric>.dashboard-metric-icon>.app-icon{width:17px!important;height:17px!important}:root[data-theme] body[data-account=in] #libraryArea #dashboard .dashboard-metric>strong{font-size:1.4rem!important}}
 }
+
+/* Consolidate the original V8.23 canvas proposal without duplicate rules or links. */
+@layer lm-v813{
+ @media(min-width:1024px){
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent{padding-bottom:24px!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{min-height:calc(100dvh - var(--lm-sticky-header-height,76px) - 100px)!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #libraryArea{width:100%!important;max-width:none!important;min-width:0!important;align-self:stretch!important}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth .workspace-nav-section[data-nav-group=discover]{border-bottom:0}
+  :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth .workspace-nav button.tab>span:not(.nav-new-pill):not(.notification-nav-count):not(.nav-current-mark){white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
+  :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--surface-selected)!important;border:1px solid var(--border-default)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;color:var(--text-primary)!important;font-weight:750!important}
+ }
+ :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.workspace-spotlight-link{display:none!important}
+}

@@ -158,7 +158,8 @@
       "feature/v891-pwa-provider-validation": false,
       "hotfix/v816-navigation-quality": false,
       "feature/v822-glass-experience": false,
-      "feature/v823-premium-workspace": false
+      "feature/v823-premium-workspace": false,
+      "feature/v823-workspace-navigation": false
     }
   },
   "buildCommand": "npm run build:css",

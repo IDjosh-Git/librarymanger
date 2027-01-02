@@ -389,12 +389,13 @@ async function run(){
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
    // V823 full-width enclosure on large monitors, no sidebar collection duplicate.
    assert.equal(await page.locator('#workspaceNavigation [data-tab="collectionOverview"]').count(),0);
-   for(const width of [1440,1920,2560]){
+   for(const width of [1024,1440,1920,2560]){
     await page.setViewportSize({width,height:900});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     const wide=await page.locator('#mainContent>.layout').evaluate(el=>{const r=el.getBoundingClientRect(),s=document.getElementById('accountCard').getBoundingClientRect(),w=document.getElementById('libraryArea').getBoundingClientRect(),c=getComputedStyle(el);return {left:r.left,right:innerWidth-r.right,width:r.width,viewport:innerWidth,sidebar:s.width,workspace:w.width,background:c.backgroundImage,border:parseFloat(c.borderLeftWidth),overflow:document.documentElement.scrollWidth-innerWidth}});
     assert(wide.left>=20&&wide.left<=60&&Math.abs(wide.left-wide.right)<=3&&wide.width>=width-120&&wide.sidebar>=230&&wide.workspace>0&&wide.border===1&&wide.background.includes('gradient')&&wide.overflow<=3,'V823 wide workspace '+JSON.stringify(wide));
     if(width===1920)await visual(page,role+'-v823-wide-workspace');
    }
+   const navNames=await page.locator('#workspaceNavigation button[data-tab]:visible').evaluateAll(nodes=>nodes.map(b=>({name:b.getAttribute('aria-label'),title:b.title})));assert(navNames.every(n=>n.name&&n.title),'V823 accessible compact navigation labels');
    await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){
     await page.locator('#workspaceNavigation [data-tab="dashboard"]').click();
@@ -412,7 +413,7 @@ async function run(){
    // The sticky sidebar must release at its grid boundary, never cover footer.
    await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
    const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
-   for(const width of [1440,1024]){
+   for(const width of [1440,1024,1920,2560]){
     await page.setViewportSize({width,height:720});
     await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
     await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
