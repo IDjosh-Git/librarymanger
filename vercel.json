@@ -163,7 +163,8 @@
       "feature/v824-auth-navigation": false,
       "feature/v825-mobile-speed": false,
       "feature/v826-literary-editorial": false,
-      "hotfix/v826-spotlight-cover": false
+      "hotfix/v826-spotlight-cover": false,
+      "hotfix/v8262-inline-ai": false
     }
   },
   "buildCommand": "npm run build:css",

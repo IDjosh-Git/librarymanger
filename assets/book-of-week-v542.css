@@ -133,3 +133,5 @@ body[data-account="out"] .auth-content{align-self:start}
 #shelfScan .scan-auto-step-index{flex:none}
 @media(max-width:600px){#review .review-workspace-hero,#shelfScan .shelf-page-hero{padding:12px!important}#review .review-hero-actions{gap:8px!important}#shelfScan .scan-auto-stephead{align-items:flex-start}}
 
+/* V8.26.2: Book of the Week uses its inline assistant entry points only. */
+body[data-book-guide-launcher="inline"] #bookGuideFab{display:none!important;}

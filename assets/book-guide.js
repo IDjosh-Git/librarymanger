@@ -9,11 +9,13 @@ function currentPage(){return document.body.classList.contains('reading-guide-pa
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').trim().slice(0,350);
 function safeBook(b){return {title:norm(b?.title),authors:norm(b?.authors),isbn:norm(b?.isbn),shelf:norm(b?.shelf),publisher:norm(b?.publisher),year:norm(b?.year),subject:norm(b?.subject),pages:norm(b?.pages),recordId:norm(b?.recordId),description:norm(b?.description).slice(0,1200)};}
+function inlineLauncher(){return document.body.dataset.bookGuideLauncher==='inline';}
 function init(){if(ready)return;ready=true;
+ const panelTag=inlineLauncher()?'dialog':'section';
  const node=document.createElement('div');node.className='book-guide-root';node.innerHTML=`
  <div class="book-guide-backdrop" id="bookGuideBackdrop" hidden aria-hidden="true"></div>
  <button hidden type="button" class="book-guide-fab" id="bookGuideFab" aria-controls="bookGuidePanel" aria-expanded="false" aria-label="Open the Library Assistant" title="Chat with Library Assistant"><span class="book-guide-fab-symbol" aria-hidden="true"><span class="book-guide-icon-closed"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></span><span class="book-guide-icon-open"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span></span><span class="book-guide-fab-glow" aria-hidden="true"></span></button>
- <section class="book-guide-panel" id="bookGuidePanel" aria-labelledby="bookGuideTitle" role="dialog" aria-modal="false" hidden>
+ <${panelTag} class="book-guide-panel" id="bookGuidePanel" aria-labelledby="bookGuideTitle" role="dialog" aria-modal="false" hidden>
   <header class="book-guide-head"><button type="button" id="bookGuideMenu" class="book-guide-menu" aria-label="Open Tools and conversation history" aria-controls="bookGuideSidebar" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><div class="book-guide-icon" aria-hidden="true"><svg class="book-guide-svg-sparkle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"/><path d="m19 17 .7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7L19 17Z"/></svg></div><div class="book-guide-title-wrap"><h2 id="bookGuideTitle">Library Intelligence <span id="bookGuideCloudStatus" class="book-guide-cloud-status" data-connected="false" role="status" aria-label="Account disconnected" title="Account disconnected"><span class="book-guide-cloud-dot" aria-hidden="true"></span></span></h2><p id="bookGuideProvider">Private library assistant · Live catalogue</p></div><div class="book-guide-head-actions"><button class="book-guide-new-chat" type="button" id="bookGuideNewChat" aria-label="New chat" title="Start a new conversation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20h9M16 4l4 4-11 11-5 1 1-5L16 4Z"/></svg><span>New chat</span></button><button class="book-guide-close" type="button" id="bookGuideClose" aria-label="Close the Library Assistant" title="Close assistant"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header>
   <div class="book-guide-workspace" id="bookGuideWorkspace">
    <div class="book-guide-sideveil" id="bookGuideSideveil" hidden></div>
@@ -35,7 +37,15 @@ function init(){if(ready)return;ready=true;
   <form class="book-guide-compose" id="bookGuideForm"><label for="bookGuideInput" class="sr-only">Ask Library Assistant anything</label><textarea id="bookGuideInput" rows="1" maxlength="1200" autocomplete="off" placeholder="Ask a question…" required></textarea><button type="submit" id="bookGuideSend" aria-label="Send question" title="Send question"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" id="bookGuideStop" hidden aria-label="Stop generating">■</button></form>
   <p class="book-guide-disclaimer" id="bookGuideDisclaimer">Check important details before relying on a reply.</p>
    </div></div>
- </section>`;document.body.appendChild(node);
+ </${panelTag}>`;document.body.appendChild(node);
+ if(inlineLauncher()){
+  const panel=$('bookGuidePanel');
+  panel.addEventListener('cancel',event=>{event.preventDefault();close();});
+  // Native dialogs must not scroll their entire chrome when WebKit focuses a child.
+  // Only the chat and sidebar have independent scroll regions.
+  panel.style.setProperty('overflow','clip','important');
+  $('bookGuideClose').autofocus=true;
+ }
  $('bookGuideFab').addEventListener('click',()=>open());$('bookGuideClose').addEventListener('click',close);
  $('bookGuideAdminInsights').addEventListener('click',()=>{void showAdminInsights();});
  $('bookGuideNewChat').addEventListener('click',()=>{void createConversation();});
@@ -406,7 +416,7 @@ async function ask(question){
  }
 }
 function isMobileSheet(){return root.matchMedia('(max-width: 899px)').matches;}
-function usesModal(){return isMobileSheet()||document.body.dataset.account==='in';}
+function usesModal(){return inlineLauncher()||isMobileSheet()||document.body.dataset.account==='in';}
 function syncSheetViewport(){
  if(!ready)return;
  const vv=root.visualViewport;
@@ -418,10 +428,12 @@ function lockBackground(){
  if(!lockedPage){
   const body=document.body,html=document.documentElement;
   lockedPage={y:root.scrollY||html.scrollTop||0,bodyPosition:body.style.position,bodyTop:body.style.top,bodyLeft:body.style.left,bodyRight:body.style.right,bodyWidth:body.style.width,bodyOverflow:body.style.overflow,htmlOverflow:html.style.overflow};
-  body.style.position='fixed';body.style.top='-'+lockedPage.y+'px';body.style.left='0';body.style.right='0';body.style.width='100%';body.style.overflow='hidden';html.style.overflow='hidden';
+  // The inline editorial dialog uses the native top layer; do not reposition the long page.
+  if(!inlineLauncher()){body.style.position='fixed';body.style.top='-'+lockedPage.y+'px';body.style.left='0';body.style.right='0';body.style.width='100%';body.style.overflow='hidden';}
+  html.style.overflow='hidden';
   body.classList.add('book-guide-sheet-open');
  }
- $('bookGuideBackdrop').hidden=false;$('bookGuidePanel').setAttribute('aria-modal','true');
+ $('bookGuideBackdrop').hidden=inlineLauncher();$('bookGuidePanel').setAttribute('aria-modal','true');
  syncSheetViewport();
 }
 function unlockBackground(){
@@ -430,7 +442,7 @@ function unlockBackground(){
  if(!lockedPage)return;
  const state=lockedPage;lockedPage=null;const body=document.body,html=document.documentElement;
  body.style.position=state.bodyPosition;body.style.top=state.bodyTop;body.style.left=state.bodyLeft;body.style.right=state.bodyRight;body.style.width=state.bodyWidth;body.style.overflow=state.bodyOverflow;html.style.overflow=state.htmlOverflow;
- body.classList.remove('book-guide-sheet-open');root.scrollTo(0,state.y);
+ body.classList.remove('book-guide-sheet-open');if(inlineLauncher())root.scrollTo({left:0,top:state.y,behavior:'instant'});else root.scrollTo(0,state.y);
 }
 function startBlankConversation(){
  // Forget only the selected thread, never delete saved history from Supabase.
@@ -449,13 +461,16 @@ function open(){
  returnFocus=document.activeElement;
  $('bookGuidePanel').hidden=false;$('bookGuideFab').setAttribute('aria-expanded','true');$('bookGuideFab').setAttribute('aria-label','Close the Library Assistant');$('bookGuideFab').title='Close the Library Assistant';
  if(usesModal())lockBackground();else unlockBackground();
+ if(inlineLauncher())$('bookGuidePanel').showModal();
  $('bookGuideSettings').open=false;
  if($('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
  if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();else if(!busy&&cloudLoaded&&!cloudLoading){const epoch=chatEpoch;void cloudRequest('GET','/api/library-ai-history').then(data=>{if(epoch===chatEpoch&&!busy)renderThreads(data.threads||[])}).catch(()=>{})}
- (isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
+ (inlineLauncher()||isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
+ if(inlineLauncher())$('bookGuidePanel').scrollTop=0;
 }
 function close(){
  if(!ready)return;
+ if(inlineLauncher()&&$('bookGuidePanel').open)$('bookGuidePanel').close();
  $('bookGuidePanel').hidden=true;$('bookGuideFab').setAttribute('aria-expanded','false');$('bookGuideFab').setAttribute('aria-label','Open the Library Assistant');$('bookGuideFab').title='Chat with Library Assistant';
  unlockBackground();
  const target=returnFocus?.isConnected?returnFocus:$('bookGuideFab');returnFocus=null;
@@ -464,7 +479,7 @@ function close(){
 // On the workspace, the assistant is only available after verified role resolution.
 // The public featured-book page retains its separate public assistant behaviour.
 function workspaceAllowed(){const body=document.body;return body.dataset.publicSpotlight==='true'||(body.dataset.account==='in'&&['admin','user'].includes(body.dataset.role)&&!!activeSession?.user);}
-function setVisible(value){visible=!!value&&workspaceAllowed();document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible;if(!visible)close();}
+function setVisible(value){visible=!!value&&workspaceAllowed();document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible||document.body.dataset.bookGuideLauncher==='inline';if(!visible)close();}
 function setBooks(list){
  books=Array.isArray(list)?list.filter(b=>b&&String(b.title||'').trim()).map(safeBook)
   .filter((b,i,a)=>a.findIndex(v=>v.title===b.title&&v.isbn===b.isbn&&v.authors===b.authors)===i)
