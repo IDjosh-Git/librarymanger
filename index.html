@@ -391,36 +391,48 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
 <div id="roleGate" class="role-gate" role="status" aria-live="polite" hidden><p id="roleGateText">Checking account permissions…</p><button id="roleGateRetry" type="button" class="green">Retry permissions</button> <button id="roleGateSignOut" type="button" class="light">Sign out / change account</button></div>
 <div id="loggedIn" hidden>
 <button type="button" id="workspaceNavToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Collapse navigation"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#panel-left"></use></svg><span>Collapse navigation</span></button>
+<div class="v813-account-footer"><div class="workspace-account" aria-label="Current account">
+  <span class="workspace-account-avatar" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#user"></use></svg></span>
+  <div class="workspace-account-details">
+    <span class="workspace-account-caption">SIGNED IN AS</span>
+    <div id="who"></div>
+    <span id="memberRolePill" class="member-role-pill"></span>
+  </div>
+</div>
+<div class="v813-profile-actions"><button type="button" id="v813ProfileSettings" class="light" aria-label="Open account settings" title="Account settings"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Settings</span></button><button type="button" id="v813ProfileSignOut" class="light" aria-label="Sign out" title="Sign out"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#logout"></use></svg><span>Sign out</span></button></div></div>
 <nav id="workspaceNavigation" class="workspace-nav" aria-label="Library workspace">
   <section id="v813Pinned" class="v813-pinned" hidden aria-label="Pinned pages"><p class="workspace-nav-label">PINNED</p><div id="v813PinnedLinks"></div></section>
-  <div class="workspace-nav-section nav-admin-only">
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="overview">
+    <p class="workspace-nav-label">WORKSPACE</p>
     <button class="tab active" type="button" data-tab="dashboard" aria-pressed="true" aria-current="page"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#grid"></use></svg><span>Overview</span><span class="nav-current-mark" aria-hidden="true"></span></button>
-    <button class="tab" type="button" data-tab="collectionOverview" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#library"></use></svg><span>Collection Overview</span></button>
   </div>
-  <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">CATALOGUE</p>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="catalogue">
+    <p class="workspace-nav-label">COLLECTION MANAGEMENT</p>
     <button class="tab" type="button" data-tab="inventory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#book"></use></svg><span>Inventory</span></button>
     <button class="tab" type="button" data-tab="shelfScan" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#scan"></use></svg><span>Scan books</span></button>
     <button class="tab" type="button" data-tab="review" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#check-circle"></use></svg><span>Review books</span><span class="nav-new-pill" id="reviewNavCount">0</span></button>
     
     <button class="tab" type="button" data-tab="scanned" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#archive"></use></svg><span>Scanned books</span></button>
   </div>
-  <div class="workspace-nav-section">
+  <div class="workspace-nav-section" data-nav-group="circulation">
     <p class="workspace-nav-label">CIRCULATION</p>
     <button class="tab" type="button" data-tab="lend" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg><span>Lend a book</span></button>
     <button class="tab" type="button" data-tab="return" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-down-left"></use></svg><span>Return a book</span></button>
 
-    <button class="tab notification-tab" type="button" data-tab="notifications" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span>Notifications</span><span id="notificationNavCount" class="notification-nav-count" hidden>0</span></button>
-    <button class="tab" type="button" data-tab="attendance" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><span>Daily usage log</span></button>
     <button class="tab" type="button" data-tab="history" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Loan history</span></button>
   </div>
-  <div class="workspace-nav-section nav-admin-only">
-    <p class="workspace-nav-label">MANAGEMENT</p>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="operations">
+    <p class="workspace-nav-label">OPERATIONS</p>
+    <button class="tab notification-tab" type="button" data-tab="notifications" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span>Notifications</span><span id="notificationNavCount" class="notification-nav-count" hidden>0</span></button>
+    <button class="tab" type="button" data-tab="attendance" aria-pressed="false" data-v813-admin="true"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#calendar"></use></svg><span>Daily usage log</span></button>
+  </div>
+  <div class="workspace-nav-section nav-admin-only" data-nav-group="management">
+    <p class="workspace-nav-label">ADMINISTRATION</p>
     <button class="tab" type="button" data-tab="featuredAdmin" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#sparkles"></use></svg><span>Manage weekly pick</span></button>
     <button class="tab" type="button" data-tab="adminDirectory" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Administrators</span></button>
     <button class="tab" type="button" data-tab="contactSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span>Contact &amp; social links</span></button><button class="tab" type="button" data-tab="accountSettings" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Account settings</span></button>
   </div>
-  <div class="workspace-nav-section nav-user-only">
+  <div class="workspace-nav-section nav-user-only" data-nav-group="visits">
     <p class="workspace-nav-label">YOUR LIBRARY VISITS</p>
     <button class="tab" type="button" data-tab="dailyLog" aria-pressed="false"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#history"></use></svg><span>Check in / out</span></button>
   </div>
@@ -432,20 +444,11 @@ body #accountCard .scan-recognition-card {min-height:60px!important;}
     <button type="button" id="navImportShelf" class="workspace-nav-action" data-nav-action="import"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#folder"></use></svg><span>Import a shelf</span></button>
     </div>
   </details>
-  <div class="workspace-nav-section nav-discovery-section">
+  <div class="workspace-nav-section nav-discovery-section" data-nav-group="discover">
     <p class="workspace-nav-label">DISCOVER</p>
     <a class="workspace-spotlight-link" href="book-of-the-week.html"><span class="spotlight-nav-mark" aria-hidden="true">✦</span><span>Public reading pick</span><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a>
   </div>
 </nav>
-<div class="v813-account-footer"><div class="workspace-account" aria-label="Current account">
-  <span class="workspace-account-avatar" aria-hidden="true"><svg class="app-icon"><use href="assets/icons.svg#user"></use></svg></span>
-  <div class="workspace-account-details">
-    <span class="workspace-account-caption">SIGNED IN AS</span>
-    <div id="who"></div>
-    <span id="memberRolePill" class="member-role-pill"></span>
-  </div>
-</div>
-<div class="v813-profile-actions"><button type="button" id="v813ProfileSettings" class="light" aria-label="Open account settings" title="Account settings"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg><span>Settings</span></button><button type="button" id="v813ProfileSignOut" class="light" aria-label="Sign out" title="Sign out"><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#logout"></use></svg><span>Sign out</span></button></div></div>
 <details class="account-tools"><summary><svg class="app-icon" aria-hidden="true"><use href="assets/icons.svg#user"></use></svg><span class="account-tools-label">Account settings</span><span class="premium-disclosure-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><div class="account-tools-body"><details id="recognitionSettings" class="recognition-account-settings premium-settings-card"><summary><span class="premium-settings-heading"><span class="premium-settings-emblem" aria-hidden="true"><svg class="app-icon sm"><use href="assets/icons.svg#scan"></use></svg></span><span class="premium-settings-text"><strong>Book recognition settings</strong><small>Choose how books are identified</small></span></span><span class="premium-settings-toggle" aria-hidden="true"><svg class="toggle-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg><svg class="toggle-minus" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span></summary><div class="scan-recognition-grid"><label class="scan-recognition-card" for="batchUseAI"><span class="scan-recognition-icon">✦</span><span class="scan-recognition-copy"><strong>Online cover reading</strong></span><input id="batchUseAI" type="checkbox" checked aria-label="Enable online cover reading"></label><label class="scan-recognition-card" for="batchUseOCR"><span class="scan-recognition-icon">▤</span><span class="scan-recognition-copy"><strong>OCR</strong></span><input id="batchUseOCR" type="checkbox" checked aria-label="Enable OCR text recognition"></label></div><p class="recognition-choice-help">Uncertain matches go to Review for confirmation.</p><div class="recognition-options"><label class="recognition-option" for="recognitionEnhance"><input type="checkbox" id="recognitionEnhance" checked><span><strong>Improve image readability</strong><small>Use enhanced OCR retries for difficult photographs</small></span></label><label class="recognition-option" for="recognitionAccuracy">Recognition mode<select id="recognitionAccuracy"><option value="balanced">Balanced · faster</option><option value="accurate">Maximum accuracy · more OCR retries</option></select></label><details class="recognition-advanced"><summary>Advanced recognition options</summary><p>Catalogue results must be checked against the physical book. Check suggested details against the book before approving. Staff approval is required.</p></details></div><p id="recognitionSettingsStatus" role="status" aria-live="polite">Settings apply automatically. Save buttons are not required.</p></details><details class="branding-settings premium-settings-card"><summary><span class="premium-settings-heading"><span class="premium-settings-emblem" aria-hidden="true"><svg class="app-icon sm"><use href="assets/icons.svg#sun"></use></svg></span><span class="premium-settings-text"><strong>App appearance &amp; branding</strong><small>Personalise the library identity</small></span></span><span class="sidebar-settings-chevron" aria-hidden="true"></span></summary><form id="brandForm" class="branding-form">
   <fieldset id="brandFields" class="brand-fields" disabled>
     <legend class="brand-sr-only">Shared app branding</legend>
@@ -5628,7 +5631,7 @@ function renderCommandShortcuts(){
  if(!fav.children.length)fav.textContent='No favourite pages.';
  const current=document.querySelector('#libraryArea .panel.active')?.id;
  $('commandContext').textContent=current&&canAccess(current)?'Current page: '+commandPageLabel(current):'Search available workspace actions.';
- $('commandPinPage').disabled=!shortcutsReady||!current||!canAccess(current)||p.favorites.includes(current)||p.favorites.length>=8;
+ $('commandPinPage').disabled=!shortcutsReady||!current||current==='collectionOverview'||!canAccess(current)||p.favorites.includes(current)||p.favorites.length>=8;
  $('commandClearRecent').disabled=!shortcutsReady||!p.recent.length;
  $('commandAskAI').hidden=!session?.user||!['admin','user'].includes(memberRole)||$('quickAssistant').hidden;
 }
@@ -5708,7 +5711,7 @@ $('commandSearch').oninput=()=>{clearTimeout(commandTimer);commandTimer=setTimeo
 $('commandSearch').addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter'].includes(e.key)){e.preventDefault();if(commandTimer){clearTimeout(commandTimer);commandTimer=null;filterCommands()}if(e.key==='Enter')(visibleCommands()[commandSelection]||visibleCommands()[0])?.click();else selectCommand(commandSelection<0?(e.key==='ArrowDown'?0:visibleCommands().length-1):commandSelection+(e.key==='ArrowDown'?1:-1))}});
 document.querySelectorAll('[data-search-category]').forEach(b=>b.onclick=()=>setSearchCategory(b.dataset.searchCategory));
 $('commandClearRecent').onclick=()=>{const p=searchPreferences();p.recent=[];saveSearchPreferences(p);renderCommandShortcuts()};
-$('commandPinPage').onclick=()=>{const current=document.querySelector('#libraryArea .panel.active')?.id,p=searchPreferences();if(current&&canAccess(current)&&!p.favorites.includes(current)&&p.favorites.length<8){p.favorites.push(current);saveSearchPreferences(p);renderCommandShortcuts()}};
+$('commandPinPage').onclick=()=>{const current=document.querySelector('#libraryArea .panel.active')?.id,p=searchPreferences();if(current&&current!=='collectionOverview'&&canAccess(current)&&!p.favorites.includes(current)&&p.favorites.length<8){p.favorites.push(current);saveSearchPreferences(p);renderCommandShortcuts()}};
 $('commandAskAI').onclick=()=>{const q=$('commandSearch').value.trim();rememberSearch();closeCommands();window.LibraryBookGuide?.openGeneral?.({query:q})};
 $("commandList").onclick=e=>{const action=e.target.closest("[data-command]");if(!action||action.hidden)return;const type=action.dataset.command;rememberSearch();closeCommands();if(type==="theme")return $("themeToggle").click();if(type==="signin")return $("email").focus();if(!session?.user)return;if(!canAccess(['scan','add','import'].includes(type)?'shelfScan':['find','export'].includes(type)?'inventory':type==='overdue'?'notifications':type==='lend'?'lend':type==='return'?'return':type))return msg('Action not permitted for this account.','warn');switch(type){case "dashboard":tab("dashboard");break;case "find":tab("inventory");$("bookSearch").focus();break;case "scan":tab("shelfScan");break;case "add":tab("shelfScan");$("manualBarcode").focus();break;case "lend":tab("lend");$("borrowerName").focus();break;case "return":tab("return");$("returnBookSearch").focus();break;case "overdue":tab("notifications");break;case "import":tab("shelfScan");$("batchHeading").scrollIntoView({behavior:"smooth",block:"start"});break;case "export":$("exportBooks").click();break;}}
 $("commandBackdrop").onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();closeCommands()}else if(e.key==="Tab"){const items=[...$("commandBackdrop").querySelectorAll("button:not([hidden]):not([disabled]),input:not([hidden])")].filter(x=>x.getClientRects().length);if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}};document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("commandBackdrop").hidden?openCommands():closeCommands()}else if(e.key==="Escape"&&!$("commandBackdrop").hidden){closeCommands()}});

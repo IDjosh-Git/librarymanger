@@ -1,0 +1,23 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../assets/library-loader.js'),'utf8');
+test('V823 asynchronous loader tolerates a partially parsed container and replaced label',()=>{
+ const events={},timers=new Map();let sequence=0,child=null;
+ const container={isConnected:true,hidden:true,querySelector:()=>child,contains:el=>child===el};
+ const document={readyState:'loading',getElementById:()=>container,addEventListener:(name,fn)=>events[name]=fn};
+ const window={addEventListener:(name,fn)=>events[name]=fn};
+ vm.runInNewContext(source,{window,document,setTimeout:(fn,ms)=>{const id=++sequence;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id)});
+ const tick=ms=>{for(const [id,job] of [...timers])if(job.ms===ms){timers.delete(id);job.fn();}};
+ assert.doesNotThrow(()=>tick(180));
+ assert.equal(container.hidden,true);
+ child={isConnected:true,textContent:''};
+ tick(180);
+ assert.equal(container.hidden,false);
+ assert.equal(child.textContent,'Preparing your library');
+ child.isConnected=false;child={isConnected:true,textContent:''};
+ const finish=window.LibraryPageLoader.begin('Loading records');
+ assert.equal(child.textContent,'Loading records');
+ document.readyState='interactive';events.DOMContentLoaded();finish();
+ assert.equal(container.hidden,true);assert.equal(child.textContent,'');
+ assert.doesNotThrow(()=>events.pagehide());
+});
