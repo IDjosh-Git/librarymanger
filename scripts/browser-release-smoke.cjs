@@ -385,6 +385,23 @@ async function run(){
    await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
+   // V821: exercise real document scrolling with a long, synthetic workspace.
+   // The sticky sidebar must release at its grid boundary, never cover footer.
+   await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
+   const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
+   for(const width of [1440,1024]){
+    await page.setViewportSize({width,height:720});
+    await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
+    await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
+    assert(first.y>=340&&second.y>=640&&second.y-first.y>=290&&first.headerPosition==='sticky'&&first.sidebarPosition==='sticky'&&Math.abs(first.headerTop)<=2&&Math.abs(second.headerTop)<=2&&Math.abs(first.sidebarTop-second.sidebarTop)<=2&&second.sidebarTop>=second.headerBottom+8&&second.sidebarBottom<=second.viewport+2&&second.sidebarOverflow==='auto','V821 stationary navigation '+JSON.stringify({width,first,second}));
+    if(second.sidebarScrollHeight>second.sidebarClientHeight+4){const internal=await page.evaluate(()=>{const s=document.getElementById('accountCard'),y=scrollY;s.scrollTop=100;const result={before:y,after:scrollY,side:s.scrollTop};s.scrollTop=0;return result});assert(internal.side>0&&internal.before===internal.after,'V821 independent sidebar scroll '+JSON.stringify(internal));}
+    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await page.waitForTimeout(100);const end=await readSticky();
+    assert(end.footerPosition!=='fixed'&&end.footerPosition!=='sticky'&&end.footerTop<end.viewport&&end.footerBottom<=end.viewport+3&&end.sidebarBottom<=end.footerTop+2&&end.sidebarBottom<=end.layoutBottom+2&&end.footerText.includes('A calm home for every collection.')&&end.footerText.includes('Shared inventory · Account access'),'V821 footer remains accessible '+JSON.stringify({width,end}));
+    if(width===1440)await visual(page,role+'-v821-footer-visible');
+   }
+   await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
+   await page.setViewportSize({width:1440,height:900});
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    assert.equal(await page.locator('#workspaceNavigation .workspace-nav-header').count(),0,'V814 redundant navigation heading removed');
    assert(await page.locator('#accountCard .sidebar-title').isHidden(),'V814 duplicated account header hidden');
    assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');

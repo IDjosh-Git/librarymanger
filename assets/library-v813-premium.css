@@ -25,9 +25,15 @@
  :root body[data-account=in] #accountCard .workspace-nav .tab .nav-new-pill{color:var(--state-warning-ink)!important;background:var(--state-warning-bg)!important}
  @media(min-width:1024px){
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{grid-template-columns:clamp(224px,19.2vw,272px) minmax(0,1fr)!important}
-  :root body[data-account=in] #accountCard.auth{position:sticky!important;top:12px!important;align-self:start!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;scrollbar-width:thin!important}
+  /* V8.21: viewport-sticky header and grid-bounded sidebar. Keep the document
+     scrollable so the original full-width footer remains in normal flow. */
+  :root body[data-account=in]:is([data-role=admin],[data-role=user])>header{position:sticky!important;top:0!important;z-index:20!important}
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent,
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{overflow:visible!important}
+  :root body[data-account=in] #accountCard.auth{position:sticky!important;top:calc(var(--lm-sticky-header-height,76px) + 12px)!important;align-self:start!important;box-sizing:border-box!important;height:auto!important;max-height:calc(100dvh - var(--lm-sticky-header-height,76px) - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;scrollbar-width:thin!important;scroll-padding-block:8px}
+  :root body[data-account=in] #accountCard .auth-content{max-height:none!important;height:auto!important;overflow:visible!important}
   :root body[data-account=in] #accountCard #loggedIn{display:flex!important;flex-direction:column!important;min-height:0!important}
-  :root body[data-account=in] #accountCard .workspace-nav{overflow:auto!important;scrollbar-width:thin!important;min-height:0!important}
+  :root body[data-account=in] #accountCard .workspace-nav{overflow:visible!important;max-height:none!important;min-height:0!important}
   :root body[data-account=in] #accountCard .v813-account-footer{flex:none!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
