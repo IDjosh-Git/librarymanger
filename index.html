@@ -3523,7 +3523,7 @@ function renderBatch(){
     <div class="v818-review-fields">
      <div class="scan-title-primary">${field('title','Book title <em>required</em>',350,'Enter the title on the cover')}</div>
      <div class="scan-title-support">${field('authors','Author <small>optional</small>',350,'Author name')}${field('barcode','ISBN <small>optional</small>',80,'Leave blank if unknown')}</div>
-     <p class="review-details-hint">Check the title against the book. ISBN is optional.</p></div></div>${duplicateWarning}<details class="multi-photo-review" data-review-disclosure="multiPhotoOpen" data-review-disclosure-index="${i}" ${x.multiPhotoOpen?"open":""}><summary class="multi-photo-heading"><strong>Multiple book photos</strong><small>Compare cover, barcode and title-page photos.</small><span class="review-disclosure-toggle" aria-hidden="true"></span></summary><div class="multi-photo-inputs"><label>Front cover<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="front" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Back cover or barcode<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="back" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Title page<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="title_page" data-multi-index="${i}" ${rowBusy?'disabled':''}></label></div><div class="multi-photo-actions"><button type="button" class="light" data-multi-run="${i}" ${rowBusy?'disabled':''}>Compare photos</button><button type="button" class="light" data-multi-cancel="${i}" ${x.multiPhotoBusy?'':'hidden'}>Cancel</button><button type="button" class="light" data-multi-history="${i}">History</button></div><p class="multi-photo-feedback" role="status" aria-live="polite">${esc(x.multiPhotoStatus||'Choose at least two photographs to compare visible book details.')}</p></details><div class="review-primary-lookup"><button class="review-smart-primary" type="button" data-review-smart="${i}" ${rowBusy?'disabled':''}>✦ Smart recognition</button><span class="review-smart-status" data-review-smart-status data-state="${x.smartStatusKind||''}" role="status" aria-live="polite">${esc(x.smartStatus||'')}</span><span class="review-smart-hint">Cover and catalogue suggestions · verify before approval</span></div>
+     <p class="review-details-hint">Smart Recognition checks ISBN first; books without one can be identified by title and author.</p></div></div>${duplicateWarning}<details class="multi-photo-review" data-review-disclosure="multiPhotoOpen" data-review-disclosure-index="${i}" ${x.multiPhotoOpen?"open":""}><summary class="multi-photo-heading"><strong>Multiple book photos</strong><small>Compare cover, barcode and title-page photos.</small><span class="review-disclosure-toggle" aria-hidden="true"></span></summary><div class="multi-photo-inputs"><label>Front cover<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="front" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Back cover or barcode<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="back" data-multi-index="${i}" ${rowBusy?'disabled':''}></label><label>Title page<input type="file" accept="image/jpeg,image/png,image/webp" data-multi-photo="title_page" data-multi-index="${i}" ${rowBusy?'disabled':''}></label></div><div class="multi-photo-actions"><button type="button" class="light" data-multi-run="${i}" ${rowBusy?'disabled':''}>Compare photos</button><button type="button" class="light" data-multi-cancel="${i}" ${x.multiPhotoBusy?'':'hidden'}>Cancel</button><button type="button" class="light" data-multi-history="${i}">History</button></div><p class="multi-photo-feedback" role="status" aria-live="polite">${esc(x.multiPhotoStatus||'Choose at least two photographs to compare visible book details.')}</p></details><div class="review-primary-lookup"><button class="review-smart-primary" type="button" data-review-smart="${i}" ${rowBusy?'disabled':''}>✦ Smart recognition</button><span class="review-smart-status" data-review-smart-status data-state="${x.smartStatusKind||''}" role="status" aria-live="polite">${esc(x.smartStatus||'')}</span><span class="review-smart-hint">ISBN, cover and catalogue suggestions · verify before approval</span></div>
      <details class="scan-card-more"><summary>More book details <span class="review-optional-label">Optional</span></summary><div class="review-extra-fields">${reviewShelfField(x,i,rowBusy)}${field('publisher','Publisher',250,'Publisher')}${field('publication_year','Publication year',20,'e.g. 2024')}${field('edition','Edition',100,'e.g. 2nd edition')}${field('language','Language',80,'e.g. English')}${field('pages','Pages',24,'e.g. 240')}${field('subject','Subject / category',250,'e.g. History')}</div></details>
      <p class="review-save-feedback" data-review-feedback data-status="${cardStatus}" role="status" aria-live="polite">${esc(cardMessage)}</p>
      <div class="review-verification" data-review-verification ${reviewNeedsVerification(x)?'':'hidden'}><strong>Check book details before saving</strong><p>The scanned title or catalogue information may be unreliable. Correct any errors and confirm against the actual book.</p><button type="button" class="light" data-review-verify aria-pressed="${x.reviewVerification===reviewVerificationKey(x)}" ${rowBusy||!hasBookTitle(x.title)?'disabled':''}>${x.reviewVerification===reviewVerificationKey(x)?'✓ Details checked — undo':'I have checked the title and ISBN'}</button></div>
@@ -3794,7 +3794,7 @@ async function reviewSourceFile(row){
  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  return new File([bytes],row.fileName||'restored-book-photo.jpg',{type:match[1]});
 }
-async function readCoverWithAI(row,file=row.file,force=false){
+async function readCoverWithAI(row,file=row.file,force=false,{smart=false}={}){
  // Only send a photo to the AI provider when the user opted in or explicitly pressed the AI button.
  if(!(force||$('batchUseAI')?.checked))return false;
  if(!session?.access_token){row.aiNotice='Sign in to use online cover reading.';return false}
@@ -3815,13 +3815,13 @@ async function readCoverWithAI(row,file=row.file,force=false){
   const coverTitle=String(info.title||'').trim(),existingTitle=String(row.title||'').trim();
   const printedISBN=validIsbn(info.isbn)?normalizeIsbn(info.isbn):'';
   if((coverTitle&&existingTitle&&scanHelper.similarity(coverTitle,existingTitle)<.5)||
-     (printedISBN&&validIsbn(row.barcode)&&printedISBN!==normalizeIsbn(row.barcode))){
+     (printedISBN&&validIsbn(row.barcode)&&!sameIsbn(printedISBN,row.barcode))){
    row.coverMismatch=true;
    row.aiNotice='The book title or ISBN read from this cover differs from the current record. Check that the photo belongs to this copy.';
    row.lookup_status='Cover/ISBN mismatch — check the physical book before applying details.';
    return false;
   }
-  if(printedISBN&&!row.barcode){row.barcode=printedISBN;await batchLookUp(row)}
+  if(printedISBN&&(!row.barcode||(smart&&!validIsbn(row.barcode)))){row.barcode=printedISBN;await batchLookUp(row)}
   for(const field of ['title','authors','publisher','publication_year']){
    if(info[field]&&!row[field])row[field]=String(info[field]).trim().slice(0,field==='publication_year'?20:350);
   }
@@ -3952,7 +3952,7 @@ function supportedBarcodeFormats(){
  if(!barcodeFormatsReady)barcodeFormatsReady=Promise.resolve().then(()=>BarcodeDetector.getSupportedFormats?.()||[]).catch(()=>[]);
  return barcodeFormatsReady;
 }
-async function decodeBatchBarcode(file,{fast=false}={}){
+async function decodeBatchBarcode(file,{fast=false,onAmbiguous}={}){
  // Accept multiple barcodes, arbitrary rotation and ordinary cover images. The image is
  // never rejected merely for its shape; unreadable photos go to manual review.
  const candidates=[];
@@ -3983,7 +3983,7 @@ async function decodeBatchBarcode(file,{fast=false}={}){
   }
  }catch{}finally{bitmap?.close?.()}
  const editions=new Map(candidates.filter(validIsbn).map(code=>[isbnIds.to13(code),normalizeIsbn(code)]));
- if(editions.size>1)return '';
+ if(editions.size>1){onAmbiguous?.();return '';}
  if(editions.size===1)return editions.values().next().value;
  // Many mobile browsers do not implement native BarcodeDetector. Use the
  // on-demand local barcode decoder before paying for OCR/cloud AI.
@@ -4008,8 +4008,8 @@ async function decodeBatchBarcode(file,{fast=false}={}){
  return candidates.find(c=>validIsbn(c))||candidates[0]||'';
 }
 async function batchLookUp(row,options){
- row.reviewBusy=true;row.reviewApproval='';
- try{return await batchLookUpDetails(row,options)}finally{row.reviewBusy=false;row.reviewApproval=''}
+ const wasBusy=row.reviewBusy;row.reviewBusy=true;row.reviewApproval='';
+ try{return await batchLookUpDetails(row,options)}finally{row.reviewBusy=!!wasBusy;row.reviewApproval=''}
 }
 async function batchLookUpDetails(row,{supplement=true}={}){
  const isbn=normalizeIsbn(row.barcode);if(!isbn){row.lookup_status='No barcode found; search by printed title or add an ISBN';return}
@@ -4775,6 +4775,63 @@ async function completeReviewRow(row,{mode='auto',index=-1,refresh=true}={}){
  }
  return hasBookTitle(row.title);
 }
+async function runSmartReviewRecognition(row){
+ // V8.26.3: one explicit action; never assign a work-level ISBN to a physical copy.
+ const policy=globalThis.LibraryRecognitionPolicy;
+ const originalTitle=String(row.title||'').trim(),hasImage=!!(row.file||row.thumbnailData);
+ const conflict=()=>row.coverMismatch||row.catalogConflict||row.isbnAmbiguous;
+ const ai=!!$('batchUseAI')?.checked,ocr=!!$('batchUseOCR')?.checked;
+ row.reviewStaged=true;row.reviewApproval='';row.reviewVerification='';row.matches=[];row.aiNotice='';
+ // Re-evaluate evidence from this invocation, not a stale title-level match.
+ row.verifiedSource='';
+ let file=null,readAI=false;
+ try{
+  if(hasImage){
+   try{file=await reviewSourceFile(row)}catch{row.aiNotice='The photo is unavailable; attach a clearer image to retry.'}
+  }
+  if(file&&!conflict()){
+   row.lookup_status='Checking the photo for an ISBN…';
+   let barcode='';
+   try{barcode=await decodeBatchBarcode(file,{onAmbiguous:()=>{row.isbnAmbiguous=true}})}catch{}
+   if(row.isbnAmbiguous){row.lookup_status='More than one ISBN was found. Check the ISBN on this physical copy.';return}
+   if(validIsbn(barcode)){
+    if(validIsbn(row.barcode)&&!sameIsbn(barcode,row.barcode)){row.coverMismatch=true;row.lookup_status='Cover mismatch: the entered ISBN differs from the photographed ISBN.';return}
+    if(!validIsbn(row.barcode))row.barcode=normalizeIsbn(barcode);
+   }
+  }
+  if(conflict()){row.lookup_status=row.isbnAmbiguous?'More than one ISBN was found. Check the physical copy.':row.catalogConflict?'Conflicting ISBN catalogue records. Check the physical copy.':'Cover mismatch: check the title and ISBN against the physical copy.';return}
+  if(validIsbn(row.barcode))await batchLookUp(row,{supplement:false});
+  if(conflict())return;
+  // The existing provider router and opt-in settings remain authoritative.
+  // Try AI first for incomplete/unverified photo details; OCR remains a local fallback,
+  // including a printed ISBN check when AI could not recover a valid ISBN.
+  if(file&&ai&&(!validIsbn(row.barcode)||policy.needsAI(row,true)))readAI=await readCoverWithAI(row,file,false,{smart:true});
+  if(conflict())return;
+  if(file&&ocr&&(!validIsbn(row.barcode)||!hasBookTitle(row.title)||!row.authors||(!readAI&&policy.needsOCR(row,true))))await recognizeCoverLocally(row,file,{fast:false});
+  if(conflict())return;
+  if(validIsbn(row.barcode)&&!hasBookTitle(row.title)&&ai){
+   const suggestion=await lookupAIIsbnSuggestion(row.barcode).catch(()=>null);
+   if(suggestion?.title){for(const key of ['title','authors','publisher','publication_year','language','pages','subject','book_type','edition'])if(!row[key]&&suggestion[key])row[key]=String(suggestion[key]);row.aiNotice='These details are not verified against the physical book.';row.lookup_status='Book lookup suggested details from ISBN; verify the edition before saving.'}
+  }
+  if(!conflict()&&!['isbn','inventory'].includes(row.verifiedSource)&&hasBookTitle(row.title)){
+   // Inventory and remote title search may identify the work, never the ISBN or edition.
+   const local=(books||[]).filter(b=>b.title&&scanHelper.similarity(row.title,b.title)>=.985&&(!row.authors||!b.authors||scanHelper.similarity(row.authors,b.authors)>=.65));
+   const candidates=local.map(b=>({title:b.title,authors:b.authors||'',source:'Existing inventory'}));
+   const external=await findTitleCandidates(row.title,row.authors||'').catch(()=>[]);
+   const unique=new Map();for(const b of [...candidates,...external]){const key=String(b.title+'|'+(b.authors||'')).toLowerCase().trim();if(!unique.has(key))unique.set(key,b)}
+   row.matches=scanHelper.scoreCandidates([...unique.values()],row.ocrText||'',row.title,row.authors).filter(m=>m.score>=.40).slice(0,8);
+   if(!applyCoverCatalogMatch(row))row.lookup_status=row.matches.length?'Choose the correct title and author; ISBN is not inferred.':'No matching title found. Keep the printed title and complete details manually.';
+  }
+  if(!validIsbn(row.barcode)&&!conflict()){
+   const note=row.barcode?'ISBN could not be validated. Check or correct the entered code.':'No ISBN found. Continue with title and author, or add a barcode photo.';
+   row.lookup_status=[row.lookup_status,note].filter(Boolean).join(' ');
+  }
+  if(!hasBookTitle(row.title)&&!conflict())row.lookup_status+=' No reliable title found. Attach a clearer photo or enter the printed title.';
+ }finally{
+  row.reviewUpdatedAt=Date.now();row.reviewStaged=true;
+  if(!originalTitle&&hasBookTitle(row.title)||conflict())row.selected=false;
+ }
+}
 let reviewAutofillRunning=false;
 async function runSingleReviewAutofill(index,mode='auto'){
  const row=batchItems[index];if(!row||row.saved||row.reviewBusy||row.reviewSaving||batchActive||batchSaving||batchZipLoading||batchExcelLoading)return;
@@ -4795,18 +4852,23 @@ async function runSingleReviewAutofill(index,mode='auto'){
  try{
   // A manually entered title should use catalogue search, while a cover or
   // ISBN should use the full OCR/AI workflow.
-  if(row.title&&row.title.trim().length>=3&&!validIsbn(row.barcode)){
+  if(mode==='smart'){
+   await runSmartReviewRecognition(row);
+   $('reviewActionStatus').textContent=row.lookup_status||'Check the recognised details before approval.';
+  }else if(row.title&&row.title.trim().length>=3&&!validIsbn(row.barcode)){
    await batchTitleSearch(index,false);
    $('reviewActionStatus').textContent=row.matches?.length?'Select the correct catalog result below to fill its details. ISBN is not inferred.':'No matching catalog record. Keep your entered title and complete details manually.';
   }else{
-   await completeReviewRow(row,{mode:mode==='smart'?'auto':mode,index,refresh:false});
+   await completeReviewRow(row,{mode,index,refresh:false});
   }
   detailsProvided=fields.some(key=>{
    const value=String(row[key]||'').trim();
    return !!value&&value!==before[key];
   })||!!row.matches?.length;
-  if(detailsProvided){
-   row.smartStatus='Done';
+  if(mode==='smart'&&(row.coverMismatch||row.catalogConflict||row.isbnAmbiguous)){
+   detailsProvided=false;row.smartStatus=row.lookup_status||'Check the conflicting ISBN against the physical book.';row.smartStatusKind='info';
+  }else if(detailsProvided){
+   row.smartStatus=mode==='smart'&&!validIsbn(row.barcode)?'Done — ISBN not verified':'Done';
    row.smartStatusKind='done';
   }else{
    row.smartStatus=row.lookup_status||'No new book details found. Try another photo or enter the details manually.';
