@@ -1070,3 +1070,14 @@
  :root body[data-editorial-edition="v826"] .v826-archive-filter{flex-basis:100%}
  }
 }
+
+/* V8.26.1 — Make the featured cover the visual anchor, without changing guide layout. */
+@layer lm-editorial{
+ :root body[data-editorial-edition="v826"][data-public-spotlight="true"]:not(.reading-guide-page) .spotlight-feature{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)!important}
+ :root body[data-editorial-edition="v826"] .spotlight-feature .spotlight-cover-frame{aspect-ratio:auto!important;overflow:visible!important}
+ :root body[data-editorial-edition="v826"] .spotlight-feature #spotlightCover{width:min(100%,340px)!important;max-width:100%!important;max-height:510px!important;aspect-ratio:2/3!important;object-fit:contain!important;height:auto!important}
+ @media(max-width:700px){
+ :root body[data-editorial-edition="v826"][data-public-spotlight="true"]:not(.reading-guide-page) .spotlight-feature{grid-template-columns:minmax(0,1fr)!important}
+ :root body[data-editorial-edition="v826"] .spotlight-feature #spotlightCover{width:min(100%,clamp(184px,58vw,240px))!important;max-height:360px!important}
+ }
+}

@@ -1,7 +1,7 @@
 name: Library Manager quality benchmarks
 on:
   push:
-    branches: [main, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation, feature/v820-mobile-performance, feature/v821-premium-loader, feature/v822-glass-experience, feature/v823-premium-workspace, feature/v824-auth-navigation, feature/v825-mobile-speed, feature/v826-literary-editorial]
+    branches: [main, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation, feature/v820-mobile-performance, feature/v821-premium-loader, feature/v822-glass-experience, feature/v823-premium-workspace, feature/v824-auth-navigation, feature/v825-mobile-speed, feature/v826-literary-editorial, hotfix/v826-spotlight-cover]
   workflow_dispatch:
 permissions:
   contents: read

@@ -90,6 +90,7 @@ async function run(){
   const url=new URL(req.url,'http://127.0.0.1');
   if(url.pathname==='/manifest.webmanifest'){res.writeHead(200,{'Content-Type':'application/manifest+json','Cache-Control':'no-store'});res.end(JSON.stringify(mobile.manifest(settings)));return;}
   if(url.pathname==='/api/mobile-icon'){const size=url.searchParams.get('size')==='192'?192:512;res.writeHead(200,{'Content-Type':'image/png'});res.end(mobile.png(size,settings.primary_color,settings.secondary_color,url.searchParams.get('mask')==='1'));return;}
+  if(url.pathname==='/api/weekly-pick'&&url.searchParams.get('archive')==='1'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({picks:[{title:'Earlier catalogue pick',authors:'Fixture Author',week_start:'2026-12-14',why_selected:'Earlier fixture recommendation.',selection_source:'ai'},{title:'Earlier manual pick',authors:'Fixture Author',week_start:'2026-12-07',selection_source:'manual'}]}));return;}
   if(url.pathname.startsWith('/api/')){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({status:'fixture'}));return;}
   const file=path.resolve(dist,'.'+(url.pathname==='/'?'/index.html':url.pathname));
   if(!file.startsWith(dist+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
@@ -192,6 +193,11 @@ async function run(){
      assert.equal(result.theme,mode,pageName);assert.equal(result.primary,settings.primary_color);assert.equal(result.corners,'soft');
      assert(result.headerWidth>0,pageName+' header not visible');
      assert(result.overflow<=3,JSON.stringify({pageName,width,mode,...result}));
+     if(pageName==='/book-of-the-week.html'&&(width===390||width===1440)){
+      const cover=await page.locator('#spotlightCover').evaluate(el=>{const r=el.getBoundingClientRect(),h=el.closest('.spotlight-feature').getBoundingClientRect();return {width:r.width,height:r.height,inside:r.left>=h.left-1&&r.right<=h.right+1&&r.top>=h.top-1&&r.bottom<=h.bottom+1,fit:getComputedStyle(el).objectFit}});
+      assert(cover.inside&&cover.fit==='contain'&&cover.width>=(width===390?210:300)&&cover.height>=(width===390?300:450),'V826.1 enlarged uncropped spotlight cover '+JSON.stringify(cover));
+      await page.locator('#v813PublicArchive article').first().waitFor({state:'visible'});assert.equal(await page.locator('#v813PublicArchive article').count(),2);assert.equal(await page.locator('#v813PublicArchive article').first().locator('.v826-archive-source').count(),0);assert.match(await page.locator('#v813PublicArchive article').nth(1).textContent(),/Library editor/);assert.doesNotMatch(await page.locator('main').textContent(),/Automatically curated/i);
+     }
      console.log('Browser layout passed',pageName,mode,width);
      if(width===390||width===1440){if(pageName!=='/'){const geometry=await page.evaluate(()=>{const h=document.querySelector('.guide-hero,.spotlight-feature'),r=h.getBoundingClientRect();return {width:r.width,photo:getComputedStyle(h).backgroundImage.includes('library-reading-fallback.jpg'),actions:[...h.querySelectorAll('.spotlight-cta button,.spotlight-cta a,.guide-hero-actions button,.guide-hero-actions a')].filter(x=>x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect().height)}});assert(geometry.photo&&geometry.width>0&&geometry.actions.every(x=>x>=43&&x<=100),'V84 editorial '+JSON.stringify(geometry));}await auditPage(page,'public '+pageName+' '+mode+' '+width);}
     }
