@@ -243,6 +243,10 @@ async function run(){
    assert(await quotaPage.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop&&!window.LibraryScanDedup&&!window.LibraryScanStream),'V819 review and admin scanner tools are not loaded on sign-in');
    await quotaPage.locator('#bookGuideFab').waitFor({state:'attached'});
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
+   assert.equal(await quotaPage.locator('#dashboardTrend .dashboard-chart-day').count(),0,'fresh signed-out access must not render hidden dashboard charts');
+   assert.equal(await quotaPage.locator('#bookTable > *').count(),0,'fresh signed-out access must not render hidden inventory');
+   assert.equal(await quotaPage.locator('#loanTable > *').count(),0,'fresh signed-out access must not render hidden loan history');
+   console.log('V826.3 signed-out render regression passed',mode);
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom,regions:['header','#mainContent','#accountCard','.auth-showcase','.auth-content','.auth-form-heading','#loggedOut','#accountForm','.auth-links','.v815-signin-public','#status'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,Math.round(r.top),Math.round(r.height)]})}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}

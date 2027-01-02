@@ -5965,7 +5965,13 @@ window.LibraryDailyVisits?.init({supabase:sb,getSession:()=>session,getRole:()=>
   if(event==="SIGNED_IN"&&next?.user&&previous!==following){setTimeout(()=>{void reloadAll().then(()=>restoreResumableScan(true))},0)}
  });
  try{const {data,error}=await sb.auth.getSession();if(error)msg(authError(error),"err");
- session=data?.session||null;authUI();if(session?.user){await reloadAll();window.LibraryResumeShell?.finish();await restoreResumableScan(true)}else {renderAll();void window.LibraryBookGuide?.loadPublicCatalog();}}finally{window.LibraryResumeShell?.finish();}
+ session=data?.session||null;authUI();if(session?.user){await reloadAll();window.LibraryResumeShell?.finish();await restoreResumableScan(true)}else {
+  // Fresh signed-out access has no private workspace data to render. Keep the
+  // original full account reset for sign-out/account switches; authenticated
+  // initial loading already renders the active module from the shared snapshot.
+  window.LibraryBookGuide?.setBooks([]);
+  void window.LibraryBookGuide?.loadPublicCatalog();
+ }}finally{window.LibraryResumeShell?.finish();}
 })();
 })();
 });
