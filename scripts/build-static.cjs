@@ -79,6 +79,33 @@ function deferWorkspace(html,read,emit,release){
  html=html.replace(anchor,anchor+'\n'+tags);
  return {html,mainName,mainBytes:Buffer.byteLength(code),scriptOrder:ordered.map(s=>s.name)};
 }
+// Inline only the small synchronous, local bootstrap units, preserving their
+// separate execution scopes and order. The same release hash covers their bytes.
+function inlineBootstrap(html,read){
+ const allowed=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js','library-v813-experience.js']);
+ return html.replace(/<script src="(\/?assets\/[^"]+\.js(?:\?[^"]*)?)"><\/script>/g,(tag,url)=>{
+  const name=pathFromUrl(url);if(!allowed.has(path.basename(name)))return tag;
+  const code=read(name);
+  if(/<\/script/i.test(code)||/document\.currentScript/.test(code))throw Error('Unsafe inline bootstrap '+name);
+  return '<script data-lm-inline="'+name+'">\n'+code+'\n</script>';
+ });
+}
+// The public pages have no interleaved inline style blocks. Combine their
+// already-pruned sheets into one render-blocking request in the original order.
+// Keep the first link early in the head; do not coalesce the authenticated
+// workspace's cascade or move rules across inline styles.
+function coalescePublicCSS(html,read,emit){
+ const matches=[...html.matchAll(linkPattern)];
+ if(matches.length<2)return html;
+ const between=html.slice(matches[0].index,matches.at(-1).index+matches.at(-1)[0].length);
+ if(/<style\b|<link\b[^>]*\brel=["'](?:alternate |)stylesheet["']/i.test(between.replace(linkPattern,'')))return html;
+ const css=matches.map(m=>read(pathFromUrl(m[1])));
+ if(css.some(s=>!eligible(s)))return html;
+ const combined=css.join('\n'),name='assets/lm-public-'+hash(combined)+'.css';
+ emit(name,combined);
+ let first=true;
+ return html.replace(linkPattern,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="/'+name+'">';});
+}
 function build(root,output){
  const rootPath=path.resolve(root),out=path.resolve(output);
  if(out!==path.join(rootPath,'dist'))throw Error('Output must be the project dist directory.');
@@ -90,7 +117,7 @@ function build(root,output){
  const releaseHash=crypto.createHash('sha256');
  function addReleaseFiles(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())addReleaseFiles(f);else if(e.isFile()){releaseHash.update(path.relative(rootPath,f));releaseHash.update(fs.readFileSync(f));}}}
  for(const folder of ['assets','api','lib'])addReleaseFiles(path.join(rootPath,folder));
- for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs','scripts/critical-css.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
+ for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs','scripts/critical-css.cjs','scripts/optimize-public-images.cjs','package.json'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
  const release=releaseHash.digest('hex').slice(0,32);
  fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release,assetVersion:release}));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set(),startupAssets=new Set();
@@ -120,6 +147,13 @@ function build(root,output){
   }
   // The system fallback is stable and avoids an external font download or late font swap.
   built=built.replace(/<link href="https:\/\/fonts\.googleapis\.com\/[^"]+" rel="stylesheet">/g,'').replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"(?: crossorigin)?>/g,'');
+  built=inlineBootstrap(built,p=>fs.readFileSync(path.join(out,p),'utf8'));
+  if(page!=='index.html'){
+   built=coalescePublicCSS(built,p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
+   // The preloaded hero background is the LCP resource on these pages. The
+   // cover is assigned only when the published book renders, avoiding speculative fallback downloads.
+   built=built.replace(/<img\b[^>]*\bid="(?:guideCover|spotlightCover)"[^>]*>/g,tag=>tag.replace(/\s+src="assets\/book-stack-fallback\.jpg"/,'').replace(/fetchpriority="high"/,'fetchpriority="low"'));
+  }
   fs.writeFileSync(path.join(out,page),versionHtml(built,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles,critical,workspace:workspace&&{mainName:workspace.mainName,mainBytes:workspace.mainBytes,scriptOrder:workspace.scriptOrder},sourceHtmlBytes:Buffer.byteLength(html),outputHtmlBytes:Buffer.byteLength(built)});
  }
@@ -139,4 +173,4 @@ function build(root,output){
  return report;
 }
 if(require.main===module){const root=path.resolve(__dirname,'..');console.log(JSON.stringify(build(root,path.join(root,'dist')),null,2));}
-module.exports={bundlePage,eligible,build,scaleTypography,scaleHtmlTypography,deferWorkspace};
+module.exports={bundlePage,eligible,build,scaleTypography,scaleHtmlTypography,deferWorkspace,inlineBootstrap,coalescePublicCSS};

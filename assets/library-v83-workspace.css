@@ -1033,3 +1033,40 @@
  @media(max-width:1100px){:root body #moduleFilterDialog .v811-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:767px){:root body #moduleFilterDialog[open]{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important}:root body #moduleFilterDialog .v811-module-shell{height:100%;max-height:100dvh}:root body #moduleFilterDialog .v811-module-grid{grid-template-columns:minmax(0,1fr);padding:12px;flex:1}:root body #moduleFilterDialog :is(.v811-module-head,.v811-module-foot){padding:12px}:root body #moduleFilterDialog .v811-module-foot span{flex-basis:100%}}
 }
+
+/* V8.26 — The Library Edition. Public pages only; shared theme and text scale retained. */
+@layer lm-editorial{
+ :root body[data-editorial-edition="v826"] .v826-masthead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:clamp(16px,3vw,32px) 0 8px;border-bottom:1px solid var(--border-default);color:var(--text-primary)}
+ :root body[data-editorial-edition="v826"] .v826-masthead p{margin:0 0 8px;color:var(--text-muted)}
+ :root body[data-editorial-edition="v826"] .v826-kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--text-accent)!important;text-transform:uppercase;margin:0 0 6px}
+ :root body[data-editorial-edition="v826"] .v826-masthead-title{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(1.9rem,4vw,3.4rem);line-height:1.06;letter-spacing:-.035em;margin:0 0 8px;color:var(--text-primary)!important}
+ :root body[data-editorial-edition="v826"] .v826-next-edition{font-size:.8rem;font-weight:700;padding:8px 10px;border:1px solid var(--border-default);border-radius:var(--lm-radius-control);background:var(--surface-card);color:var(--text-primary)!important}
+ :root body[data-editorial-edition="v826"] :is(#spotlightTitle,#guideTitle){font-family:Georgia,"Times New Roman",serif!important;font-weight:500!important;font-size:clamp(1.9rem,4.5vw,3.8rem)!important;line-height:1.08!important;letter-spacing:-.03em!important;color:var(--app-on-brand)!important;overflow-wrap:anywhere!important;margin:8px 0 10px!important}
+ :root body[data-editorial-edition="v826"] :is(.spotlight-feature,.guide-hero){grid-template-columns:minmax(140px,.75fr) minmax(0,1.5fr)!important;gap:clamp(20px,4vw,48px)!important;padding:clamp(18px,4vw,48px)!important}
+ :root body[data-editorial-edition="v826"] :is(.spotlight-cover-frame,.guide-cover-shell){transform:none!important}
+ :root body[data-editorial-edition="v826"] :is(#spotlightCover,#guideCover){width:min(100%,250px)!important;max-height:350px!important;border-radius:6px!important}
+ :root body[data-editorial-edition="v826"] :is(.weekly-editorial-heading,.v826-section-heading){display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ :root body[data-editorial-edition="v826"] :is(.weekly-editorial-heading,.guide-panel,.guide-aside-card,.v826-discover,.v826-section-heading) h2{font-family:Georgia,"Times New Roman",serif;font-weight:500!important;letter-spacing:-.02em}
+ :root body[data-editorial-edition="v826"] .weekly-reason{border-inline-start:4px solid var(--text-accent)!important}
+ :root body[data-editorial-edition="v826"] :is(.weekly-reason,.guide-panel) p{max-width:72ch;line-height:1.72!important}
+ :root body[data-editorial-edition="v826"] .v826-discover{margin:20px 0;padding:clamp(14px,2.5vw,24px);background:var(--surface-card);color:var(--text-primary);border:1px solid var(--border-default);border-radius:var(--lm-radius-card)}
+ :root body[data-editorial-edition="v826"] .v826-discover h2{margin:0 0 6px}
+ :root body[data-editorial-edition="v826"] :is(.v826-related-list,.v813-archive-list){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:12px!important}
+ :root body[data-editorial-edition="v826"] :is(.v826-related-list,.v813-archive-list) article{padding:16px!important;min-width:0;overflow-wrap:anywhere;background:var(--surface-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-default)!important;border-radius:var(--lm-radius-card)!important;box-shadow:none!important}
+ :root body[data-editorial-edition="v826"] :is(.v826-related-list,.v813-archive-list) h3{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;color:var(--text-primary)!important;line-height:1.25;margin:6px 0}
+ :root body[data-editorial-edition="v826"] :is(.v826-archive-meta,.v826-archive-source,#v826ArchiveStatus,#v826RelatedStatus){font-size:.8rem;color:var(--text-muted)!important}
+ :root body[data-editorial-edition="v826"] .v826-archive-source{display:block;font-weight:750;letter-spacing:.045em;color:var(--text-accent)!important}
+ :root body[data-editorial-edition="v826"] .v826-archive-filter{display:grid;gap:5px;flex:0 1 260px;max-width:100%;color:var(--text-primary)}
+ :root body[data-editorial-edition="v826"] .v826-archive-filter label{font-size:.8rem;font-weight:650}
+ :root body[data-editorial-edition="v826"] .v826-archive-filter input{width:100%;min-width:0;min-height:44px;border:1px solid var(--border-strong);border-radius:var(--lm-radius-control);background:var(--surface-input);color:var(--text-primary);padding:8px 12px;font:inherit}
+ :root body[data-editorial-edition="v826"] :is(.v826-discover button,.v826-text-link){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--lm-radius-control);background:var(--surface-card);color:var(--text-accent);font:inherit;text-decoration:none;cursor:pointer}
+ :root body[data-editorial-edition="v826"] .v826-discover button:disabled{cursor:default;opacity:.65}
+ :root body[data-editorial-edition="v826"] :is(.v826-discover button,.v826-text-link,.v826-archive-filter input):focus-visible{outline:2px solid var(--text-accent);outline-offset:3px}
+ @media(max-width:700px){
+ :root body[data-editorial-edition="v826"] :is(.spotlight-feature,.guide-hero){grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding:16px!important}
+ :root body[data-editorial-edition="v826"] :is(#spotlightCover,#guideCover){width:clamp(112px,36vw,160px)!important;max-height:240px!important}
+ :root body[data-editorial-edition="v826"] :is(#spotlightTitle,#guideTitle){font-size:clamp(1.6rem,6vw,2.25rem)!important}
+ :root body[data-editorial-edition="v826"] .v826-masthead-title{font-size:clamp(1.75rem,7vw,2.6rem)}
+ :root body[data-editorial-edition="v826"] .v826-archive-filter{flex-basis:100%}
+ }
+}

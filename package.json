@@ -7,9 +7,12 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "build:css": "node scripts/build-static.cjs",
+    "build:css": "node scripts/build-static.cjs && node scripts/optimize-public-images.cjs",
     "test:release": "npm test && npm run audit:colours && npm run audit:source && npm run build:css && node scripts/verify-dist.cjs",
     "audit:colours": "node scripts/audit-colours.cjs",
     "audit:source": "node scripts/audit-source.cjs"
+  },
+  "devDependencies": {
+    "sharp": "0.34.5"
   }
 }

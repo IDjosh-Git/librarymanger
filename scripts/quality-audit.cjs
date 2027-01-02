@@ -4,6 +4,7 @@
 // INP is a field metric, so the controlled interaction sample is labelled separately.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {spawn}=require('node:child_process'),{chromium}=require('playwright');
+const {encodeText}=require('./lab-http-encoding.cjs');
 const {mockSupabase,settings}=require('./browser-release-smoke.cjs');
 const dist=path.resolve(__dirname,'../dist'),out=path.resolve(__dirname,'../artifacts/quality');
 const targets={lcpMs:2500,cls:0.1,interactionSampleMs:200,performance:90,accessibility:95,bestPractices:95};
@@ -19,7 +20,14 @@ async function main(){
   // Chrome uses this same loopback listener as a deny-only proxy for external requests.
   if(!req.url.startsWith('/')){res.writeHead(403,{'Connection':'close'});res.end();return;}
   const u=new URL(req.url,'http://127.0.0.1');
-  const send=(type,body)=>{res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body)};
+  // Vercel negotiates compression for text assets. Reproduce that transport
+  // behaviour, rather than measuring an unrealistic uncompressed origin.
+  const send=(type,body)=>{
+   const {payload,encoding}=encodeText(type,body,req.headers['accept-encoding']);
+   const headers={'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Accept-Encoding','Content-Length':payload.length};
+   if(encoding)headers['Content-Encoding']=encoding;
+   res.writeHead(200,headers);res.end(payload);
+  };
   if(u.pathname==='/__fixture-sdk.js')return send('text/javascript',mockSupabase);
   if(u.pathname==='/manifest.webmanifest')return send('application/manifest+json',JSON.stringify(mobile.manifest(settings)));
   if(u.pathname==='/api/mobile-icon')return send('image/png',mobile.png(u.searchParams.get('size')==='192'?192:512,settings.primary_color,settings.secondary_color,u.searchParams.get('mask')==='1'));
@@ -36,7 +44,7 @@ async function main(){
  server.on('clientError',(_error,socket)=>{socket.on('error',()=>{});socket.destroy()});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
  const chromeFlags='--headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --proxy-server='+origin+' --proxy-bypass-list=127.0.0.1;localhost';
- const report={scope:'Synthetic local lab; not production field data',targets,release:JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release,pages:[],interactions:null,errors:[]};
+ const report={scope:'Synthetic local lab; negotiated CDN-style compression; not production field data',targets,release:JSON.parse(fs.readFileSync(path.join(dist,'release.json'),'utf8')).release,pages:[],interactions:null,errors:[]};
  let browser;
  try{
   for(const [name,url,desktop] of [['sign-in-mobile','/',false],['sign-in-desktop','/',true],['collection-workspace-mobile','/?fixture=workspace#dashboard',false],['weekly-pick-mobile','/book-of-the-week.html',false],['reading-guide-mobile','/reading-guide.html',false]]){
@@ -62,6 +70,6 @@ async function main(){
   if(errors.length)report.errors.push({name:'workspace-interactions',error:errors.length+' unhandled JavaScript errors'});
   await context.close();
  }catch(error){report.errors.push({name:'quality audit',error:String(error.message).slice(0,300)});}
- finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('QUALITY AUDIT',JSON.stringify(report));if(process.env.GITHUB_STEP_SUMMARY){const rows=report.pages.map(p=>'| '+p.name+' | '+Object.values(p.measured).map(v=>v??'N/A').join(' | ')+' |').join('\n');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Synthetic quality baseline\n\n| Page | LCP ms | CLS | Performance | Accessibility | Best practices |\n|---|---:|---:|---:|---:|---:|\n'+rows+'\n\n'+(report.errors.length?'Audit errors: '+report.errors.length+' (see artifact).\n':'')+'Field INP and real-device measurements are not available from this fixture.\n');}if(report.errors.length)process.exitCode=1;}
+ finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2));console.log('QUALITY AUDIT',JSON.stringify(report));if(process.env.GITHUB_STEP_SUMMARY){const rows=report.pages.map(p=>'| '+p.name+' | '+Object.values(p.measured).map(v=>v??'N/A').join(' | ')+' |').join('\n');fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Synthetic quality baseline\n\n| Page | LCP ms | CLS | Performance | Accessibility | Best practices |\n|---|---:|---:|---:|---:|---:|\n'+rows+'\n\n'+(report.errors.length?'Audit errors: '+report.errors.length+' (see artifact).\n':'')+'Field INP and real-device measurements are not available from this fixture.\n');}const missed=report.pages.flatMap(p=>Object.entries(p.status).filter(([,status])=>status!=='met').map(([metric,status])=>p.name+' '+metric+': '+status));if(report.pages.length!==5)missed.push('Incomplete page measurements');if(report.interactions?.targetStatus!=='met'||report.interactions?.unhandledJavaScriptErrors!==0)missed.push('Interaction target not met or incomplete');if(missed.length)console.error('QUALITY GATE FAILED',missed.join('; '));if(report.errors.length||missed.length)process.exitCode=1;}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

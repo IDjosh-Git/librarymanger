@@ -1,0 +1,3 @@
+# V8.25 — Mobile delivery optimisation
+
+Baseline V8.24 mobile lab scores: sign-in 62, workspace 62, weekly pick 81, guide 80. Detailed Lighthouse audits show large uncompressed render-blocking CSS and multiple synchronous bootstrap requests. Inline the four local, ordered bootstrap units, preserve the conservative critical CSS selector partition, and defer hidden dashboard artwork. The full authenticated cascade and existing role verification remain unchanged. Benchmark HTTP transport now negotiates Brotli/gzip as Vercel CDN does; throttling and score thresholds unchanged. This corrects an unrealistically uncompressed baseline; compare scores with that difference explicitly noted. No schema, credential, theme or functionality changes. Production only after validation.

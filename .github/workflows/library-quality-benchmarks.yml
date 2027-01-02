@@ -1,7 +1,7 @@
 name: Library Manager quality benchmarks
 on:
   push:
-    branches: [main, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation, feature/v820-mobile-performance, feature/v821-premium-loader, feature/v822-glass-experience, feature/v823-premium-workspace, feature/v824-auth-navigation]
+    branches: [main, hotfix/v818-responsive-auth, feature/v819-asset-optimization, hotfix/v819-outstanding-reconciliation, feature/v820-mobile-performance, feature/v821-premium-loader, feature/v822-glass-experience, feature/v823-premium-workspace, feature/v824-auth-navigation, feature/v825-mobile-speed, feature/v826-literary-editorial]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install pinned build dependencies
+        run: npm install --include=dev --ignore-scripts --package-lock=false
       - name: Build the exact release distribution
         run: npm run build:css
       - name: Install isolated pinned lab tools

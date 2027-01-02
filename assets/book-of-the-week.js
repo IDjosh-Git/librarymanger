@@ -7,6 +7,17 @@
   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
  }));
  const $=id=>document.getElementById(id);
+ let currentBook=null;
+ const nextEdition=()=>{const d=new Date(),next=new Date(d);next.setUTCHours(2,0,0,0);next.setUTCDate(next.getUTCDate()+(8-d.getUTCDay())%7);if(next<=d)next.setUTCDate(next.getUTCDate()+7);return next;};
+ const next=nextEdition(),edition=$('v826NextEdition');if(edition){const days=Math.ceil((next-Date.now())/86400000);edition.textContent='Next edition expected '+next.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})+' · '+(days===1?'within a day':days+' days');}
+ $('v826RelatedLoad')?.addEventListener('click',async()=>{
+  const button=$('v826RelatedLoad'),status=$('v826RelatedStatus'),list=$('v826RelatedList'),selected=currentBook;if(!selected)return;
+  button.disabled=true;status.textContent='Searching the library catalogue…';list.replaceChildren();
+  try{const books=await window.LibraryBookGuide?.relatedBooks(selected)||[];if(currentBook!==selected)return;
+   for(const b of books){const card=document.createElement('article'),title=document.createElement('h3'),author=document.createElement('p'),open=document.createElement('button');title.textContent=b.title;author.textContent=b.authors||'Author not recorded';open.type='button';open.textContent='Explore with the Library Assistant';open.addEventListener('click',()=>window.LibraryBookGuide?.openBook(b));card.append(title,author,open);list.append(card);}
+   status.textContent=books.length?'Related catalogue titles. Ask the library about borrowing availability.':'No related titles could be verified in the public catalogue.';
+  }catch(_){status.textContent='Related books are unavailable right now.';}finally{button.disabled=!currentBook;}
+ });
  async function ensureWeeklyPick(){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),24000);
   try{return await fetch('/api/weekly-pick?ensure=1',{cache:'no-store',signal:controller.signal})}
@@ -30,7 +41,7 @@
  }
  function setText(id,text){const node=$(id);if(node)node.textContent=String(text||'')}
  function updateSpotlight(data){
-  const title=String(data?.title||'').trim();if(!title)return;
+  const title=String(data?.title||'').trim();if(!title)return;currentBook=data;const related=$('v826RelatedLoad');if(related)related.disabled=false;$('v826RelatedList')?.replaceChildren();setText('v826RelatedStatus','');
   $('spotlightStatus').hidden=true;
   document.querySelector('.spotlight-feature').hidden=false;
   $('weeklyEditorial').hidden=false;
@@ -42,7 +53,7 @@
   setText('spotlightAuthor','By '+authors);
   setText('spotlightIsbn',data.isbn||'Not listed');
   setText('spotlightShelf',data.shelf||'Ask the library');
-  setText('spotlightSource',ai?'Library catalogue':manual?'Library editorial':'Weekly catalogue rotation');
+  setText('spotlightSource',ai?'Automated curator · catalogue':manual?'Library editor':'Catalogue rotation');
   setText('spotlightEdition',ai?'A recommendation from our shelves':manual?'An editor\'s choice from the library':'A new discovery from the shelves');
   setText('spotlightOverline',ai?'SELECTED FROM OUR COLLECTION':manual?'CURATED BY THE LIBRARY':'SELECTED FROM OUR COLLECTION');
   setText('spotlightRibbonLabel',ai?'BOOK OF THE WEEK':manual?'EDITOR\'S BOOK OF THE WEEK':'BOOK OF THE WEEK');
@@ -50,8 +61,8 @@
   setText('spotlightWhy',why);
   setText('weeklyReasonTitle',ai?'Why we featured this book':'The reason for this week\'s pick');
   setText('spotlightWeek',weekLabel(data.week_start));
-  setText('weeklyEditionTag',ai?'✦ Library recommendation':manual?'✦ Chosen by the library':'✦ Weekly catalogue pick');
-  setText('weeklyReasonFoot',ai?'Recommendation based on catalogue details.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
+  setText('weeklyEditionTag',ai?'✦ Curated recommendation':manual?'✦ Chosen by the library':'✦ Weekly catalogue pick');
+  setText('weeklyReasonFoot',ai?'Automatically curated using the library catalogue. Not a verified full-book review.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
   setText('spotlightAudience',audience||'Readers looking to explore this subject.');
   setText('spotlightHook',hook||'Discover this week’s recommendation.');
   setText('spotlightQuestion',question||'What would you like to learn from this book?');
