@@ -205,6 +205,8 @@ async function run(){
       assert(await discuss.isVisible(),'V826.2 inline discussion button remains available');
       await discuss.click();await assistant.waitFor({state:'visible'});
       assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 floating launcher remains hidden while assistant is open');
+      const closeBounds=await page.locator('#bookGuideClose').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('#bookGuidePanel').getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,panel:{x:p.x,y:p.y,w:p.width,h:p.height}}});
+      assert(closeBounds.x>=-1&&closeBounds.y>=-1&&closeBounds.right<=closeBounds.width+1&&closeBounds.bottom<=closeBounds.height+1,'V826.2 close button inside viewport '+JSON.stringify(closeBounds));
       await page.locator('#bookGuideClose').click();await assistant.waitFor({state:'hidden'});
       assert(await discuss.isVisible()&&await page.locator('#bookGuideFab').isHidden(),'V826.2 inline assistant closes without restoring floating launcher');
       console.log('V826.2 inline assistant regression passed',mode,width);
