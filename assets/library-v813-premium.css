@@ -595,4 +595,6 @@
   :root[data-theme] body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav-section[data-nav-group]{padding-bottom:6px!important;margin-bottom:6px!important}
  }
  :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.workspace-spotlight-link{display:none!important}
+ /* The shared disclosure decorator owns the single visible chevron. */
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities>summary.lm-disclosure-control>.utility-chevron.lm-disclosure-legacy{display:none!important}
 }
