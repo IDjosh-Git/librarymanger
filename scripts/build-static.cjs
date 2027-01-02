@@ -83,11 +83,11 @@ function deferWorkspace(html,read,emit,release){
 // separate execution scopes and order. The same release hash covers their bytes.
 function inlineBootstrap(html,read){
  const allowed=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js']);
- return html.replace(/<script src="(\\/?assets\\/[^"]+\\.js(?:\\?[^"]*)?)"><\\/script>/g,(tag,url)=>{
+ return html.replace(/<script src="(\/?assets\/[^"]+\.js(?:\?[^"]*)?)"><\/script>/g,(tag,url)=>{
   const name=pathFromUrl(url);if(!allowed.has(path.basename(name)))return tag;
   const code=read(name);
-  if(/<\\/script/i.test(code)||/document\\.currentScript/.test(code))throw Error('Unsafe inline bootstrap '+name);
-  return '<script data-lm-inline="'+name+'">\\n'+code+'\\n</script>';
+  if(/<\/script/i.test(code)||/document\.currentScript/.test(code))throw Error('Unsafe inline bootstrap '+name);
+  return '<script data-lm-inline="'+name+'">\n'+code+'\n</script>';
  });
 }
 function build(root,output){
