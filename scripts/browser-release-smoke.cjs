@@ -336,6 +336,16 @@ async function run(){
    assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
    await page.locator('#lmResumeStatus').waitFor({state:'hidden'});assert(!await page.evaluate(()=>document.documentElement.hasAttribute('data-lm-resume')),'resume shell released after initial data load');
    assert(await page.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review helper downloads deferred');
+   if(role==='admin'){
+    await page.waitForFunction(()=>document.getElementById('reviewNavCount').textContent==='2');
+    assert(!(await page.locator('#bookTable').textContent()).includes('Validation Copy'),'inactive inventory must not be materialized on dashboard startup');
+    assert.equal(await page.locator('#batchResults [data-review-card]').count(),0,'inactive review cards deferred');
+    await page.locator('[data-tab="inventory"]:visible').first().click();await page.locator('#bookTable').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+    await page.locator('[data-tab="review"]:visible').first().click();await page.locator('#batchResults [data-review-card]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#reviewReadyCount').textContent(),'1');
+    await page.locator('[data-tab="dashboard"]:visible').first().click();
+    console.log('V826.3 active-module startup rendering passed');
+   }
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');

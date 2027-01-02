@@ -1311,7 +1311,7 @@ $('adminRemoveSubmit').addEventListener('click',async()=>{
  }catch(error){delete button.dataset.busy;$('adminRemoveCancel').disabled=false;button.disabled=false;$('adminRemoveError').textContent=error?.message||'Unable to remove access';$('adminRemoveError').hidden=false;}
 });
 
-function tab(name){if(!canAccess(name)){if(memberRole)msg('Your account does not have access to that page.','warn');return}const workspaceTitles={dashboard:'Overview',collectionOverview:'Collection Overview',inventory:'Inventory',shelfScan:'Scan books',review:'Review books',featuredAdmin:'Book of the Week',scanned:'Scanned books',lend:'Lend a book',return:'Return a book',notifications:'Notifications',history:'Loan history',contactSettings:'Contact & social links',adminDirectory:'Administrators',dailyLog:'My daily visit log',attendance:'Daily usage register',accountSettings:'Account settings'};const contextTitle=document.getElementById('headerContextName');if(contextTitle)contextTitle.textContent=workspaceTitles[name]||'Library workspace';if(location.hash.slice(1)!==name){try{history.replaceState(null,'','#'+name)}catch(error){if(error?.name!=='SecurityError')console.warn('Workspace URL update unavailable',error)}}requestAnimationFrame(updatePageControls);document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("[data-tab]").forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle("active",a);x.setAttribute("aria-pressed",String(a));x.setAttribute("aria-current",a?"page":"false")});document.querySelectorAll("[data-gotab]").forEach(x=>{let a=x.dataset.gotab===name;x.classList.toggle("active",a);x.setAttribute("aria-current",a?"page":"false")});if(name==='inventory')scheduleAutomaticMetadataCheck();if(name==='shelfScan'||name==='review'){renderBatch();if(!lastRefresh||lastRefresh.uid!==session?.user?.id||Date.now()-lastRefresh.at>BACKGROUND_REFRESH_MS)void reloadAll({background:true})}window.LibraryBookGuide?.setVisible(true);renderV813Pinned();if(name==='notifications')renderNotifications();if(name==='scanned')renderScannedBooks();if(name==='contactSettings')loadContactSettings();if(name==='featuredAdmin'){void loadCurrentWeeklyAIPick();void v813LoadArchive()}if(name==='adminDirectory')void loadAdminDirectory();window.LibraryDailyVisits?.onTab(name);document.querySelectorAll('[data-mobile-tab]').forEach(b=>{const active=b.dataset.mobileTab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});const inBottom=[...document.querySelectorAll('.bottomnav [data-gotab]')].some(b=>b.dataset.gotab===name&&!b.hidden&&(isAdmin()?!b.classList.contains('nav-user-only'):!b.classList.contains('nav-admin-only')));$('mobileMenuToggle').classList.toggle('active',!inBottom)}document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));document.querySelectorAll("[data-gotab]").forEach(b=>b.onclick=()=>tab(b.dataset.gotab));
+function tab(name){if(!canAccess(name)){if(memberRole)msg('Your account does not have access to that page.','warn');return}const workspaceTitles={dashboard:'Overview',collectionOverview:'Collection Overview',inventory:'Inventory',shelfScan:'Scan books',review:'Review books',featuredAdmin:'Book of the Week',scanned:'Scanned books',lend:'Lend a book',return:'Return a book',notifications:'Notifications',history:'Loan history',contactSettings:'Contact & social links',adminDirectory:'Administrators',dailyLog:'My daily visit log',attendance:'Daily usage register',accountSettings:'Account settings'};const contextTitle=document.getElementById('headerContextName');if(contextTitle)contextTitle.textContent=workspaceTitles[name]||'Library workspace';if(location.hash.slice(1)!==name){try{history.replaceState(null,'','#'+name)}catch(error){if(error?.name!=='SecurityError')console.warn('Workspace URL update unavailable',error)}}schedulePageControls();document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===name));if(lastRefresh?.uid===session?.user?.id&&lastRefresh)renderActiveLibraryModule(name);document.querySelectorAll("[data-tab]").forEach(x=>{let a=x.dataset.tab===name;x.classList.toggle("active",a);x.setAttribute("aria-pressed",String(a));x.setAttribute("aria-current",a?"page":"false")});document.querySelectorAll("[data-gotab]").forEach(x=>{let a=x.dataset.gotab===name;x.classList.toggle("active",a);x.setAttribute("aria-current",a?"page":"false")});if(name==='inventory')scheduleAutomaticMetadataCheck();if(name==='shelfScan'||name==='review'){renderBatch();if(!lastRefresh||lastRefresh.uid!==session?.user?.id||Date.now()-lastRefresh.at>BACKGROUND_REFRESH_MS)void reloadAll({background:true})}window.LibraryBookGuide?.setVisible(true);renderV813Pinned();if(name==='notifications')renderNotifications();if(name==='scanned'&&!lastRefresh)renderScannedBooks();if(name==='contactSettings')loadContactSettings();if(name==='featuredAdmin'){void loadCurrentWeeklyAIPick();void v813LoadArchive()}if(name==='adminDirectory')void loadAdminDirectory();window.LibraryDailyVisits?.onTab(name);document.querySelectorAll('[data-mobile-tab]').forEach(b=>{const active=b.dataset.mobileTab===name;b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false')});const inBottom=[...document.querySelectorAll('.bottomnav [data-gotab]')].some(b=>b.dataset.gotab===name&&!b.hidden&&(isAdmin()?!b.classList.contains('nav-user-only'):!b.classList.contains('nav-admin-only')));$('mobileMenuToggle').classList.toggle('active',!inBottom)}document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));document.querySelectorAll("[data-gotab]").forEach(b=>b.onclick=()=>tab(b.dataset.gotab));
 
 async function signIn(){
  if(authBusy)return;let email=$("email").value.trim(),password=$("password").value;
@@ -1473,8 +1473,8 @@ async function reloadAll({background=false,force=false}={}){
     // A different device may have saved these exact copy IDs since our last read.
     const resolved=reconcileSavedScanRows();
     lastRefresh={uid,generation,at:Date.now()};lastCloudScanAt=Date.now();updateCloudScanStatus();
-    renderAll();renderBatch();
-    if(resolved)batchOutput(`${resolved} already-saved ${resolved===1?'copy was':'copies were'} removed from pending review after cloud sync.`);if(typeof renderScannedBooks==='function')renderScannedBooks();requestAnimationFrame(updatePageControls);
+    renderAll({activeOnly:true});renderSyncedReview();
+    if(resolved)batchOutput(`${resolved} already-saved ${resolved===1?'copy was':'copies were'} removed from pending review after cloud sync.`);schedulePageControls();
     if(!background&&typeof document!=='undefined'&&document.getElementById('inventory')?.classList.contains('active')&&typeof scheduleAutomaticMetadataCheck==='function')scheduleAutomaticMetadataCheck();
     if(!background)msg("Shared library loaded: "+books.length+" books.","ok",false);
     // Review has its own loading state and must not block inventory.
@@ -1627,7 +1627,30 @@ $('publicContactForm').addEventListener('submit',async event=>{
  finally{button.disabled=false}
 });
 
-function renderAll(){if(window.LibraryBookGuide)window.LibraryBookGuide.setBooks(books.map(b=>({title:b.title,authors:b.authors,isbn:b.barcode,shelf:b.shelf_location,publisher:b.publisher,year:b.publication_year,subject:b.subject,pages:b.pages,recordId:b.record_id})));refreshSpotlightChoices();renderBooks();renderLoans();renderBookPicker("lend");renderBookPicker("return");renderDashboard();renderNotifications()}
+// Shared data are committed before rendering. Materialize expensive offscreen
+// tables and forms on navigation, not during each authenticated refresh.
+function renderActiveLibraryModule(name){
+ if(name==='inventory')renderBooks();
+ else if(name==='history')renderLoans();
+ else if(name==='lend'||name==='return')renderBookPicker(name);
+ else if(name==='featuredAdmin')refreshSpotlightChoices();
+ else if(name==='scanned')renderScannedBooks();
+ else if(name==='dashboard'||name==='collectionOverview')renderDashboard();
+}
+function renderAll({activeOnly=false}={}){
+ if(window.LibraryBookGuide)window.LibraryBookGuide.setBooks(books.map(b=>({title:b.title,authors:b.authors,isbn:b.barcode,shelf:b.shelf_location,publisher:b.publisher,year:b.publication_year,subject:b.subject,pages:b.pages,recordId:b.record_id})));
+ if(activeOnly){
+  const active=document.querySelector('#libraryArea .panel.active')?.id;
+  renderActiveLibraryModule(active);
+  // Reconcile a selected circulation copy even when its form is hidden.
+  if(selectedLend&&active!=='lend')renderBookPicker('lend');
+  if(selectedReturn&&active!=='return')renderBookPicker('return');
+ }else{
+  // Full reset is retained for sign-out/account changes; no stale private DOM.
+  refreshSpotlightChoices();renderBooks();renderLoans();renderBookPicker("lend");renderBookPicker("return");renderDashboard();
+ }
+ renderNotifications();
+}
 let scannedPage=1,scannedFrom="",scannedTo="",loanFrom="",loanTo="",notificationMinDays="";
 function renderScannedBooks(){
  const table=$('scannedTable');if(!table)return;
@@ -2087,15 +2110,17 @@ function renderDashboard(){
  for(const input of document.querySelectorAll('[data-dashboard-widget]'))input.checked=prefs[input.dataset.dashboardWidget];
  for(const section of document.querySelectorAll('[data-dashboard-section]'))section.hidden=!prefs[section.dataset.dashboardSection];
  const groups=inventoryGroups().map(g=>({...g,quality:inventoryGroupQuality(g)}));
- const m=LibraryDashboardMetrics.calculate(books,loans,today(),groups.map(g=>({...g,quality:inventoryGroupQuality(g)})),prefs.days);m.attentionBooks=books.filter(b=>bookQuality(b).attention).length;
+ const m=LibraryDashboardMetrics.calculate(books,loans,today(),groups,prefs.days);m.attentionBooks=books.filter(b=>bookQuality(b).attention).length;
  const fields={dashDistinctBooks:m.distinctBooks,dashTotalCopies:m.totalCopies,dashAvailableCopies:m.availableCopies,dashBorrowedCopies:m.borrowedCopies,dashAttentionBooks:m.attentionBooks,dashOverdueLoans:m.overdueLoans,dashDueSoonLoans:m.dueSoonLoans};
  Object.entries(fields).forEach(([id,value])=>{$(id).textContent=Number(value).toLocaleString('en-US')});
  $('dashboardUpdated').textContent=`${m.totalCopies} physical ${m.totalCopies===1?'copy':'copies'} · ${m.distinctBooks} distinct ${m.distinctBooks===1?'book':'books'}`;
  const maximum=Math.max(1,...m.trend.flatMap(x=>[x.borrowed,x.returned]));
+ const trendLabel=new Intl.DateTimeFormat(undefined,prefs.days===7?{weekday:'short',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
+ const dateLabel=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
  $('dashboardTrend').innerHTML=m.trend.map(d=>{
    const borrowedHeight=d.borrowed?Math.max(8,Math.round(d.borrowed/maximum*100)):0;
    const returnedHeight=d.returned?Math.max(8,Math.round(d.returned/maximum*100)):0;
-   const label=new Date(d.date+'T12:00:00Z').toLocaleDateString(undefined,prefs.days===7?{weekday:'short',timeZone:'UTC'}:{day:'numeric',month:'short',timeZone:'UTC'});
+   const label=trendLabel.format(new Date(d.date+'T12:00:00Z'));
    return `<div class="dashboard-chart-day" aria-label="${esc(d.date)}: ${d.borrowed} borrowed, ${d.returned} returned"><div class="dashboard-chart-bars"><span class="dashboard-chart-bar borrowed-bar" style="height:${borrowedHeight}%" title="${esc(d.date)}: ${d.borrowed} borrowed"></span><span class="dashboard-chart-bar returned-bar" style="height:${returnedHeight}%" title="${esc(d.date)}: ${d.returned} returned"></span></div><span class="dashboard-chart-daylabel">${esc(label)}</span></div>`;
  }).join('');
  const borrowedWeek=m.trend.reduce((n,d)=>n+d.borrowed,0),returnedWeek=m.trend.reduce((n,d)=>n+d.returned,0);
@@ -2110,7 +2135,7 @@ function renderDashboard(){
  $('dashboardGrowth').innerHTML=m.growth.map(d=>`<div class="v88-growth-day" title="${esc(d.date)}: ${d.added} added"><span style="height:${d.added?Math.max(2,d.added/maxAdded*100):0}%"></span><small>${esc(d.date.slice(5))}</small></div>`).join('');
  const labels={borrowed:'Loan recorded',returned:'Book returned',added:'Book added'};
  const icons={borrowed:'arrow-up-right',returned:'arrow-down-left',added:'plus'};
- $('dashboardActivity').innerHTML=m.activity.length?m.activity.map(a=>`<article class="dashboard-activity-item"><span class="dashboard-activity-icon ${esc(a.type)}">${uiIcon(icons[a.type]||'book')}</span><div><strong>${esc(a.title)}</strong><p>${esc(labels[a.type]||'Activity')} · ${esc(a.description)}</p></div><time datetime="${esc(a.date)}">${esc(new Date(a.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}))}</time></article>`).join(''):'<p class="dashboard-empty">No activity yet. Add books or start lending to see changes here.</p>';
+ $('dashboardActivity').innerHTML=m.activity.length?m.activity.map(a=>`<article class="dashboard-activity-item"><span class="dashboard-activity-icon ${esc(a.type)}">${uiIcon(icons[a.type]||'book')}</span><div><strong>${esc(a.title)}</strong><p>${esc(labels[a.type]||'Activity')} · ${esc(a.description)}</p></div><time datetime="${esc(a.date)}">${esc(dateLabel.format(new Date(a.date+'T12:00:00Z')))}</time></article>`).join(''):'<p class="dashboard-empty">No activity yet. Add books or start lending to see changes here.</p>';
  const queue={pending:0,classified:0,retrying:0,unresolved:0};
  books.forEach(book=>queue[bookTypeState(book)]++);
  $('dashClassification').textContent=queue.classified+' classified';
@@ -2130,7 +2155,7 @@ function renderDashboard(){
  const maxShelf=Math.max(1,...m.shelves.map(s=>s.copies));
  $('dashboardShelves').innerHTML=m.shelves.length?m.shelves.map((s,i)=>`<div class="dashboard-ranked-row"><div class="dashboard-ranked-name"><span title="${esc(s.name)}">${esc(s.name)}</span><strong>${s.copies}</strong></div><div class="dashboard-ranked-track"><span style="width:${Math.round(s.copies/maxShelf*100)}%"></span></div></div>`).join(''):'<p class="dashboard-empty">No shelf information yet. Add books and assign shelf locations to see distribution.</p>';
  $('dashboardShelvesMeta').textContent=m.totalCopies?`${m.totalCopies} physical copies · ${m.unassignedCopies} ${m.unassignedCopies===1?'copy':'copies'} without a shelf location. Displaying up to 6 shelves.`:'Shelf distribution will appear when books are added.';
- $('dashboardDueList').innerHTML=m.upcomingDue.length?m.upcomingDue.map(l=>`<article class="dashboard-due-item"><div class="dashboard-due-status ${l.overdue?'is-overdue':''}">${uiIcon(l.overdue?'alert':'calendar')}</div><div><strong>${esc(l.title)}</strong><p>${esc(l.borrower||'Borrower not recorded')}${l.bookId?' · '+esc(l.bookId):''}</p></div><div class="dashboard-due-date ${l.overdue?'is-overdue':''}"><strong>${esc(new Date(l.date+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'}))}</strong><small>${l.overdue?'Overdue':'Due'}</small></div></article>`).join(''):'<p class="dashboard-empty">No active loans with a due date. All clear for now.</p>';
+ $('dashboardDueList').innerHTML=m.upcomingDue.length?m.upcomingDue.map(l=>`<article class="dashboard-due-item"><div class="dashboard-due-status ${l.overdue?'is-overdue':''}">${uiIcon(l.overdue?'alert':'calendar')}</div><div><strong>${esc(l.title)}</strong><p>${esc(l.borrower||'Borrower not recorded')}${l.bookId?' · '+esc(l.bookId):''}</p></div><div class="dashboard-due-date ${l.overdue?'is-overdue':''}"><strong>${esc(dateLabel.format(new Date(l.date+'T12:00:00Z')))}</strong><small>${l.overdue?'Overdue':'Due'}</small></div></article>`).join(''):'<p class="dashboard-empty">No active loans with a due date. All clear for now.</p>';
  const most=Math.max(1,...m.popular.map(p=>p.loans));
  $('dashboardPopular').innerHTML=m.popular.length?m.popular.map((p,i)=>`<div class="dashboard-popular-item"><span class="dashboard-popular-rank">${i+1}</span><div><div class="dashboard-ranked-name"><span title="${esc(p.title)}">${esc(p.title)}</span><strong>${p.loans} ${p.loans===1?'loan':'loans'}</strong></div><div class="dashboard-ranked-track"><span style="width:${Math.round(p.loans/most*100)}%"></span></div></div></div>`).join(''):'<p class="dashboard-empty">Borrowing patterns will appear as loans are recorded.</p>';
  const availablePct=m.totalCopies?Math.min(100,Math.round(m.availableCopies/m.totalCopies*100)):0;
@@ -3189,7 +3214,7 @@ async function restoreReviewDraftRaw(force=false){
  batchItems=[...live.values()].filter(item=>!nowSaved.has(item.saveRecordId)||item.importAction==='UPDATE'||item.updateTargetId);
  if(staleCloudKeys.length)void deleteCloudReview(staleCloudKeys,owner);
   if(cloud.length||restoredBrowser)batchOutput(`Review synced: ${batchItems.filter(x=>!x.saved).length} unfinished covers. Removed and saved records stay out of Review.`);
- lastCloudScanAt=Date.now();updateCloudScanStatus();renderBatch();
+ lastCloudScanAt=Date.now();updateCloudScanStatus();renderSyncedReview();
  if(staleCloudKeys.length||restoredBrowser)scheduleReviewDraftSave();
  if(document.querySelector('#shelfScan.panel.active'))void autoEnrichISBNReviews();
 }
@@ -3458,6 +3483,18 @@ function selectReviewCard(key){
  for(const card of cards){const button=card.querySelector('.review-approve-button');if(button&&!button.textContent.includes('Saving'))button.textContent=reviewListMode?'Approve & save':'Approve & next';}
  const mobile=root.querySelector('.review-mobile-selector');if(mobile){const select=mobile.querySelector('select');select.value=activeReviewKey||'';const position=(Number(mobile.dataset.page)-1)*4+activeReviewPosition+1;mobile.querySelector('[data-review-position]').textContent='Book '+position+' of '+mobile.dataset.total;mobile.querySelector('[data-review-step="-1"]').disabled=position<=1;mobile.querySelector('[data-review-step="1"]').disabled=position>=Number(mobile.dataset.total);}
  const toggle=root.querySelector('[data-review-view]');if(toggle){toggle.textContent=reviewListMode?'Focus view':'List view';toggle.setAttribute('aria-pressed',String(reviewListMode));}
+}
+function renderSyncedReview(){
+ const active=document.querySelector('#libraryArea .panel.active')?.id;
+ if(active==='review'||active==='shelfScan'||batchActive||batchSaving||batchZipLoading||batchExcelLoading||reviewCardJobs.size){renderBatch();return}
+ // Counts are global; card HTML is not. Keep the queue and draft persistence
+ // current without building hidden review forms on the dashboard.
+ const pending=batchItems.filter(row=>!row.saved&&(row.reviewStaged||!reviewCanApprove(row))).length;
+ const saved=books.filter(b=>bookQuality(b).attention).length;
+ for(const id of ['reviewNavCount','mobileReviewNavCount','reviewPendingCount','v813ReviewAlertCount','scanNeedsTitleCount']){const node=$(id);if(node&&node.textContent!==String(pending))node.textContent=String(pending)}
+ const savedCount=$('reviewSavedAttentionCount');if(savedCount)savedCount.textContent=String(saved);
+ const quick=$('scanQuickAttentionCount');if(quick)quick.textContent=String(pending+saved);
+ updateScanProgressVisibility();scheduleReviewDraftSave();
 }
 function renderBatch(){
  updateScanProgressVisibility();
@@ -5651,9 +5688,20 @@ $("overdueAlertAction").onclick=()=>{loanFilter="overdue";loanPage=1;setPressed(
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable&&session?.user){e.preventDefault();tab("inventory");$("bookSearch").focus()}});
 $("pageUp").onclick=()=>window.scrollTo({top:0,behavior:"instant"});
 $("pageDown").onclick=()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
-function updatePageControls(){const y=window.scrollY||document.documentElement.scrollTop,max=document.documentElement.scrollHeight-window.innerHeight;$("pageUp").disabled=y<12;$("pageDown").disabled=max-y<12;$("pageUp").title=y<12?"At the top":"Go to the top";$("pageDown").title=max-y<12?"At the bottom":"Go to the bottom"}
-let pageControlFrame=0;
-function schedulePageControls(){if(pageControlFrame)return;pageControlFrame=requestAnimationFrame(()=>{pageControlFrame=0;updatePageControls()})}
+// Read document extent after layout via ResizeObserver, not after unrelated
+// startup DOM writes in every animation frame. Scroll changes need only scrollY.
+let pageControlFrame=0,pageScrollExtent=0;
+const pageExtentObserved=typeof ResizeObserver==='function';
+function updatePageControls(){
+ const y=window.scrollY||0,top=y<12,bottom=pageScrollExtent-y<12;
+ const up=$("pageUp"),down=$("pageDown");
+ if(up.disabled!==top)up.disabled=top;if(down.disabled!==bottom)down.disabled=bottom;
+ const upTitle=top?"At the top":"Go to the top",downTitle=bottom?"At the bottom":"Go to the bottom";
+ if(up.title!==upTitle)up.title=upTitle;if(down.title!==downTitle)down.title=downTitle;
+}
+function measurePageExtent(){pageScrollExtent=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);updatePageControls()}
+function schedulePageControls(){if(pageControlFrame)return;pageControlFrame=requestAnimationFrame(()=>{pageControlFrame=0;if(pageExtentObserved)updatePageControls();else measurePageExtent()})}
+if(pageExtentObserved){const observer=new ResizeObserver(measurePageExtent);observer.observe(document.body);observer.observe($('mainContent'));}
 window.addEventListener("scroll",schedulePageControls,{passive:true});window.addEventListener("resize",schedulePageControls,{passive:true});schedulePageControls();
 const uiRenderTimers=new Map();
 function scheduleUiRender(key,render,delay=120){clearTimeout(uiRenderTimers.get(key));const uid=session?.user?.id,generation=authGeneration;uiRenderTimers.set(key,setTimeout(()=>{uiRenderTimers.delete(key);if(uid&&session?.user?.id===uid&&authGeneration===generation)render()},delay));}
