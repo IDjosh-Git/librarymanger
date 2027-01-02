@@ -464,7 +464,7 @@ function close(){
 // On the workspace, the assistant is only available after verified role resolution.
 // The public featured-book page retains its separate public assistant behaviour.
 function workspaceAllowed(){const body=document.body;return body.dataset.publicSpotlight==='true'||(body.dataset.account==='in'&&['admin','user'].includes(body.dataset.role)&&!!activeSession?.user);}
-function setVisible(value){visible=!!value&&workspaceAllowed();document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible;if(!visible)close();}
+function setVisible(value){visible=!!value&&workspaceAllowed();document.body.dataset.bookGuideVisible=visible?'true':'false';if(!ready)return;$('bookGuideFab').hidden=!visible||document.body.dataset.bookGuideLauncher==='inline';if(!visible)close();}
 function setBooks(list){
  books=Array.isArray(list)?list.filter(b=>b&&String(b.title||'').trim()).map(safeBook)
   .filter((b,i,a)=>a.findIndex(v=>v.title===b.title&&v.isbn===b.isbn&&v.authors===b.authors)===i)

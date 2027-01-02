@@ -193,7 +193,21 @@ async function run(){
      assert.equal(result.theme,mode,pageName);assert.equal(result.primary,settings.primary_color);assert.equal(result.corners,'soft');
      assert(result.headerWidth>0,pageName+' header not visible');
      assert(result.overflow<=3,JSON.stringify({pageName,width,mode,...result}));
+     if(pageName==='/book-of-the-week.html'){
+      assert.equal(await page.locator('#bookGuideFab').getAttribute('hidden'),'','V826.2 floating assistant stays hidden');
+      assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 floating assistant must not overlay the editorial page');
+     }
+     if(pageName==='/reading-guide.html'&&(width===390||width===1440)){
+      assert.equal(await page.locator('#bookGuideFab').getAttribute('hidden'),null,'V826.2 reading guide launcher state unchanged');
+     }
      if(pageName==='/book-of-the-week.html'&&(width===390||width===1440)){
+      const discuss=page.locator('#askFeaturedBook'),assistant=page.locator('#bookGuidePanel');
+      assert(await discuss.isVisible(),'V826.2 inline discussion button remains available');
+      await discuss.click();await assistant.waitFor({state:'visible'});
+      assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 floating launcher remains hidden while assistant is open');
+      await page.locator('#bookGuideClose').click();await assistant.waitFor({state:'hidden'});
+      assert(await discuss.isVisible()&&await page.locator('#bookGuideFab').isHidden(),'V826.2 inline assistant closes without restoring floating launcher');
+      console.log('V826.2 inline assistant regression passed',mode,width);
       const cover=await page.locator('#spotlightCover').evaluate(el=>{const r=el.getBoundingClientRect(),h=el.closest('.spotlight-feature').getBoundingClientRect();return {width:r.width,height:r.height,inside:r.left>=h.left-1&&r.right<=h.right+1&&r.top>=h.top-1&&r.bottom<=h.bottom+1,fit:getComputedStyle(el).objectFit}});
       assert(cover.inside&&cover.fit==='contain'&&cover.width>=(width===390?210:300)&&cover.height>=(width===390?300:450),'V826.1 enlarged uncropped spotlight cover '+JSON.stringify(cover));
       await page.locator('#v813PublicArchive article').first().waitFor({state:'visible'});assert.equal(await page.locator('#v813PublicArchive article').count(),2);assert.equal(await page.locator('#v813PublicArchive article').first().locator('.v826-archive-source').count(),0);assert.match(await page.locator('#v813PublicArchive article').nth(1).textContent(),/Library editor/);assert.doesNotMatch(await page.locator('main').textContent(),/Automatically curated/i);
