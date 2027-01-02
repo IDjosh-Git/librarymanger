@@ -82,7 +82,7 @@ function deferWorkspace(html,read,emit,release){
 // Inline only the small synchronous, local bootstrap units, preserving their
 // separate execution scopes and order. The same release hash covers their bytes.
 function inlineBootstrap(html,read){
- const allowed=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js']);
+ const allowed=new Set(['library-published-fallback.js','library-theme-presets.js','library-branding.js','library-workspace-assets.js','library-v813-experience.js']);
  return html.replace(/<script src="(\/?assets\/[^"]+\.js(?:\?[^"]*)?)"><\/script>/g,(tag,url)=>{
   const name=pathFromUrl(url);if(!allowed.has(path.basename(name)))return tag;
   const code=read(name);
@@ -151,8 +151,8 @@ function build(root,output){
   if(page!=='index.html'){
    built=coalescePublicCSS(built,p=>fs.readFileSync(path.join(out,p),'utf8'),(p,css)=>fs.writeFileSync(path.join(out,p),css));
    // The preloaded hero background is the LCP resource on these pages. The
-   // secondary fallback cover remains eager but does not compete at high priority.
-   built=built.replace(/(<img\b[^>]*\bid="(?:guideCover|spotlightCover)"[^>]*?)fetchpriority="high"/g,'$1fetchpriority="auto"');
+   // cover is assigned only when the published book renders, avoiding speculative fallback downloads.
+   built=built.replace(/<img\b[^>]*\bid="(?:guideCover|spotlightCover)"[^>]*>/g,tag=>tag.replace(/\s+src="assets\/book-stack-fallback\.jpg"/,'').replace(/fetchpriority="high"/,'fetchpriority="low"'));
   }
   fs.writeFileSync(path.join(out,page),versionHtml(built,release).replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="lm-release" content="'+release+'">'));
   report.push({page,before:[...html.matchAll(linkPattern)].length,after:[...result.html.matchAll(linkPattern)].length,bundles:result.bundles,critical,workspace:workspace&&{mainName:workspace.mainName,mainBytes:workspace.mainBytes,scriptOrder:workspace.scriptOrder},sourceHtmlBytes:Buffer.byteLength(html),outputHtmlBytes:Buffer.byteLength(built)});
