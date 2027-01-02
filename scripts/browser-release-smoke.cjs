@@ -571,8 +571,12 @@ async function run(){
      }
     }
     // Verify the actual signed-in card gradient and foreground for every preset in both modes.
-    for(const preset of await page.evaluate(()=>window.LibraryThemePresets.themes)){
-     const [,name,primary,secondary,contrast]=preset;
+    const availableThemes=await page.evaluate(()=>window.LibraryThemePresets.themes);
+    assert.equal(availableThemes.length,17,'V821 existing and new themes registered');
+    assert.equal(new Set(availableThemes.map(t=>t[0])).size,availableThemes.length,'V821 unique theme identifiers');
+    for(const preset of availableThemes){
+     const [id,name,primary,secondary,contrast]=preset;
+     assert.equal(await page.evaluate(({primary,secondary,contrast})=>window.LibraryThemePresets.themeId(primary,secondary,contrast),{primary,secondary,contrast}),id,'V821 palette identification');
      await page.evaluate(({primary,secondary,contrast})=>window.LibraryBranding.apply({app_name:'Validation Library',primary_color:primary,secondary_color:secondary,contrast_color:contrast,button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}),{primary,secondary,contrast});
      for(const mode of ['light','dark']){
       await switchTheme(page,mode);
