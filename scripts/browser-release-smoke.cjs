@@ -210,6 +210,13 @@ async function run(){
       assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 floating launcher remains hidden while assistant is open');
       const closeBounds=await page.locator('#bookGuideClose').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('#bookGuidePanel').getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,panel:{x:p.x,y:p.y,w:p.width,h:p.height}}});
       assert(closeBounds.x>=-1&&closeBounds.y>=-1&&closeBounds.right<=closeBounds.width+1&&closeBounds.bottom<=closeBounds.height+1,'V826.2 close button inside viewport '+JSON.stringify(closeBounds));
+      assert(await page.locator('#bookGuideClose').evaluate(el=>document.activeElement===el),'V826.2 initial modal focus on close');
+      assert.equal(await assistant.evaluate(el=>el.scrollTop),0,'V826.2 modal shell must not scroll');
+      if(width===1440){
+       await page.locator('#bookGuideInput').focus();
+       const focusBounds=await page.locator('#bookGuideClose').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight,scroll:el.closest('#bookGuidePanel').scrollTop}});
+       assert(focusBounds.top>=-1&&focusBounds.bottom<=focusBounds.height+1&&focusBounds.scroll===0,'V826.2 desktop composer focus must not displace modal header '+JSON.stringify(focusBounds));
+      }
       await page.locator('#bookGuideClose').click();await assistant.waitFor({state:'hidden'});
       assert(await discuss.isVisible()&&await page.locator('#bookGuideFab').isHidden(),'V826.2 inline assistant closes without restoring floating launcher');
       await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=2,beforeScroll);

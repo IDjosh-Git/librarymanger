@@ -38,7 +38,14 @@ function init(){if(ready)return;ready=true;
   <p class="book-guide-disclaimer" id="bookGuideDisclaimer">Check important details before relying on a reply.</p>
    </div></div>
  </${panelTag}>`;document.body.appendChild(node);
- if(inlineLauncher())$('bookGuidePanel').addEventListener('cancel',event=>{event.preventDefault();close();});
+ if(inlineLauncher()){
+  const panel=$('bookGuidePanel');
+  panel.addEventListener('cancel',event=>{event.preventDefault();close();});
+  // Native dialogs must not scroll their entire chrome when WebKit focuses a child.
+  // Only the chat and sidebar have independent scroll regions.
+  panel.style.setProperty('overflow','clip','important');
+  $('bookGuideClose').autofocus=true;
+ }
  $('bookGuideFab').addEventListener('click',()=>open());$('bookGuideClose').addEventListener('click',close);
  $('bookGuideAdminInsights').addEventListener('click',()=>{void showAdminInsights();});
  $('bookGuideNewChat').addEventListener('click',()=>{void createConversation();});
@@ -458,7 +465,8 @@ function open(){
  $('bookGuideSettings').open=false;
  if($('bookGuidePanel').classList.contains('sidebar-open'))$('bookGuideSidebarClose').click();
  if(!activeSession?.user)authNotice();else if(!busy&&!cloudLoaded&&!cloudLoading)void loadCloud();else if(!busy&&cloudLoaded&&!cloudLoading){const epoch=chatEpoch;void cloudRequest('GET','/api/library-ai-history').then(data=>{if(epoch===chatEpoch&&!busy)renderThreads(data.threads||[])}).catch(()=>{})}
- (isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
+ (inlineLauncher()||isMobileSheet() ? $('bookGuideClose') : $('bookGuideInput')).focus({preventScroll:true});
+ if(inlineLauncher())$('bookGuidePanel').scrollTop=0;
 }
 function close(){
  if(!ready)return;
