@@ -7,9 +7,14 @@ async function optimize(){
  for(const {name,width,budget,quality} of assets){
   const input=path.join(root,'assets',name),output=path.join(root,'dist','assets',name),original=fs.statSync(input).size;
   let buffer;
-  for(let q=quality;q>=54;q-=4){
-   buffer=await sharp(input).autoOrient().resize({width,withoutEnlargement:true}).jpeg({quality:q,mozjpeg:true,progressive:true}).toBuffer();
-   if(buffer.length<=budget)break;
+  // Bound both dimensions and progressively shrink only when the real byte
+  // budget requires it; keep the original artwork and aspect ratio.
+  search: for(const edge of [width,Math.round(width*.85),Math.round(width*.7),Math.round(width*.55),Math.round(width*.45)]){
+   for(const q of [quality,62,54]){
+    buffer=await sharp(input).autoOrient().resize({width:edge,height:edge,fit:'inside',withoutEnlargement:true}).jpeg({quality:q,mozjpeg:true,progressive:true}).toBuffer();
+    console.log(name+' candidate '+edge+'px q'+q+': '+buffer.length+' bytes');
+    if(buffer.length<=budget&&buffer.length<original)break search;
+   }
   }
   if(!buffer||buffer.length>budget||buffer.length>=original)throw Error('Public artwork exceeds delivery budget: '+name);
   fs.writeFileSync(output,buffer);
