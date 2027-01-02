@@ -256,6 +256,20 @@ async function run(){
     if(width===390||width===1440)await visual(quotaPage,'v824-signup-'+mode+'-'+width);
     await quotaPage.locator('#showSignIn').click();
    }
+   // V826.3: immediate phone-to-desktop resize must fit even before the
+   // next ResizeObserver delivery updates the cached sticky header height.
+   await quotaPage.setViewportSize({width:390,height:844});
+   await quotaPage.setViewportSize({width:1366,height:768});
+   const compactFit=()=>quotaPage.evaluate(()=>{
+    const root=document.documentElement,old=root.style.getPropertyValue('--lm-sticky-header-height'),priority=root.style.getPropertyPriority('--lm-sticky-header-height');
+    root.style.setProperty('--lm-sticky-header-height','50px');
+    try{const r=document.getElementById('accountCard').getBoundingClientRect();return {height:r.height,overflow:root.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom};}
+    finally{if(old)root.style.setProperty('--lm-sticky-header-height',old,priority);else root.style.removeProperty('--lm-sticky-header-height')}
+   });
+   const compactSign=await compactFit();await quotaPage.locator('#showSignUp').click();const compactCreate=await compactFit();
+   assert(compactSign.overflow<=3&&compactCreate.overflow<=3&&compactSign.submit<=768&&compactCreate.submit<=770&&Math.abs(compactSign.height-compactCreate.height)<=2,'V826.3 auth resize independent of cached header height '+JSON.stringify({compactSign,compactCreate}));
+   await quotaPage.locator('#showSignIn').click();
+   console.log('V826.3 compact auth resize regression passed',mode);
    await quotaPage.evaluate(()=>{window.LibraryNotifications.show('V817 sign-in validation','warn');});assert(await quotaPage.locator('#toast').isHidden());assert.equal(await quotaPage.locator('#status').textContent(),'V817 sign-in validation');await quotaPage.evaluate(()=>window.LibraryNotifications.clear());
    await quotaPage.locator('#showSignUp').click();assert.equal(await quotaPage.locator('#loggedOut').getAttribute('data-access-view'),'signup');
    assert(await quotaPage.locator('#signupFields').isVisible());
