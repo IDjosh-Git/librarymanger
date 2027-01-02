@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install pinned build dependencies
+        run: npm install --include=dev --ignore-scripts --package-lock=false
       - name: Build the exact release distribution
         run: npm run build:css
       - name: Install isolated pinned lab tools

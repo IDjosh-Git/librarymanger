@@ -117,7 +117,7 @@ function build(root,output){
  const releaseHash=crypto.createHash('sha256');
  function addReleaseFiles(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())addReleaseFiles(f);else if(e.isFile()){releaseHash.update(path.relative(rootPath,f));releaseHash.update(fs.readFileSync(f));}}}
  for(const folder of ['assets','api','lib'])addReleaseFiles(path.join(rootPath,folder));
- for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs','scripts/critical-css.cjs'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
+ for(const file of [...pages,'sw.js','vercel.json','scripts/build-static.cjs','scripts/critical-css.cjs','scripts/optimize-public-images.cjs','package.json'])releaseHash.update(fs.readFileSync(path.join(rootPath,file)));
  const release=releaseHash.digest('hex').slice(0,32);
  fs.writeFileSync(path.join(out,'release.json'),JSON.stringify({release,assetVersion:release}));
  const report=[],bundleNames=new Set(),originals=new Set(),retained=new Set(),startupAssets=new Set();

@@ -166,5 +166,6 @@
     }
   },
   "buildCommand": "npm run build:css",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "installCommand": "npm install --include=dev --ignore-scripts --package-lock=false"
 }
