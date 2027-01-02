@@ -5690,7 +5690,7 @@ $("pageUp").onclick=()=>window.scrollTo({top:0,behavior:"instant"});
 $("pageDown").onclick=()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
 // Read document extent after layout via ResizeObserver, not after unrelated
 // startup DOM writes in every animation frame. Scroll changes need only scrollY.
-let pageControlFrame=0,pageScrollExtent=0;
+let pageControlFrame=0,pageScrollExtent=0,pageExtentDirty=false;
 const pageExtentObserved=typeof ResizeObserver==='function';
 function updatePageControls(){
  const y=window.scrollY||0,top=y<12,bottom=pageScrollExtent-y<12;
@@ -5699,10 +5699,21 @@ function updatePageControls(){
  const upTitle=top?"At the top":"Go to the top",downTitle=bottom?"At the bottom":"Go to the bottom";
  if(up.title!==upTitle)up.title=upTitle;if(down.title!==downTitle)down.title=downTitle;
 }
-function measurePageExtent(){pageScrollExtent=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);updatePageControls()}
-function schedulePageControls(){if(pageControlFrame)return;pageControlFrame=requestAnimationFrame(()=>{pageControlFrame=0;if(pageExtentObserved)updatePageControls();else measurePageExtent()})}
-if(pageExtentObserved){const observer=new ResizeObserver(measurePageExtent);observer.observe(document.body);observer.observe($('mainContent'));}
-window.addEventListener("scroll",schedulePageControls,{passive:true});window.addEventListener("resize",schedulePageControls,{passive:true});schedulePageControls();
+function measurePageExtent(){pageScrollExtent=Math.max(0,document.documentElement.scrollHeight-window.innerHeight)}
+function schedulePageControls(){
+ if(pageControlFrame)return;
+ pageControlFrame=requestAnimationFrame(()=>{
+  pageControlFrame=0;
+  if(pageExtentDirty||!pageExtentObserved){pageExtentDirty=false;measurePageExtent()}
+  updatePageControls();
+ });
+}
+// ResizeObserver delivery must remain read-only. WebKit reports a loop if
+// updating a button or inherited style resizes an observed ancestor in delivery.
+if(pageExtentObserved){const observer=new ResizeObserver(()=>{measurePageExtent();schedulePageControls()});observer.observe(document.body);observer.observe($('mainContent'));}
+window.addEventListener("scroll",schedulePageControls,{passive:true});
+window.addEventListener("resize",()=>{pageExtentDirty=true;schedulePageControls()},{passive:true});
+schedulePageControls();
 const uiRenderTimers=new Map();
 function scheduleUiRender(key,render,delay=120){clearTimeout(uiRenderTimers.get(key));const uid=session?.user?.id,generation=authGeneration;uiRenderTimers.set(key,setTimeout(()=>{uiRenderTimers.delete(key);if(uid&&session?.user?.id===uid&&authGeneration===generation)render()},delay));}
 

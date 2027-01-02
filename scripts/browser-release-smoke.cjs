@@ -483,9 +483,17 @@ async function run(){
    // V821: exercise real document scrolling with a long, synthetic workspace.
    // The sticky sidebar must release at its grid boundary, never cover footer.
    await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
+   // V826.3: observer notifications must update navigation controls and the
+   // header offset without causing an uncaught ResizeObserver loop in any engine.
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled&&!document.getElementById('pageDown').disabled);
+   await page.evaluate(()=>document.getElementById('pageDown').click());
+   await page.waitForFunction(()=>document.getElementById('pageDown').disabled&&!document.getElementById('pageUp').disabled);
+   await page.evaluate(()=>document.getElementById('pageUp').click());
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled&&!document.getElementById('pageDown').disabled);
    const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
    for(const width of [1440,1024,1920,2560]){
     await page.setViewportSize({width,height:720});
+    await page.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lm-sticky-header-height'))-document.querySelector('body > header').getBoundingClientRect().height)<=1);
     await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
     await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
     assert(first.y>=340&&second.y>=640&&second.y-first.y>=290&&first.headerPosition==='sticky'&&first.sidebarPosition==='sticky'&&Math.abs(first.headerTop)<=2&&Math.abs(second.headerTop)<=2&&Math.abs(first.sidebarTop-second.sidebarTop)<=2&&second.sidebarTop>=second.headerBottom+8&&second.sidebarBottom<=second.viewport+2&&second.sidebarOverflow==='auto','V821 stationary navigation '+JSON.stringify({width,first,second}));
@@ -495,6 +503,9 @@ async function run(){
     if(width===1440)await visual(page,role+'-v821-footer-visible');
    }
    await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled);
+   assert.deepEqual(errors,[],'V826.3 no ResizeObserver feedback or other workspace errors');
+   console.log('V826.3 resize observer feedback regression passed');
    await page.setViewportSize({width:1440,height:900});
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    // V822: real nested native dialogs, backdrop blur and independent scroll.

@@ -4,7 +4,13 @@
  // Header height changes with branding, density, text size and available width.
  // Measure only on layout changes; never install a scroll listener.
  const workspaceHeader=document.querySelector('body > header');
- if(workspaceHeader){const root=document.documentElement;let previous=-1;const publish=height=>{height=Math.ceil(height);if(height!==previous){previous=height;root.style.setProperty('--lm-sticky-header-height',height+'px');}};const measure=()=>publish(workspaceHeader.getBoundingClientRect().height);if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(entries=>{const entry=entries[0],box=entry?.borderBoxSize?.[0]||entry?.borderBoxSize;if(Number.isFinite(box?.blockSize))publish(box.blockSize);else measure()});observer.observe(workspaceHeader,{box:'border-box'});}else{measure();window.addEventListener('resize',measure,{passive:true});}
+ if(workspaceHeader){
+  const root=document.documentElement;let previous=-1,pendingHeight=-1,headerFrame=0;
+  // Cache the observed border-box size, then publish the inherited CSS variable
+  // outside observer delivery so ancestor/descendant layout cannot feed back.
+  const queueHeight=height=>{pendingHeight=Math.ceil(height);if(headerFrame||pendingHeight===previous)return;headerFrame=requestAnimationFrame(()=>{headerFrame=0;if(pendingHeight!==previous){previous=pendingHeight;root.style.setProperty('--lm-sticky-header-height',previous+'px')}})};
+  const measure=()=>queueHeight(workspaceHeader.getBoundingClientRect().height);
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(entries=>{const entry=entries[0],box=entry?.borderBoxSize?.[0]||entry?.borderBoxSize;if(Number.isFinite(box?.blockSize))queueHeight(box.blockSize);else measure()});observer.observe(workspaceHeader,{box:'border-box'});}else{measure();window.addEventListener('resize',measure,{passive:true});}
   // Keep keyboard and programmatic focus clear of the sticky header. Do not
   // intercept normal wheel/touch scrolling or controls within the sidebar.
   document.addEventListener('focusin',event=>{const el=event.target;if(!el?.closest?.('#libraryArea')||!matchMedia('(min-width:1024px)').matches||document.body.dataset.account!=='in')return;requestAnimationFrame(()=>{if(document.activeElement!==el||document.documentElement.classList.contains('lm-modal-locked')||getComputedStyle(workspaceHeader).position!=='sticky')return;const r=el.getBoundingClientRect(),bottom=workspaceHeader.getBoundingClientRect().bottom;if(r.top<bottom+8&&r.bottom>0&&r.height>0)window.scrollBy({top:r.top-bottom-12,behavior:'instant'});});});
