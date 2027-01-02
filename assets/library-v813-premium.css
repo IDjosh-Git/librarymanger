@@ -326,68 +326,68 @@
  @media(max-width:767px){:root body #collectionOverview .dashboard-main-grid{grid-template-columns:minmax(0,1fr)!important}}
 }
 
-/* Compact sign-in only. Registration, recovery, zoom and keyboard layouts retain natural scrolling. */
+/* Compact shared authentication shell. Recovery, zoom and keyboard layouts retain natural scrolling. */
 @layer lm-v813{
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #mainContent{box-sizing:border-box!important;padding-block:12px!important;margin-block:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard.auth{min-height:0!important;margin:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase{padding:clamp(16px,3vw,36px)!important;min-height:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase-inner{gap:14px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase-copy h2{font-size:clamp(1.6rem,3.2vw,2.6rem)!important;line-height:1.12!important;margin:6px 0 8px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .access-art{max-width:230px;margin:8px 0 0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-content{padding:clamp(14px,2.6vw,28px)!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-heading{margin:0 0 12px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-heading h2{font-size:clamp(1.6rem,3vw,2.1rem)!important;margin:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-heading p{margin:4px 0 0!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] :is(#authIntro,.access-switch-prompt,.access-trust){display:none!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] #accountForm{gap:8px!important;margin-top:10px!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] .auth-switch{padding:3px!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] :is(#email,#password,#authSubmit){min-height:44px!important;height:auto!important;padding-block:8px!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] .auth-links{margin:0!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] .auth-links button{min-height:44px!important;padding-block:4px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard #status:not(.err):not(.warn):not(.ok){margin:0!important;padding:0!important;border:0!important;min-height:0!important;background:transparent!important;font-size:.78rem!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #publicContactArea:not(:target),
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) .footer{display:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent{box-sizing:border-box!important;padding-block:12px!important;margin-block:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{min-height:0!important;margin:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{padding:clamp(16px,3vw,36px)!important;min-height:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase-inner{gap:14px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase-copy h2{font-size:clamp(1.6rem,3.2vw,2.6rem)!important;line-height:1.12!important;margin:6px 0 8px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .access-art{max-width:230px;margin:8px 0 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding:clamp(14px,2.6vw,28px)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading{margin:0 0 12px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading h2{font-size:clamp(1.6rem,3vw,2.1rem)!important;margin:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading p{margin:4px 0 0!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) :is(#authIntro,.access-switch-prompt,.access-trust){display:none!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) #accountForm{gap:8px!important;margin-top:10px!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) .auth-switch{padding:3px!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) :is(#email,#password,#authSubmit){min-height:44px!important;height:auto!important;padding-block:8px!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) .auth-links{margin:0!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) .auth-links button{min-height:44px!important;padding-block:4px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard #status:not(.err):not(.warn):not(.ok){margin:0!important;padding:0!important;border:0!important;min-height:0!important;background:transparent!important;font-size:.78rem!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #publicContactArea:not(:target),
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) .footer{display:none!important}
  @media(max-width:760px){
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard.auth{grid-template-columns:minmax(0,1fr)!important;border-radius:16px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase{padding:10px 14px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase-inner{gap:4px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard :is(.auth-showcase-brand,.auth-showcase-copy,.access-art){display:none!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .ux-public-paths{gap:6px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .ux-public-paths a{min-height:44px!important;padding:6px 10px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-content{padding:12px 14px!important}
-  :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-eyebrow{display:none!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{grid-template-columns:minmax(0,1fr)!important;border-radius:16px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{padding:10px 14px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase-inner{gap:4px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard :is(.auth-showcase-brand,.auth-showcase-copy,.access-art){display:none!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .ux-public-paths{gap:6px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .ux-public-paths a{min-height:44px!important;padding:6px 10px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding:12px 14px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-eyebrow{display:none!important}
  }
- @media(max-height:760px) and (min-width:761px){:root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .access-art{display:none!important}}
+ @media(max-height:760px) and (min-width:761px){:root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .access-art{display:none!important}}
 }
 
 @layer lm-v813{
  :root body #accountCard .v815-signin-public{display:none!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark p{display:none!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .head{padding-block:8px!important;min-height:60px!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin]{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .brand-wordmark p{display:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .head{padding-block:8px!important;min-height:60px!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]){padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
  @media(max-width:760px){
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase{display:none!important}
- :root body[data-account=out] #loggedOut[data-access-view=signin] .v815-signin-public{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:4px;border-top:1px solid var(--border-default)}
- :root body[data-account=out] #loggedOut[data-access-view=signin] .v815-signin-public>a:not([hidden]){display:inline-flex!important;align-items:center;gap:4px;min-height:44px;color:var(--text-accent)!important;font-size:.8rem}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #mainContent{padding-block:8px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-form-heading{margin-bottom:8px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark .brand-overline{display:none!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark h1{font-size:clamp(1rem,4vw,1.35rem)!important;margin:0!important;line-height:1.25!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{display:none!important}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) .v815-signin-public{display:flex!important;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:4px;border-top:1px solid var(--border-default)}
+ :root body[data-account=out] #loggedOut:is([data-access-view=signin],[data-access-view=signup]) .v815-signin-public>a:not([hidden]){display:inline-flex!important;align-items:center;gap:4px;min-height:44px;color:var(--text-accent)!important;font-size:.8rem}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent{padding-block:8px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading{margin-bottom:8px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .brand-wordmark .brand-overline{display:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .brand-wordmark h1{font-size:clamp(1rem,4vw,1.35rem)!important;margin:0!important;line-height:1.25!important}
  }
 }
 
 @layer lm-v813{
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header{height:auto!important;min-height:0!important;padding:0!important;margin:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .head{height:auto!important;min-height:60px!important;max-height:none!important;padding-block:8px!important;margin-block:0!important;align-items:center!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand{min-height:0!important;padding:0!important;margin:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .brand-wordmark h1{font-size:clamp(1rem,2vw,1.5rem)!important;line-height:1.2!important;margin:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden]))>header .logo{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase-inner{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding:0!important;margin:auto!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase #uxStaffSignIn[hidden]{display:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header{height:auto!important;min-height:0!important;padding:0!important;margin:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .head{height:auto!important;min-height:60px!important;max-height:none!important;padding-block:8px!important;margin-block:0!important;align-items:center!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .brand{min-height:0!important;padding:0!important;margin:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .brand-wordmark h1{font-size:clamp(1rem,2vw,1.5rem)!important;line-height:1.2!important;margin:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden]))>header .logo{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase-inner{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding:0!important;margin:auto!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase #uxStaffSignIn[hidden]{display:none!important}
  @media(min-width:761px) and (max-height:820px){
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-content{padding:16px 24px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .auth-showcase{padding:20px!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard .access-art{display:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding:16px 24px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{padding:20px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .access-art{display:none!important}
  }
 }
 
@@ -449,9 +449,9 @@
 /* V8.18: center authentication and keep review controls full width below the compact cover row. */
 @layer lm-v813{
  @media(min-width:761px){
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])){min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #mainContent{flex:1 0 auto!important;display:grid!important;align-content:center!important;justify-items:center!important;width:100%!important;max-width:none!important}
- :root body[data-account=out]:has(#loggedOut[data-access-view=signin]:not([hidden])) #accountCard.auth{width:100%!important;max-width:1120px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])){min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent{flex:1 0 auto!important;display:grid!important;align-content:center!important;justify-items:center!important;width:100%!important;max-width:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{width:100%!important;max-width:1120px!important}
  }
  :root body[data-account=out] #accountCard .auth-switch button{position:relative;pointer-events:auto!important;touch-action:manipulation}
  :root body[data-account=in] #libraryArea #review .scan-title-review-card .batch-book-content{display:block!important;padding:0!important}
@@ -613,4 +613,84 @@
  :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.workspace-spotlight-link{display:none!important}
  /* Only the shared disclosure chevron is visible. */
  :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities>summary.lm-disclosure-control>.utility-chevron.lm-disclosure-legacy{display:none!important}
+}
+
+/* V8.24 — unified authentication, premium navigation and overview preferences. */
+@layer lm-v813{
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])){background:radial-gradient(ellipse at 14% 12%,color-mix(in srgb,var(--library-primary) 12%,transparent),transparent 54%),radial-gradient(ellipse at 90% 85%,color-mix(in srgb,var(--library-secondary) 12%,transparent),transparent 52%),var(--surface-page)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent{padding-block:8px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent>.layout{width:100%!important;max-width:1120px!important;min-width:0!important;padding:0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;max-width:1120px!important;min-height:min(680px,calc(100dvh - var(--lm-sticky-header-height,100px) - 16px))!important;height:auto!important;max-height:none!important;overflow:visible!important;border-radius:24px!important;box-shadow:0 20px 56px color-mix(in srgb,var(--palette-dark) 15%,transparent)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{border-radius:23px 0 0 23px!important;overflow:hidden!important;align-self:stretch!important;display:flex!important;align-items:center!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:16px clamp(20px,3vw,42px)!important;background:var(--surface-card)!important;border-radius:0 23px 23px 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading{margin:0 0 10px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading h2{font-size:clamp(1.5rem,2.35vw,2rem)!important;line-height:1.16!important;letter-spacing:-.035em!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading p{font-size:.83rem!important;line-height:1.4!important;margin:4px 0 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #loggedOut{padding:0!important;border:0!important;min-height:0!important;background:transparent!important;box-shadow:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #loggedOut .auth-switch{margin:0!important;padding:3px!important;border:1px solid var(--border-default)!important;border-radius:12px!important;background:var(--surface-raised)!important;gap:4px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #loggedOut .auth-switch button{min-height:44px!important;border-radius:9px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm:not([hidden]){display:grid!important;gap:7px!important;margin:9px 0 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm label:not(.sr-only):not([hidden]){font-size:.76rem!important;line-height:1.3!important;margin:0 0 4px!important;color:var(--text-primary)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm :is(input:not([type=hidden]),#authSubmit){box-sizing:border-box!important;width:100%!important;min-height:44px!important;height:auto!important;padding:8px 12px!important;border-radius:10px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm input:not([type=hidden]){background:var(--surface-raised)!important;border:1px solid var(--border-default)!important;color:var(--text-primary)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm input:focus-visible{border-color:var(--text-accent)!important;outline:2px solid var(--focus-ring,currentColor)!important;outline-offset:1px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm #password{padding-inline-end:64px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm #authSubmit{margin:4px 0 0!important;font-weight:750!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm .auth-hint{font-size:.71rem!important;line-height:1.35!important;margin:3px 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl:not([hidden]){margin:0!important;padding:8px!important;border:1px solid var(--border-default)!important;border-radius:12px!important;background:var(--surface-raised)!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-heading{font-size:.75rem!important;margin:0 0 5px!important;line-height:1.3!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-switch{gap:6px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-choice{min-height:52px!important;padding:7px 8px!important;gap:6px!important;border-radius:9px!important;box-shadow:none!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-choice>span:not(.role-choice-check){font-size:.79rem!important;line-height:1.2!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-choice small{font-size:.65rem!important;line-height:1.25!important;margin:2px 0 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .access-role-choice .app-icon{width:19px!important;height:19px!important;flex:0 0 19px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl .role-choice-check{width:16px!important;height:16px!important;flex:0 0 16px!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #authEmailHelp:not([hidden]){font-size:.72rem!important;line-height:1.3!important;margin:5px 0 0!important}
+ :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #signupAdminInvite:not([hidden]){padding:8px!important;margin:0!important;border-radius:10px!important}
+ @media(max-width:760px){
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{grid-template-columns:minmax(0,1fr)!important;min-height:min(730px,calc(100dvh - var(--lm-sticky-header-height,100px) - 16px))!important;max-width:520px!important;border-radius:18px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-showcase{display:none!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding:14px!important;border-radius:17px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent>.layout{max-width:520px!important}
+ }
+ @media(min-width:761px) and (max-height:820px){
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding-block:10px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading{margin-bottom:6px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm:not([hidden]){gap:5px!important;margin-top:7px!important}
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accessRoleControl:not([hidden]){padding:6px!important}
+ }
+ /* Hide scrollbars without clipping long menus or preventing keyboard navigation. */
+ @media(min-width:1024px){
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth,:root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth :is(.auth-content,#loggedIn,.workspace-nav){scrollbar-width:none!important;scrollbar-gutter:auto!important;-ms-overflow-style:none!important}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth::-webkit-scrollbar,:root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth :is(.auth-content,#loggedIn,.workspace-nav)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth .workspace-nav button.tab>.app-icon{box-sizing:content-box!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:5px!important;border-radius:9px!important;stroke-width:1.8!important;stroke-linejoin:round;stroke-linecap:round;flex:0 0 auto!important;color:var(--text-accent)!important;background:color-mix(in srgb,var(--library-primary) 9%,var(--surface-card))!important}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page])>.app-icon{background:color-mix(in srgb,var(--library-primary) 18%,var(--surface-card))!important}
+ :root[data-theme] body[data-account=in]:is([data-role=admin],[data-role=user]) #accountCard.auth .workspace-nav button.tab:hover>.app-icon{background:color-mix(in srgb,var(--library-secondary) 17%,var(--surface-card))!important}
+ :root[data-theme] body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab>.app-icon{margin:0!important}
+ }
+ :root body[data-account=in] :is(#mobileNavSheet,.bottomnav) [data-mobile-tab]>.app-icon{stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round}
+ /* Stable icon-only disclosure, no injected chevron, no rotation or movement. */
+ :root body[data-account=in] #dashboard #dashboardPersonalize>summary.lm-disclosure-control,:root body[data-account=in] #dashboard #dashboardPersonalize>summary{position:relative!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:1px solid var(--border-default)!important;border-radius:12px!important;background:var(--surface-card)!important;color:var(--text-accent)!important;box-shadow:none!important;transform:none!important;transition:background-color 150ms ease,border-color 150ms ease!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize>summary>.lm-disclosure-icon{display:none!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize>summary>.app-icon{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;padding:0!important;margin:0!important;stroke:currentColor!important;stroke-width:1.8!important;fill:none!important;transform:none!important;transition:none!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize>summary:hover,:root body[data-account=in] #dashboard #dashboardPersonalize[open]>summary{background:var(--surface-selected)!important;border-color:var(--text-accent)!important;color:var(--text-accent)!important;transform:none!important;box-shadow:none!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize>summary:focus-visible{outline:2px solid var(--text-accent)!important;outline-offset:3px!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize[open] .v88-dashboard-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:14px!important;width:min(400px,100%)!important;border-radius:18px!important;border:1px solid var(--border-default)!important;background:var(--surface-card)!important;box-shadow:0 16px 42px color-mix(in srgb,var(--palette-dark) 24%,transparent)!important;max-height:min(570px,70dvh);overflow:auto;overscroll-behavior:contain;z-index:21!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border-default)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-head>div{flex:1;min-width:0}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-head h4{margin:0!important;font-size:1rem!important;line-height:1.3;color:var(--text-primary)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-head p{margin:3px 0 0!important;font-size:.76rem!important;line-height:1.35;color:var(--text-muted)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-emblem{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:var(--surface-selected);color:var(--text-accent)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-close{width:44px!important;min-width:44px!important;min-height:44px!important;padding:8px!important;display:grid!important;place-items:center!important;border-radius:9px!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize :is(.v824-reporting-period,.v824-widget){display:flex!important;justify-content:space-between;align-items:center;gap:10px!important;padding:10px!important;border:1px solid var(--border-default);border-radius:11px;background:var(--surface-raised);min-width:0}
+ :root body[data-account=in] #dashboard #dashboardPersonalize :is(.v824-reporting-period,.v824-widget)>span{flex:1;min-width:0}
+ :root body[data-account=in] #dashboard #dashboardPersonalize :is(.v824-reporting-period,.v824-widget) strong{display:block;font-size:.82rem;color:var(--text-primary);line-height:1.3}
+ :root body[data-account=in] #dashboard #dashboardPersonalize :is(.v824-reporting-period,.v824-widget) small{display:block;font-size:.7rem;line-height:1.35;margin-top:3px;color:var(--text-muted)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-reporting-period select{max-width:112px!important;min-height:44px!important}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v88-dashboard-options h5{margin:4px 0 0!important;font-size:.67rem;letter-spacing:.09em;color:var(--text-muted)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-widget input[type=checkbox]{flex:0 0 22px!important;width:22px!important;height:22px!important;accent-color:var(--app-brand)}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-footer{display:flex;align-items:center;gap:10px;justify-content:space-between;padding-top:5px}
+ :root body[data-account=in] #dashboard #dashboardPersonalize .v824-personalize-footer small{flex:1;line-height:1.4;font-size:.72rem}
+ :root body[data-account=in] #dashboard #dashboardPersonalize #dashboardResetView{min-height:44px!important;white-space:nowrap!important;padding:8px 12px!important;border-radius:9px!important}
+ @media(prefers-reduced-motion:reduce){:root body[data-account=in] #dashboard #dashboardPersonalize>summary{transition:none!important}}
 }
