@@ -404,6 +404,19 @@ async function run(){
    await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
    await page.setViewportSize({width:1440,height:900});
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   // V822: real nested native dialogs, backdrop blur and independent scroll.
+   await page.evaluate(()=>{const spacer=document.createElement('div');spacer.id='v822ScrollFixture';spacer.style.height='1800px';document.getElementById('libraryArea').append(spacer);window.scrollTo({top:350,behavior:'instant'});const outer=document.createElement('dialog');outer.id='v822Outer';outer.setAttribute('aria-label','Modal scroll test');outer.innerHTML='<div style="max-height:180px;overflow:auto"><button>Start</button><div style="height:640px"></div><button>End</button></div>';document.body.append(outer);outer.showModal();});
+   await page.waitForFunction(()=>document.documentElement.classList.contains('lm-modal-locked'));
+   const before=await page.evaluate(()=>({y:scrollY,blur:getComputedStyle(document.getElementById('v822Outer'),'::backdrop').backdropFilter}));
+   assert(before.y>=340&&before.blur.includes('blur'),'V822 native modal backdrop '+JSON.stringify(before));
+   await page.mouse.move(5,200);await page.mouse.wheel(0,400);await page.waitForTimeout(100);
+   assert.equal(await page.evaluate(()=>scrollY),before.y,'V822 background wheel locked');
+   await page.locator('#v822Outer > div').evaluate(el=>el.scrollTop=200);assert(await page.locator('#v822Outer > div').evaluate(el=>el.scrollTop>0),'V822 internal scrolling');
+   await page.evaluate(()=>{const d=document.createElement('dialog');d.id='v822Inner';d.setAttribute('aria-label','Nested confirmation test');d.innerHTML='<button>Confirm</button>';document.body.append(d);d.showModal();});
+   await page.locator('#v822Inner').evaluate(el=>el.close());await page.waitForFunction(()=>document.documentElement.classList.contains('lm-modal-locked'));
+   await page.locator('#v822Outer').evaluate(el=>el.close());await page.waitForFunction(()=>!document.documentElement.classList.contains('lm-modal-locked'));
+   assert.equal(await page.evaluate(()=>scrollY),before.y,'V822 scroll restoration after nested modals');
+   await page.evaluate(()=>{for(const id of ['v822Outer','v822Inner','v822ScrollFixture'])document.getElementById(id).remove();window.scrollTo({top:0,behavior:'instant'});});
    assert.equal(await page.locator('#workspaceNavigation .workspace-nav-header').count(),0,'V814 redundant navigation heading removed');
    assert(await page.locator('#accountCard .sidebar-title').isHidden(),'V814 duplicated account header hidden');
    assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');
