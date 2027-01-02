@@ -200,16 +200,26 @@ async function run(){
      if(pageName==='/reading-guide.html'&&(width===390||width===1440)){
       assert.equal(await page.locator('#bookGuideFab').getAttribute('hidden'),null,'V826.2 reading guide launcher state unchanged');
      }
-     if(pageName==='/book-of-the-week.html'&&(width===390||width===1440)){
+     if(pageName==='/book-of-the-week.html'&&[320,390,1440].includes(width)){
       const discuss=page.locator('#askFeaturedBook'),assistant=page.locator('#bookGuidePanel');
       assert(await discuss.isVisible(),'V826.2 inline discussion button remains available');
+      await discuss.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      const beforeScroll=await page.evaluate(()=>window.scrollY);
       await discuss.click();await assistant.waitFor({state:'visible'});
+      assert(await assistant.evaluate(el=>el.matches(':modal')),'V826.2 assistant must be in native top layer');
       assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 floating launcher remains hidden while assistant is open');
       const closeBounds=await page.locator('#bookGuideClose').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.closest('#bookGuidePanel').getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,panel:{x:p.x,y:p.y,w:p.width,h:p.height}}});
       assert(closeBounds.x>=-1&&closeBounds.y>=-1&&closeBounds.right<=closeBounds.width+1&&closeBounds.bottom<=closeBounds.height+1,'V826.2 close button inside viewport '+JSON.stringify(closeBounds));
       await page.locator('#bookGuideClose').click();await assistant.waitFor({state:'hidden'});
       assert(await discuss.isVisible()&&await page.locator('#bookGuideFab').isHidden(),'V826.2 inline assistant closes without restoring floating launcher');
+      await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=2,beforeScroll);
+      assert(await discuss.evaluate(el=>document.activeElement===el),'V826.2 focus returns to discussion button');
+      await discuss.click();await assistant.waitFor({state:'visible'});await page.keyboard.press('Escape');await assistant.waitFor({state:'hidden'});
+      assert(await page.locator('#bookGuideFab').isHidden(),'V826.2 launcher remains hidden after Escape');
+      await page.waitForFunction(y=>Math.abs(window.scrollY-y)<=2,beforeScroll);
       console.log('V826.2 inline assistant regression passed',mode,width);
+     }
+     if(pageName==='/book-of-the-week.html'&&(width===390||width===1440)){
       const cover=await page.locator('#spotlightCover').evaluate(el=>{const r=el.getBoundingClientRect(),h=el.closest('.spotlight-feature').getBoundingClientRect();return {width:r.width,height:r.height,inside:r.left>=h.left-1&&r.right<=h.right+1&&r.top>=h.top-1&&r.bottom<=h.bottom+1,fit:getComputedStyle(el).objectFit}});
       assert(cover.inside&&cover.fit==='contain'&&cover.width>=(width===390?210:300)&&cover.height>=(width===390?300:450),'V826.1 enlarged uncropped spotlight cover '+JSON.stringify(cover));
       await page.locator('#v813PublicArchive article').first().waitFor({state:'visible'});assert.equal(await page.locator('#v813PublicArchive article').count(),2);assert.equal(await page.locator('#v813PublicArchive article').first().locator('.v826-archive-source').count(),0);assert.match(await page.locator('#v813PublicArchive article').nth(1).textContent(),/Library editor/);assert.doesNotMatch(await page.locator('main').textContent(),/Automatically curated/i);

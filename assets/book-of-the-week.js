@@ -14,7 +14,7 @@
   const button=$('v826RelatedLoad'),status=$('v826RelatedStatus'),list=$('v826RelatedList'),selected=currentBook;if(!selected)return;
   button.disabled=true;status.textContent='Searching the library catalogue…';list.replaceChildren();
   try{const books=await window.LibraryBookGuide?.relatedBooks(selected)||[];if(currentBook!==selected)return;
-   for(const b of books){const card=document.createElement('article'),title=document.createElement('h3'),author=document.createElement('p'),open=document.createElement('button');title.textContent=b.title;author.textContent=b.authors||'Author not recorded';open.type='button';open.textContent='Explore with the Library Assistant';open.addEventListener('click',()=>window.LibraryBookGuide?.openBook(b));card.append(title,author,open);list.append(card);}
+   for(const b of books){const card=document.createElement('article'),title=document.createElement('h3'),author=document.createElement('p'),open=document.createElement('button');title.textContent=b.title;author.textContent=b.authors||'Author not recorded';open.type='button';open.textContent='Explore with the Library Assistant';open.addEventListener('click',()=>{open.focus({preventScroll:true});window.LibraryBookGuide?.openBook(b);});card.append(title,author,open);list.append(card);}
    status.textContent=books.length?'Related catalogue titles. Ask the library about borrowing availability.':'No related titles could be verified in the public catalogue.';
   }catch(_){status.textContent='Related books are unavailable right now.';}finally{button.disabled=!currentBook;}
  });
@@ -108,9 +108,10 @@
   }catch(_){/* Previously loaded public fallback remains visible. */}
   if(!$('spotlightStatus').hidden)setText('spotlightStatus','The Book of the Week is unavailable right now. Try refreshing this page.');
  }
- $('askFeaturedBook')?.addEventListener('click',()=>{
+ $('askFeaturedBook')?.addEventListener('click',event=>{
   const title=$('spotlightTitle')?.textContent;
   if(!title||title==='Your next great read awaits.')return;
+  event.currentTarget.focus({preventScroll:true});
   window.LibraryBookGuide?.openBook({title,authors:($('spotlightAuthor')?.textContent||'').replace(/^By /,''),isbn:$('spotlightIsbn')?.textContent,shelf:$('spotlightShelf')?.textContent,description:$('spotlightWhy')?.textContent});
  });
  const share=$('shareSpotlight');
