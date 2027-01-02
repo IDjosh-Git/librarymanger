@@ -510,7 +510,21 @@ async function loadPublicCatalog(){
  })().finally(()=>{publicCatalogPromise=null;});
  return publicCatalogPromise;
 }
-root.LibraryBookGuide={setVisible,setBooks,addBook,openBook,openGeneral,loadPublicCatalog,setSession,isBusy:()=>busy||!!cloudLoading};
+// Related reading is based only on public catalogue rows, never invented suggestions.
+async function relatedBooks(selected){
+ await loadPublicCatalog();if(!Array.isArray(publicCatalogCache))return [];
+ const clean=value=>String(value||'').trim().toLocaleLowerCase();
+ const rows=publicCatalogCache;const isbn=clean(selected.isbn),title=clean(selected.title),author=clean(selected.authors);
+ const original=rows.find(row=>(isbn&&clean(row.isbn||row.barcode)===isbn)||clean(row.title)===title);
+ const subject=clean(original?.subject||original?.category);
+ const seen=new Set([title]);const scored=[];
+ for(const row of rows){const name=clean(row.title);if(!name||seen.has(name))continue;
+  const sameAuthor=author&&author!=='unknown author'&&clean(row.authors)===author;
+  const sameSubject=subject&&clean(row.subject||row.category)===subject;
+  if(!sameAuthor&&!sameSubject)continue;seen.add(name);scored.push({book:safeBook(row),score:Number(sameAuthor)*2+Number(sameSubject)});
+ }return scored.sort((a,b)=>b.score-a.score||a.book.title.localeCompare(b.book.title)).slice(0,4).map(item=>item.book);
+}
+root.LibraryBookGuide={setVisible,setBooks,addBook,openBook,openGeneral,loadPublicCatalog,relatedBooks,setSession,isBusy:()=>busy||!!cloudLoading};
 root.addEventListener('offline',()=>{setCloudConnected(false);cloudLoaded=false;if(ready)$('bookGuideSend').disabled=true;});
 root.addEventListener('online',()=>{if(activeSession?.user && ready&&!$('bookGuidePanel').hidden&&!busy&&!cloudLoading)void loadCloud();});
 document.addEventListener('DOMContentLoaded',()=>{init();setVisible(true);
