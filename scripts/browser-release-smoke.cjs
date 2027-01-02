@@ -395,6 +395,7 @@ async function run(){
     assert(wide.left>=20&&wide.left<=60&&Math.abs(wide.left-wide.right)<=3&&wide.width>=width-120&&wide.sidebar>=230&&wide.workspace>0&&wide.border===1&&wide.background.includes('gradient')&&wide.overflow<=3,'V823 wide workspace '+JSON.stringify(wide));
     if(width===1920)await visual(page,role+'-v823-wide-workspace');
    }
+   if(role==='admin'){const quick=page.locator('#workspaceNavigation .workspace-utilities>summary');assert(await quick.isVisible());assert.equal(await quick.locator(':scope > .lm-disclosure-icon:visible').count(),1,'V823 single quick actions chevron');assert.equal(await quick.locator(':scope > .utility-chevron:visible').count(),0,'V823 legacy chevron hidden');await quick.click();assert(await quick.locator('..').evaluate(el=>el.open),'V823 quick actions expanded');await quick.click();}
    const navNames=await page.locator('#workspaceNavigation button[data-tab]:visible').evaluateAll(nodes=>nodes.map(b=>({name:b.getAttribute('aria-label'),title:b.title})));assert(navNames.every(n=>n.name&&n.title),'V823 accessible compact navigation labels');
    await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){

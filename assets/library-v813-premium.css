@@ -611,4 +611,6 @@
   :root[data-theme][data-brand-buttons] body[data-account=in] #accountCard.auth .workspace-nav button.tab:is(.active,[aria-current=page]){background:var(--surface-selected)!important;border:1px solid var(--border-default)!important;box-shadow:inset 3px 0 0 var(--text-accent)!important;color:var(--text-primary)!important;font-weight:750!important}
  }
  :root body[data-account=in] #accountCard .workspace-nav-section[data-v813-closed=true]>.workspace-spotlight-link{display:none!important}
+ /* Only the shared disclosure chevron is visible. */
+ :root body[data-account=in] #accountCard.auth .workspace-nav .workspace-utilities>summary.lm-disclosure-control>.utility-chevron.lm-disclosure-legacy{display:none!important}
 }

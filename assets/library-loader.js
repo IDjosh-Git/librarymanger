@@ -1,7 +1,7 @@
 /* Small, dependency-free, non-blocking activity indicator. No artificial progress percentage. */
 (()=>{'use strict';
  const jobs=new Map(),delay=180,limit=15000;let sequence=0,showTimer=0,el=null,label=null;
- function mount(){if(el?.isConnected)return true;el=document.getElementById('lmPageLoader');label=el?.querySelector('[data-lm-loader-label]');return !!(el&&label);}
+ function mount(){if(el?.isConnected&&label?.isConnected&&el.contains(label))return true;el=document.getElementById('lmPageLoader');label=el?.querySelector('[data-lm-loader-label]');return !!(el&&label);}
  function refresh(){
   clearTimeout(showTimer);showTimer=0;
   if(!jobs.size){if(mount()){el.hidden=true;label.textContent='';}return;}
