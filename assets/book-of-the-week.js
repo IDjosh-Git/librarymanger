@@ -53,7 +53,7 @@
   setText('spotlightAuthor','By '+authors);
   setText('spotlightIsbn',data.isbn||'Not listed');
   setText('spotlightShelf',data.shelf||'Ask the library');
-  setText('spotlightSource',ai?'Automated curator · catalogue':manual?'Library editor':'Catalogue rotation');
+  setText('spotlightSource',ai?'Library catalogue':manual?'Library editor':'Catalogue rotation');
   setText('spotlightEdition',ai?'A recommendation from our shelves':manual?'An editor\'s choice from the library':'A new discovery from the shelves');
   setText('spotlightOverline',ai?'SELECTED FROM OUR COLLECTION':manual?'CURATED BY THE LIBRARY':'SELECTED FROM OUR COLLECTION');
   setText('spotlightRibbonLabel',ai?'BOOK OF THE WEEK':manual?'EDITOR\'S BOOK OF THE WEEK':'BOOK OF THE WEEK');
@@ -62,7 +62,7 @@
   setText('weeklyReasonTitle',ai?'Why we featured this book':'The reason for this week\'s pick');
   setText('spotlightWeek',weekLabel(data.week_start));
   setText('weeklyEditionTag',ai?'✦ Curated recommendation':manual?'✦ Chosen by the library':'✦ Weekly catalogue pick');
-  setText('weeklyReasonFoot',ai?'Automatically curated using the library catalogue. Not a verified full-book review.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
+  setText('weeklyReasonFoot',ai?'Based on library catalogue details, not a verified full-book review.':manual?'Selected and published by the library team.':'A consistent weekly selection from titles in our library.');
   setText('spotlightAudience',audience||'Readers looking to explore this subject.');
   setText('spotlightHook',hook||'Discover this week’s recommendation.');
   setText('spotlightQuestion',question||'What would you like to learn from this book?');

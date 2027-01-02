@@ -162,7 +162,8 @@
       "feature/v823-workspace-navigation": false,
       "feature/v824-auth-navigation": false,
       "feature/v825-mobile-speed": false,
-      "feature/v826-literary-editorial": false
+      "feature/v826-literary-editorial": false,
+      "hotfix/v826-spotlight-cover": false
     }
   },
   "buildCommand": "npm run build:css",
