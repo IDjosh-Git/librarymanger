@@ -164,7 +164,8 @@
       "feature/v825-mobile-speed": false,
       "feature/v826-literary-editorial": false,
       "hotfix/v826-spotlight-cover": false,
-      "hotfix/v8262-inline-ai": false
+      "hotfix/v8262-inline-ai": false,
+      "hotfix/v8263-smart-isbn": false
     }
   },
   "buildCommand": "npm run build:css",

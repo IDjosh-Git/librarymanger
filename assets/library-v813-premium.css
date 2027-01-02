@@ -654,6 +654,11 @@
   :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #mainContent>.layout{max-width:520px!important}
  }
  @media(min-width:761px) and (max-height:820px){
+  /* Keep the proven centered shell; reserve 100px for the ordinary desktop
+     header (89px in Firefox/WebKit, 70px in Chromium at 1366x768).
+     A stale smaller mobile measurement must never inflate the card.
+     This is a minimum, not a fixed height: long forms still scroll naturally. */
+  :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard.auth{min-height:min(680px,max(0px,calc(100dvh - max(100px,var(--lm-sticky-header-height,100px)) - 16px)))!important}
   :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-content{padding-block:10px!important}
   :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountCard .auth-form-heading{margin-bottom:6px!important}
   :root body[data-account=out]:has(#loggedOut:is([data-access-view=signin],[data-access-view=signup]):not([hidden])) #accountForm:not([hidden]){gap:5px!important;margin-top:7px!important}

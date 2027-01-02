@@ -243,6 +243,10 @@ async function run(){
    assert(await quotaPage.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop&&!window.LibraryScanDedup&&!window.LibraryScanStream),'V819 review and admin scanner tools are not loaded on sign-in');
    await quotaPage.locator('#bookGuideFab').waitFor({state:'attached'});
    assert(!await quotaPage.locator('#bookGuideFab').isVisible(),'AI must be hidden at sign in');
+   assert.equal(await quotaPage.locator('#dashboardTrend .dashboard-chart-day').count(),0,'fresh signed-out access must not render hidden dashboard charts');
+   assert.equal(await quotaPage.locator('#bookTable > *').count(),0,'fresh signed-out access must not render hidden inventory');
+   assert.equal(await quotaPage.locator('#loanTable > *').count(),0,'fresh signed-out access must not render hidden loan history');
+   console.log('V826.3 signed-out render regression passed',mode);
    await quotaPage.evaluate(()=>window.LibraryBookGuide.openGeneral());
    assert(!await quotaPage.locator('#bookGuidePanel').isVisible(),'AI cannot open while signed out');
    for(const [width,height] of [[390,844],[1366,768]]){await quotaPage.setViewportSize({width,height});const fit=await quotaPage.evaluate(()=>({overflow:document.documentElement.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom,regions:['header','#mainContent','#accountCard','.auth-showcase','.auth-content','.auth-form-heading','#loggedOut','#accountForm','.auth-links','.v815-signin-public','#status'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,Math.round(r.top),Math.round(r.height)]})}));assert(fit.overflow<=3&&fit.submit<=height,'V815 sign-in viewport '+JSON.stringify({width,height,fit}));}
@@ -256,6 +260,20 @@ async function run(){
     if(width===390||width===1440)await visual(quotaPage,'v824-signup-'+mode+'-'+width);
     await quotaPage.locator('#showSignIn').click();
    }
+   // V826.3: immediate phone-to-desktop resize must fit even before the
+   // next ResizeObserver delivery updates the cached sticky header height.
+   await quotaPage.setViewportSize({width:390,height:844});
+   await quotaPage.setViewportSize({width:1366,height:768});
+   const compactFit=()=>quotaPage.evaluate(()=>{
+    const root=document.documentElement,old=root.style.getPropertyValue('--lm-sticky-header-height'),priority=root.style.getPropertyPriority('--lm-sticky-header-height');
+    root.style.setProperty('--lm-sticky-header-height','50px');
+    try{const r=document.getElementById('accountCard').getBoundingClientRect();return {height:r.height,overflow:root.scrollHeight-innerHeight,submit:document.getElementById('authSubmit').getBoundingClientRect().bottom};}
+    finally{if(old)root.style.setProperty('--lm-sticky-header-height',old,priority);else root.style.removeProperty('--lm-sticky-header-height')}
+   });
+   const compactSign=await compactFit();await quotaPage.locator('#showSignUp').click();const compactCreate=await compactFit();
+   assert(compactSign.overflow<=3&&compactCreate.overflow<=3&&compactSign.submit<=768&&compactCreate.submit<=770&&Math.abs(compactSign.height-compactCreate.height)<=2,'V826.3 auth resize independent of cached header height '+JSON.stringify({compactSign,compactCreate}));
+   await quotaPage.locator('#showSignIn').click();
+   console.log('V826.3 compact auth resize regression passed',mode);
    await quotaPage.evaluate(()=>{window.LibraryNotifications.show('V817 sign-in validation','warn');});assert(await quotaPage.locator('#toast').isHidden());assert.equal(await quotaPage.locator('#status').textContent(),'V817 sign-in validation');await quotaPage.evaluate(()=>window.LibraryNotifications.clear());
    await quotaPage.locator('#showSignUp').click();assert.equal(await quotaPage.locator('#loggedOut').getAttribute('data-access-view'),'signup');
    assert(await quotaPage.locator('#signupFields').isVisible());
@@ -336,6 +354,16 @@ async function run(){
    assert.equal(await page.locator('link[data-lm-full]').count(),0,'V819 complete original workspace cascade loaded before role-ready page');
    await page.locator('#lmResumeStatus').waitFor({state:'hidden'});assert(!await page.evaluate(()=>document.documentElement.hasAttribute('data-lm-resume')),'resume shell released after initial data load');
    assert(await page.evaluate(()=>!window.LibraryReviewExcel&&!window.LibraryIsbnCrop),'V819 review helper downloads deferred');
+   if(role==='admin'){
+    await page.waitForFunction(()=>document.getElementById('reviewNavCount').textContent==='2');
+    assert(!(await page.locator('#bookTable').textContent()).includes('Validation Copy'),'inactive inventory must not be materialized on dashboard startup');
+    assert.equal(await page.locator('#batchResults [data-review-card]').count(),0,'inactive review cards deferred');
+    await page.locator('[data-tab="inventory"]:visible').first().click();await page.locator('#bookTable').getByText('Validation Copy',{exact:true}).first().waitFor({state:'visible'});
+    await page.locator('[data-tab="review"]:visible').first().click();await page.locator('#batchResults [data-review-card]').first().waitFor({state:'visible'});
+    assert.equal(await page.locator('#reviewReadyCount').textContent(),'1');
+    await page.locator('[data-tab="dashboard"]:visible').first().click();
+    console.log('V826.3 active-module startup rendering passed');
+   }
    if(role==='user')assert(await page.locator('[data-tab="dashboard"]').evaluateAll(nodes=>nodes.every(n=>n.hidden)),'member cannot access admin navigation');
    for(const action of ['lend','return'])assert(await page.locator('[data-tab="'+action+'"]:visible').count()>0,role+' missing '+action+' navigation');
    await auditPage(page,role+' initial light');
@@ -449,6 +477,17 @@ async function run(){
    await page.setViewportSize({width:1440,height:900});
    if(role==='admin'){
     await page.locator('#workspaceNavigation [data-tab="dashboard"]').click();
+    // V826.3: incremental observers must preserve new/updated messages and disclosures.
+    await page.evaluate(()=>{const node=document.createElement('div');node.id='lmIncrementalObserverFixture';node.className='dashboard-surface';node.innerHTML='<p class="dashboard-chart-note" id="lmObserverNote">Short note</p><details><summary>New disclosure</summary><p>Details</p></details>';document.getElementById('dashboard').append(node)});
+    const note=page.locator('#lmObserverNote'),toggle=page.locator('#lmIncrementalObserverFixture .compact-insight-toggle'),newDisclosure=page.locator('#lmIncrementalObserverFixture summary');
+    await newDisclosure.locator(':scope > .lm-disclosure-icon').waitFor({state:'attached'});
+    await note.evaluate(el=>el.textContent='A long dynamic note. '.repeat(9));
+    await toggle.waitFor({state:'attached'});assert.equal(await toggle.count(),1);
+    await toggle.evaluate(el=>el.click());assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await note.evaluate(el=>el.textContent='Short again');await page.waitForFunction(()=>document.querySelector('#lmIncrementalObserverFixture .compact-insight-toggle')?.hidden===true);
+    await note.evaluate(el=>el.textContent='Another long dynamic note. '.repeat(9));await page.waitForFunction(()=>document.querySelector('#lmIncrementalObserverFixture .compact-insight-toggle')?.hidden===false);
+    assert.equal(await toggle.count(),1);assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await newDisclosure.locator(':scope > .lm-disclosure-icon').count(),1);
+    await page.locator('#lmIncrementalObserverFixture').evaluate(el=>el.remove());console.log('V826.3 incremental workspace observers passed');
     for(const width of [320,390,1024,1440,1920,2560]){
      await page.setViewportSize({width,height:900});
      const cards=await page.locator('#dashboard .dashboard-metric').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {h:r.height,w:r.width,gradient:c.backgroundImage,contained:[...el.children].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})}}));
@@ -462,9 +501,17 @@ async function run(){
    // V821: exercise real document scrolling with a long, synthetic workspace.
    // The sticky sidebar must release at its grid boundary, never cover footer.
    await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
+   // V826.3: observer notifications must update navigation controls and the
+   // header offset without causing an uncaught ResizeObserver loop in any engine.
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled&&!document.getElementById('pageDown').disabled);
+   await page.evaluate(()=>document.getElementById('pageDown').click());
+   await page.waitForFunction(()=>document.getElementById('pageDown').disabled&&!document.getElementById('pageUp').disabled);
+   await page.evaluate(()=>document.getElementById('pageUp').click());
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled&&!document.getElementById('pageDown').disabled);
    const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
    for(const width of [1440,1024,1920,2560]){
     await page.setViewportSize({width,height:720});
+    await page.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lm-sticky-header-height'))-document.querySelector('body > header').getBoundingClientRect().height)<=1);
     await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
     await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
     assert(first.y>=340&&second.y>=640&&second.y-first.y>=290&&first.headerPosition==='sticky'&&first.sidebarPosition==='sticky'&&Math.abs(first.headerTop)<=2&&Math.abs(second.headerTop)<=2&&Math.abs(first.sidebarTop-second.sidebarTop)<=2&&second.sidebarTop>=second.headerBottom+8&&second.sidebarBottom<=second.viewport+2&&second.sidebarOverflow==='auto','V821 stationary navigation '+JSON.stringify({width,first,second}));
@@ -474,6 +521,9 @@ async function run(){
     if(width===1440)await visual(page,role+'-v821-footer-visible');
    }
    await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
+   await page.waitForFunction(()=>document.getElementById('pageUp').disabled);
+   assert.deepEqual(errors,[],'V826.3 no ResizeObserver feedback or other workspace errors');
+   console.log('V826.3 resize observer feedback regression passed');
    await page.setViewportSize({width:1440,height:900});
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    // V822: real nested native dialogs, backdrop blur and independent scroll.

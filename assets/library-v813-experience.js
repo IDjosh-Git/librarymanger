@@ -4,7 +4,13 @@
  // Header height changes with branding, density, text size and available width.
  // Measure only on layout changes; never install a scroll listener.
  const workspaceHeader=document.querySelector('body > header');
- if(workspaceHeader){const root=document.documentElement;let previous=-1;const measure=()=>{const height=Math.ceil(workspaceHeader.getBoundingClientRect().height);if(height!==previous){previous=height;root.style.setProperty('--lm-sticky-header-height',height+'px');}};measure();if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(measure);observer.observe(workspaceHeader);}else window.addEventListener('resize',measure,{passive:true});
+ if(workspaceHeader){
+  const root=document.documentElement;let previous=-1,pendingHeight=-1,headerFrame=0;
+  // Cache the observed border-box size, then publish the inherited CSS variable
+  // outside observer delivery so ancestor/descendant layout cannot feed back.
+  const queueHeight=height=>{pendingHeight=Math.ceil(height);if(headerFrame||pendingHeight===previous)return;headerFrame=requestAnimationFrame(()=>{headerFrame=0;if(pendingHeight!==previous){previous=pendingHeight;root.style.setProperty('--lm-sticky-header-height',previous+'px')}})};
+  const measure=()=>queueHeight(workspaceHeader.getBoundingClientRect().height);
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(entries=>{const entry=entries[0],box=entry?.borderBoxSize?.[0]||entry?.borderBoxSize;if(Number.isFinite(box?.blockSize))queueHeight(box.blockSize);else measure()});observer.observe(workspaceHeader,{box:'border-box'});}else{measure();window.addEventListener('resize',measure,{passive:true});}
   // Keep keyboard and programmatic focus clear of the sticky header. Do not
   // intercept normal wheel/touch scrolling or controls within the sidebar.
   document.addEventListener('focusin',event=>{const el=event.target;if(!el?.closest?.('#libraryArea')||!matchMedia('(min-width:1024px)').matches||document.body.dataset.account!=='in')return;requestAnimationFrame(()=>{if(document.activeElement!==el||document.documentElement.classList.contains('lm-modal-locked')||getComputedStyle(workspaceHeader).position!=='sticky')return;const r=el.getBoundingClientRect(),bottom=workspaceHeader.getBoundingClientRect().bottom;if(r.top<bottom+8&&r.bottom>0&&r.height>0)window.scrollBy({top:r.top-bottom-12,behavior:'instant'});});});
@@ -20,11 +26,13 @@
    const suspicious=(field,value)=>{const s=String(value||'').trim();return !!s&&(s.length>160||/\b(?:co-owns a home|lives (?:in|with)|all rights reserved|printed in|copyright|about the author)\b/i.test(s)||(/^[a-z]/.test(s)&&/\b(?:and (?:she|he|they)|has been|is a|was born)\b/i.test(s))|| (field==='title'&&s.length>30&&(s.match(/[=—_]/g)||[]).length>=4))};
    const setup=()=>{
     if(document.body.dataset.role!=='admin')return;
-    const saved=widths(),rows=all('tr',table);
+    const saved=widths(),columns=new Map();
+    for(const row of all('tr',table))for(const cell of row.cells){const key=cell.dataset.label;if(!key)continue;if(!columns.has(key))columns.set(key,[]);columns.get(key).push(cell)}
+    const resizable=resizeMedia.matches;
     for(const th of all('thead th',table)){
      const key=th.dataset.label||th.textContent.trim();if(!key||th.hidden)continue;
-     const columnCells=rows.flatMap(row=>[...row.cells].filter(cell=>cell.dataset.label===key));const apply=n=>{n=Math.max(key==='Title'?180:88,Math.min(520,Math.round(n)));for(const cell of columnCells)cell.style.setProperty('--v814-width',n+'px');return n};
-     if(!resizeMedia.matches){for(const row of rows)for(const cell of row.cells)if(cell.dataset.label===key)cell.style.removeProperty('--v814-width');th.querySelector('.v813-column-resize')?.remove();continue}
+     const columnCells=columns.get(key)||[];const apply=n=>{n=Math.max(key==='Title'?180:88,Math.min(520,Math.round(n)));for(const cell of columnCells)cell.style.setProperty('--v814-width',n+'px');return n};
+     if(!resizable){for(const cell of columnCells)if(cell.style.getPropertyValue('--v814-width'))cell.style.removeProperty('--v814-width');th.querySelector('.v813-column-resize')?.remove();continue}
      if(th.querySelector('.v813-column-resize'))continue;
      if(Number.isFinite(saved[key]))apply(saved[key]);
      const handle=document.createElement('button');handle.type='button';handle.className='v813-column-resize';handle.setAttribute('aria-label','Resize '+key+' column. Use left or right arrow.');handle.title='Drag or use arrow keys';
@@ -78,16 +86,25 @@
   }
   control.classList.add('lm-disclosure-control');
  }
- function inspect(node){
-  if(node.nodeType!==1)return;
-  if(node.matches(controls))decorate(node);
-  for(const control of node.querySelectorAll(controls))decorate(control);
+ function collect(node,items){
+  // Generated icons never contain disclosure controls. Avoid feeding our own
+  // DOM writes back through a whole-subtree selector scan.
+  if(node.nodeType!==1||node.closest('.lm-disclosure-icon'))return;
+  if(node.matches(controls))items.add(node);
+  for(const control of node.querySelectorAll(controls))items.add(control);
  }
- inspect(document.body);
+ const initial=new Set();collect(document.body,initial);for(const control of initial)decorate(control);
  const observer=new MutationObserver(records=>{
-  const parents=new Set();
-  for(const record of records){if(record.target.nodeType===1&&record.target.matches(controls))parents.add(record.target);for(const node of record.addedNodes)inspect(node);}
-  for(const parent of parents)if(parent.isConnected)decorate(parent);
+  const dirty=new Set();
+  for(const record of records){
+   if(record.target.nodeType===1&&record.target.closest('.lm-disclosure-icon'))continue;
+   if(record.target.nodeType===1&&record.target.matches(controls)){
+    const onlyGenerated=record.removedNodes.length===0&&record.addedNodes.length>0&&[...record.addedNodes].every(node=>node.nodeType===1&&node.matches('.lm-disclosure-icon'));
+    if(!onlyGenerated)dirty.add(record.target);
+   }
+   for(const node of record.addedNodes)collect(node,dirty);
+  }
+  for(const control of dirty)if(control.isConnected)decorate(control);
  });
  observer.observe(document.body,{childList:true,subtree:true});
 })();
