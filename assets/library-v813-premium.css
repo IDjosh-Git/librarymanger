@@ -27,6 +27,7 @@
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{grid-template-columns:clamp(224px,19.2vw,272px) minmax(0,1fr)!important}
   /* V8.21: viewport-sticky header and grid-bounded sidebar. Keep the document
      scrollable so the original full-width footer remains in normal flow. */
+  :root:has(body[data-account=in]:is([data-role=admin],[data-role=user])){scroll-padding-top:calc(var(--lm-sticky-header-height,76px) + 12px)!important}
   :root body[data-account=in]:is([data-role=admin],[data-role=user])>header{position:sticky!important;top:0!important;z-index:20!important}
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent,
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{overflow:visible!important}

@@ -567,9 +567,18 @@ async function run(){
        await card.locator('.multi-photo-review > summary').click();await card.locator('.scan-card-more > summary').click();
        console.log('V83 REVIEW COMPONENTS',JSON.stringify({engine,mode,width,formWidth:geometry.formWidth,cardWidth:geometry.width}));
       }
-      if(width===390||width===1440){await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);}
+      if(width===390||width===1440){
+       // Audit a stable page origin, not an arbitrary viewport slice left by
+       // a resize/click. The separate focus test verifies the sticky boundary.
+       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+       await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);
+      }
      }
     }
+    await page.setViewportSize({width:1440,height:900});
+    // Select a rendered input using the browser's layout rather than CSS :visible.
+    const focusEvidence=await page.evaluate(async()=>{const h=document.querySelector('body > header'),input=[...document.querySelectorAll('#review .scan-title-review-card input')].find(el=>el.getClientRects().length&&!el.disabled&&el.type!=='hidden'&&el.type!=='file');if(!input)return null;input.blur();const bottom=h.getBoundingClientRect().bottom;window.scrollBy({top:input.getBoundingClientRect().top-bottom+10,behavior:'instant'});input.focus({preventScroll:true});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const result={top:input.getBoundingClientRect().top,headerBottom:h.getBoundingClientRect().bottom,focused:document.activeElement===input};input.blur();window.scrollTo({top:0,behavior:'instant'});return result;});
+    assert(focusEvidence&&focusEvidence.focused&&focusEvidence.top>=focusEvidence.headerBottom+6,'V821 sticky header focus clearance '+JSON.stringify(focusEvidence));
     // Verify the actual signed-in card gradient and foreground for every preset in both modes.
     const availableThemes=await page.evaluate(()=>window.LibraryThemePresets.themes);
     assert.equal(availableThemes.length,17,'V821 existing and new themes registered');
