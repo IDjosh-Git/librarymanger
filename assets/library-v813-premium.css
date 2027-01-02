@@ -25,9 +25,16 @@
  :root body[data-account=in] #accountCard .workspace-nav .tab .nav-new-pill{color:var(--state-warning-ink)!important;background:var(--state-warning-bg)!important}
  @media(min-width:1024px){
   :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent .layout{grid-template-columns:clamp(224px,19.2vw,272px) minmax(0,1fr)!important}
-  :root body[data-account=in] #accountCard.auth{position:sticky!important;top:12px!important;align-self:start!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;scrollbar-width:thin!important}
+  /* V8.21: viewport-sticky header and grid-bounded sidebar. Keep the document
+     scrollable so the original full-width footer remains in normal flow. */
+  :root:has(body[data-account=in]:is([data-role=admin],[data-role=user])){scroll-padding-top:calc(var(--lm-sticky-header-height,76px) + 12px)!important}
+  :root body[data-account=in]:is([data-role=admin],[data-role=user])>header{position:sticky!important;top:0!important;z-index:20!important}
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent,
+  :root body[data-account=in]:is([data-role=admin],[data-role=user]) #mainContent>.layout{overflow:visible!important}
+  :root body[data-account=in] #accountCard.auth{position:sticky!important;top:calc(var(--lm-sticky-header-height,76px) + 12px)!important;align-self:start!important;box-sizing:border-box!important;height:auto!important;max-height:calc(100dvh - var(--lm-sticky-header-height,76px) - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;scrollbar-width:thin!important;scroll-padding-block:8px}
+  :root body[data-account=in] #accountCard .auth-content{max-height:none!important;height:auto!important;overflow:visible!important}
   :root body[data-account=in] #accountCard #loggedIn{display:flex!important;flex-direction:column!important;min-height:0!important}
-  :root body[data-account=in] #accountCard .workspace-nav{overflow:auto!important;scrollbar-width:thin!important;min-height:0!important}
+  :root body[data-account=in] #accountCard .workspace-nav{overflow:visible!important;max-height:none!important;min-height:0!important}
   :root body[data-account=in] #accountCard .v813-account-footer{flex:none!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #mainContent .layout{grid-template-columns:72px minmax(0,1fr)!important}
   :root body[data-account=in][data-workspace-nav=collapsed] #accountCard.auth .workspace-nav button.tab{justify-content:center!important;padding:8px!important;gap:0!important}
@@ -469,19 +476,49 @@
 
 /* Shared quality pass: small non-modal activity card and consistent control behavior. */
 @layer lm-v813{
+ /* V8.21: theme-aware, colourful activity indicator; no blocking overlay. */
+ :root body :is(.lm-page-loader,.lm-resume-card){
+  --lm-load-primary:var(--library-primary,var(--action-primary,Highlight));
+  --lm-load-secondary:var(--library-secondary,var(--lm-load-primary));
+  --lm-load-warm:var(--palette-warning,var(--lm-load-secondary));
+  --lm-load-cool:var(--palette-success,var(--lm-load-primary));
+  --lm-load-spectrum:linear-gradient(100deg,var(--lm-load-primary),var(--lm-load-secondary),var(--lm-load-warm),var(--lm-load-cool));
+  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;border:1px solid var(--border-default,GrayText);border-radius:22px;
+  background:var(--surface-card,Canvas);color:var(--text-primary,CanvasText);
+  background-image:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--lm-load-secondary) 12%,transparent),transparent 58%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--lm-load-cool) 9%,transparent),transparent 54%);
+  box-shadow:0 14px 40px color-mix(in srgb,var(--text-primary,CanvasText) 13%,transparent),0 2px 8px color-mix(in srgb,var(--text-primary,CanvasText) 7%,transparent);
+ }
+ :root body :is(.lm-page-loader,.lm-resume-card)::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--lm-load-spectrum);pointer-events:none}
  :root body .lm-page-loader[hidden]{display:none!important}
- :root body .lm-page-loader{position:fixed;inset-block-start:max(12px,env(safe-area-inset-top,0px));inset-inline-end:max(12px,env(safe-area-inset-right,0px));z-index:1400;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(310px,calc(100% - 24px));padding:12px 14px;border:1px solid var(--border-default,GrayText);border-radius:14px;background:var(--surface-card,Canvas);color:var(--text-primary,CanvasText);box-shadow:0 10px 28px color-mix(in srgb,var(--text-primary,CanvasText) 16%,transparent);pointer-events:none;animation:lm-loader-enter 140ms ease-out}
- :root body .lm-loader-emblem{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:10px;background:var(--surface-selected,Canvas);color:var(--text-accent,CanvasText)}
- :root body .lm-loader-emblem svg{width:28px;height:28px;display:block}
- :root body .lm-loader-copy{display:grid;gap:4px;min-width:0;flex:1}
- :root body .lm-loader-copy strong{font-size:.8125rem;font-weight:700;line-height:1.25}
- :root body .lm-loader-copy [data-lm-loader-label]{font-size:.75rem;line-height:1.35;color:var(--text-primary,CanvasText);overflow-wrap:anywhere}
- :root body .lm-loader-track{height:3px;border-radius:3px;position:relative;overflow:hidden;background:var(--border-default,GrayText);margin-top:3px}
- :root body .lm-loader-track::after{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:35%;border-radius:3px;background:var(--text-accent,CanvasText);animation:lm-loader-travel 1.15s ease-in-out infinite alternate}
- @keyframes lm-loader-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
- @keyframes lm-loader-travel{from{transform:translateX(0)}to{transform:translateX(185%)}}
- @media(max-width:767px){:root body .lm-page-loader{inset-inline:12px;inset-block-start:max(8px,env(safe-area-inset-top,0px));width:auto;max-width:420px;margin-inline:auto;padding:10px 12px}}
- @media(prefers-reduced-motion:reduce){:root body .lm-page-loader,:root body .lm-loader-track::after{animation:none!important}:root body .lm-loader-track::after{width:100%}}
+ :root body .lm-page-loader{position:fixed;inset-block-start:max(16px,env(safe-area-inset-top,0px));inset-inline-end:max(16px,env(safe-area-inset-right,0px));z-index:1400;display:flex;align-items:center;gap:14px;width:min(360px,calc(100% - 32px));padding:16px 15px;pointer-events:none;animation:lm-loader-enter 180ms ease-out}
+ :root body .lm-loader-emblem{position:relative;display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:20px;isolation:isolate}
+ :root body .lm-loader-orbit{position:absolute;inset:0;border-radius:inherit;background:conic-gradient(from 20deg,var(--lm-load-primary),var(--lm-load-secondary),var(--lm-load-warm),var(--lm-load-cool),var(--lm-load-primary));animation:lm-loader-orbit 2.8s linear infinite}
+ :root body .lm-loader-book{position:relative;display:grid;place-items:center;width:calc(100% - 6px);height:calc(100% - 6px);border:2px solid var(--surface-card,Canvas);box-sizing:border-box;border-radius:17px;background:var(--lm-load-primary);color:var(--app-on-brand,HighlightText)}
+ :root body .lm-loader-book svg{width:28px;height:28px;display:block}
+ :root body .lm-loader-copy{display:grid;gap:5px;min-width:0;flex:1}
+ :root body .lm-loader-copy strong{font-size:.875rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+ :root body .lm-loader-copy [data-lm-loader-label]{font-size:.8125rem;font-weight:500;line-height:1.4;color:var(--text-muted,CanvasText);overflow-wrap:anywhere}
+ :root body .lm-loader-track{display:block;height:4px;min-width:0;width:100%;border-radius:999px;position:relative;overflow:hidden;background:var(--border-default,GrayText);margin-top:5px}
+ :root body .lm-loader-track::after{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:45%;border-radius:inherit;background:var(--lm-load-spectrum);animation:lm-loader-travel 1.35s ease-in-out infinite alternate}
+ :root body .lm-loader-signal{display:flex;align-items:center;gap:3px;align-self:flex-start;padding-top:5px;flex:none}
+ :root body .lm-loader-signal i{width:5px;height:5px;border-radius:50%;background:var(--lm-load-primary);animation:lm-loader-pulse 1.2s ease-in-out infinite alternate}
+ :root body .lm-loader-signal i:nth-child(2){background:var(--lm-load-secondary);animation-delay:.18s}
+ :root body .lm-loader-signal i:nth-child(3){background:var(--lm-load-warm);animation-delay:.36s}
+ :root body .lm-resume-card{display:grid;justify-items:center;gap:12px;width:min(100%,380px);padding:clamp(22px,6vw,40px);text-align:center}
+ :root body .lm-resume-card .lm-loader-emblem{width:82px;height:82px;border-radius:27px;flex:none;margin-bottom:5px}
+ :root body .lm-resume-card .lm-loader-book{border-radius:24px}
+ :root body .lm-resume-card .lm-loader-book svg{width:42px;height:42px}
+ :root body .lm-resume-brand{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;overflow-wrap:anywhere;color:var(--text-muted,CanvasText)}
+ :root body .lm-resume-card strong{font-size:clamp(1.25rem,4vw,1.55rem);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+ :root body .lm-resume-card p{margin:0;max-width:30ch;font-size:.875rem;line-height:1.6;color:var(--text-muted,CanvasText)}
+ :root body .lm-resume-card .lm-loader-track{height:5px;max-width:208px;margin-top:10px}
+ @keyframes lm-loader-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes lm-loader-orbit{to{transform:rotate(360deg)}}
+ @keyframes lm-loader-travel{from{transform:translateX(0)}to{transform:translateX(122%)}}
+ @keyframes lm-loader-pulse{from{opacity:.5;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+ @media(max-width:767px){:root body .lm-page-loader{inset-inline:12px;inset-block-start:max(8px,env(safe-area-inset-top,0px));width:auto;max-width:390px;margin-inline:auto;padding:13px 12px;gap:11px;border-radius:20px}:root body .lm-page-loader .lm-loader-emblem{width:52px;height:52px;flex-basis:52px}:root body .lm-page-loader .lm-loader-book{border-radius:16px}}
+ @media(max-width:360px){:root body .lm-loader-signal{display:none}}
+ @media(prefers-reduced-motion:reduce){:root body .lm-page-loader,:root body .lm-loader-orbit,:root body .lm-loader-signal i,:root body .lm-loader-track::after{animation:none!important}:root body .lm-loader-track::after{width:100%}}
  :root body :is(.dashboard-panel,.review-edit-form,.v815-collection-insights,.v816-menu-group) :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
  :root body :is(.dashboard-panel,.review-edit-form,.v816-menu-group,.workspace-nav) :is(button,a,summary):focus-visible{outline:2px solid var(--focus-ring,currentColor);outline-offset:2px}
  :root body :is(.dashboard-panel,.review-edit-form) :is(h2,h3,p,small){overflow-wrap:break-word}

@@ -294,6 +294,24 @@ async function run(){
    await page.evaluate(()=>{window.LibraryPageLoader.clear();window.__lmFinishA=window.LibraryPageLoader.begin('Preparing fixture');window.__lmFinishB=window.LibraryPageLoader.begin('Loading fixture');});
    const activity=page.locator('#lmPageLoader');await activity.waitFor({state:'visible'});
    assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Loading fixture');assert.equal(await activity.evaluate(el=>getComputedStyle(el).pointerEvents),'none');assert.equal(await activity.count(),1);
+   if(role==='admin'){
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     for(const width of [320,390,1440]){
+      await page.setViewportSize({width,height:844});
+      const loader=await activity.evaluate(el=>{const r=el.getBoundingClientRect(),track=el.querySelector('.lm-loader-track'),icon=el.querySelector('.lm-loader-orbit'),style=getComputedStyle(el),progress=getComputedStyle(track,'::after');return {left:r.left,right:r.right,width:r.width,height:r.height,viewport:innerWidth,radius:parseFloat(style.borderRadius),gradient:progress.backgroundImage,orbit:getComputedStyle(icon).backgroundImage,animation:progress.animationName,overflow:el.scrollWidth-el.clientWidth,brand:el.querySelector('[data-library-brand-name]').textContent,role:el.getAttribute('role')};});
+      assert(loader.left>=0&&loader.right<=loader.viewport+1&&loader.width>0&&loader.height>=64&&loader.radius>=18&&loader.overflow<=1&&loader.gradient.includes('linear-gradient')&&loader.orbit.includes('conic-gradient')&&loader.animation==='none'&&loader.brand===settings.app_name&&loader.role==='status','V821 premium activity '+JSON.stringify({mode,width,loader}));
+      if(width===390)await visual(page,'v821-loader-'+mode);
+     }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>document.documentElement.dataset.lmResume='true');
+    const resume=page.locator('#lmResumeStatus');await resume.waitFor({state:'visible'});assert(await activity.isHidden(),'only one visual loader during resume');
+    const card=await resume.locator('.lm-resume-card').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,viewport:innerWidth,gradient:getComputedStyle(el,'::before').backgroundImage}});
+    assert(card.left>=0&&card.right<=card.viewport+1&&card.width>0&&card.height>180&&card.gradient.includes('linear-gradient'),'V821 premium resume '+JSON.stringify(card));
+    await visual(page,'v821-resume-dark');await page.evaluate(()=>delete document.documentElement.dataset.lmResume);await activity.waitFor({state:'visible'});
+    await page.setViewportSize({width:1440,height:900});await switchTheme(page,'light');
+   }
    await page.evaluate(()=>window.__lmFinishB());assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Preparing fixture');
    await page.evaluate(()=>window.__lmFinishA());await activity.waitFor({state:'hidden'});
    await page.evaluate(()=>{const done=window.LibraryPageLoader.begin('Fast fixture');done()});await page.waitForTimeout(220);assert(await activity.isHidden(),'fast work should not flash the loader');
@@ -365,8 +383,27 @@ async function run(){
    await page.locator('.reservation-history-row').getByText(/Cancelled/).waitFor({state:'visible'});
    assert.equal(await page.evaluate(()=>window.__fixtureCalls.filter(c=>c.name==='library_cancel_my_reservation').length),1);
    await page.locator('#memberReservationsBackdrop .reservation-close').click();assert(await page.locator('#memberReservationsBackdrop').isHidden());
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await page.waitForTimeout(100);
    const workspace=await page.locator('#mainContent .layout').evaluate(el=>{const r=el.getBoundingClientRect(),a=document.getElementById('accountCard').getBoundingClientRect(),b=document.getElementById('libraryArea').getBoundingClientRect();return {left:r.left,right:innerWidth-r.right,border:parseFloat(getComputedStyle(el).borderLeftWidth),gap:b.left-a.right,top:a.top-b.top,padding:parseFloat(getComputedStyle(el).paddingLeft)}});
    assert(workspace.left>=20&&Math.abs(workspace.left-workspace.right)<=3&&workspace.border===1&&workspace.gap>=12&&Math.abs(workspace.top)<=3&&workspace.padding>=12,'V87 desktop workspace '+JSON.stringify(workspace));await visual(page,role+'-desktop-workspace');
+   // V821: exercise real document scrolling with a long, synthetic workspace.
+   // The sticky sidebar must release at its grid boundary, never cover footer.
+   await page.evaluate(()=>{const s=document.createElement('div');s.id='lmStickyTestSpacer';s.style.height='1800px';s.setAttribute('aria-hidden','true');document.getElementById('libraryArea').append(s);window.scrollTo({top:0,behavior:'instant'});});
+   const readSticky=()=>page.evaluate(()=>{const header=document.querySelector('body > header'),side=document.getElementById('accountCard'),footer=document.querySelector('body > footer.footer'),layout=document.querySelector('#mainContent > .layout'),h=header.getBoundingClientRect(),s=side.getBoundingClientRect(),f=footer.getBoundingClientRect(),l=layout.getBoundingClientRect();return {y:scrollY,viewport:innerHeight,headerTop:h.top,headerBottom:h.bottom,headerPosition:getComputedStyle(header).position,sidebarTop:s.top,sidebarBottom:s.bottom,sidebarHeight:s.height,sidebarPosition:getComputedStyle(side).position,sidebarOverflow:getComputedStyle(side).overflowY,sidebarScrollHeight:side.scrollHeight,sidebarClientHeight:side.clientHeight,layoutBottom:l.bottom,footerTop:f.top,footerBottom:f.bottom,footerText:footer.textContent,footerPosition:getComputedStyle(footer).position};});
+   for(const width of [1440,1024]){
+    await page.setViewportSize({width,height:720});
+    await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));await page.waitForTimeout(100);const first=await readSticky();
+    await page.evaluate(()=>window.scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(100);const second=await readSticky();
+    assert(first.y>=340&&second.y>=640&&second.y-first.y>=290&&first.headerPosition==='sticky'&&first.sidebarPosition==='sticky'&&Math.abs(first.headerTop)<=2&&Math.abs(second.headerTop)<=2&&Math.abs(first.sidebarTop-second.sidebarTop)<=2&&second.sidebarTop>=second.headerBottom+8&&second.sidebarBottom<=second.viewport+2&&second.sidebarOverflow==='auto','V821 stationary navigation '+JSON.stringify({width,first,second}));
+    if(second.sidebarScrollHeight>second.sidebarClientHeight+4){const internal=await page.evaluate(()=>{const s=document.getElementById('accountCard'),y=scrollY;s.scrollTop=100;const result={before:y,after:scrollY,side:s.scrollTop};s.scrollTop=0;return result});assert(internal.side>0&&internal.before===internal.after,'V821 independent sidebar scroll '+JSON.stringify(internal));}
+    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await page.waitForTimeout(100);const end=await readSticky();
+    assert(end.footerPosition!=='fixed'&&end.footerPosition!=='sticky'&&end.footerTop<end.viewport&&end.footerBottom<=end.viewport+3&&end.sidebarBottom<=end.footerTop+2&&end.sidebarBottom<=end.layoutBottom+2&&end.footerText.includes('A calm home for every collection.')&&end.footerText.includes('Shared inventory · Account access'),'V821 footer remains accessible '+JSON.stringify({width,end}));
+    if(width===1440)await visual(page,role+'-v821-footer-visible');
+   }
+   await page.evaluate(()=>{document.getElementById('lmStickyTestSpacer').remove();window.scrollTo({top:0,behavior:'instant'});});
+   await page.setViewportSize({width:1440,height:900});
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    assert.equal(await page.locator('#workspaceNavigation .workspace-nav-header').count(),0,'V814 redundant navigation heading removed');
    assert(await page.locator('#accountCard .sidebar-title').isHidden(),'V814 duplicated account header hidden');
    assert(await page.locator('#v813ProfileSettings').isHidden(),'V814 single account settings entry');
@@ -410,9 +447,9 @@ async function run(){
    await page.locator('#commandOpen').click();await page.waitForFunction(()=>!document.getElementById('commandPinPage').disabled);await page.locator('#commandPinPage').click();await page.waitForFunction(()=>document.getElementById('commandSyncStatus').textContent==='Synced.');assert(fixtureShortcuts.favorites.length===1);await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelectorAll('#v813PinnedLinks > [data-tab]').length===1);const pinnedId=await page.locator('#v813PinnedLinks > [data-tab]').getAttribute('data-tab');assert.equal(await page.locator('#workspaceNavigation [data-tab="'+pinnedId+'"]').count(),1,'V814 pinning must move, not duplicate, a navigation item');
    if(role==='admin'){
     for(const module of ['review','scanned','notifications','history','attendance']){
-     await page.locator('[data-tab="'+module+'"]:visible').first().click();await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());
+     await page.locator('[data-tab="'+module+'"]:visible').first().click();if(module==='review'){const disclosure=page.locator('#reviewQueueTools');assert(!(await disclosure.evaluate(el=>el.open)),'V821 initial Review tools closed');await disclosure.locator(':scope > summary').click();}await page.locator('[data-module-filter="'+module+'"]').click();assert(await page.locator('#moduleFilterDialog').isVisible());
      const draft=page.locator('#moduleFilterFields input,#moduleFilterFields select').first();const original=await draft.inputValue();await page.locator('#moduleFilterReset').click();await page.locator('#moduleFilterCancel').click();assert(await page.locator('#moduleFilterDialog').isHidden());
-     await page.locator('[data-module-filter="'+module+'"]').click();assert.equal(await page.locator('#moduleFilterFields input,#moduleFilterFields select').first().inputValue(),original);await page.locator('#moduleFilterApply').click();assert(await page.locator('#moduleFilterDialog').isHidden());
+     await page.locator('[data-module-filter="'+module+'"]').click();assert.equal(await page.locator('#moduleFilterFields input,#moduleFilterFields select').first().inputValue(),original);await page.locator('#moduleFilterApply').click();assert(await page.locator('#moduleFilterDialog').isHidden());if(module==='review')await page.locator('#reviewQueueTools > summary').click();
     }
     await page.locator('[data-tab="dashboard"]:visible').first().click();
    }
@@ -463,6 +500,21 @@ async function run(){
     await page.evaluate(()=>window.LibraryBranding.setTextSize('standard'));
     await page.setViewportSize({width:1440,height:900});
     await page.locator('#review [data-review-view]').click();
+    const reviewToolsDefault=page.locator('#reviewQueueTools'),reviewBulkDefault=page.locator('#reviewBulkTools');
+    for(const width of [1440,390,320,1440]){
+     await page.setViewportSize({width,height:900});
+     assert(!(await reviewToolsDefault.evaluate(el=>el.open))&&!(await reviewBulkDefault.evaluate(el=>el.open)),'V821 search and bulk tools collapsed on all initial viewports');
+     assert(await page.locator('#scanReviewSearch').isHidden(),'V821 collapsed search is hidden');
+     assert(await reviewToolsDefault.locator(':scope > summary').isVisible(),'V821 disclosure remains discoverable');
+    }
+    await reviewToolsDefault.locator(':scope > summary').click();
+    assert(await page.locator('#scanReviewSearch').isVisible()&&!(await reviewBulkDefault.evaluate(el=>el.open)),'V821 expand search without opening bulk actions');
+    await page.setViewportSize({width:390,height:844});assert(await reviewToolsDefault.evaluate(el=>el.open),'V821 resize preserves expanded tools');
+    await reviewToolsDefault.locator(':scope > summary').click();assert(await page.locator('#scanReviewSearch').isHidden());
+    await visual(page,'v821-review-tools-default-collapsed');
+    await page.setViewportSize({width:1440,height:900});
+    assert(!(await reviewToolsDefault.evaluate(el=>el.open)),'V821 resize preserves collapsed tools');
+    await reviewToolsDefault.locator(':scope > summary').click();
     await page.locator('#scanReviewSearch').fill('unknown-cover');
     await page.waitForFunction(()=>document.querySelectorAll('#review .review-queue-item').length===1);
     assert.equal(await page.locator('#reviewPrioritySummary').textContent(),'Showing 1 of 2 pending books');
@@ -515,12 +567,25 @@ async function run(){
        await card.locator('.multi-photo-review > summary').click();await card.locator('.scan-card-more > summary').click();
        console.log('V83 REVIEW COMPONENTS',JSON.stringify({engine,mode,width,formWidth:geometry.formWidth,cardWidth:geometry.width}));
       }
-      if(width===390||width===1440){await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);}
+      if(width===390||width===1440){
+       // Audit a stable page origin, not an arbitrary viewport slice left by
+       // a resize/click. The separate focus test verifies the sticky boundary.
+       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+       await auditPage(page,'admin Review '+mode+' '+width);await reviewContrast(page,'Review '+mode+' '+width);
+      }
      }
     }
+    await page.setViewportSize({width:1440,height:900});
+    // Select a rendered input using the browser's layout rather than CSS :visible.
+    const focusEvidence=await page.evaluate(async()=>{const h=document.querySelector('body > header'),input=[...document.querySelectorAll('#review .scan-title-review-card input')].find(el=>el.getClientRects().length&&!el.disabled&&el.type!=='hidden'&&el.type!=='file');if(!input)return null;input.blur();const bottom=h.getBoundingClientRect().bottom;window.scrollBy({top:input.getBoundingClientRect().top-bottom+10,behavior:'instant'});input.focus({preventScroll:true});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const result={top:input.getBoundingClientRect().top,headerBottom:h.getBoundingClientRect().bottom,focused:document.activeElement===input};input.blur();window.scrollTo({top:0,behavior:'instant'});return result;});
+    assert(focusEvidence&&focusEvidence.focused&&focusEvidence.top>=focusEvidence.headerBottom+6,'V821 sticky header focus clearance '+JSON.stringify(focusEvidence));
     // Verify the actual signed-in card gradient and foreground for every preset in both modes.
-    for(const preset of await page.evaluate(()=>window.LibraryThemePresets.themes)){
-     const [,name,primary,secondary,contrast]=preset;
+    const availableThemes=await page.evaluate(()=>window.LibraryThemePresets.themes);
+    assert.equal(availableThemes.length,17,'V821 existing and new themes registered');
+    assert.equal(new Set(availableThemes.map(t=>t[0])).size,availableThemes.length,'V821 unique theme identifiers');
+    for(const preset of availableThemes){
+     const [id,name,primary,secondary,contrast]=preset;
+     assert.equal(await page.evaluate(({primary,secondary,contrast})=>window.LibraryThemePresets.themeId(primary,secondary,contrast),{primary,secondary,contrast}),id,'V821 palette identification');
      await page.evaluate(({primary,secondary,contrast})=>window.LibraryBranding.apply({app_name:'Validation Library',primary_color:primary,secondary_color:secondary,contrast_color:contrast,button_style:'gradient',ui_density:'comfortable',ui_corners:'rounded'}),{primary,secondary,contrast});
      for(const mode of ['light','dark']){
       await switchTheme(page,mode);
@@ -557,7 +622,7 @@ async function run(){
     await page.locator('#appearanceTheme').selectOption('executive-navy');
     assert.equal(await page.locator('#brandPrimary').inputValue(),'#142b52');
     assert.equal(await page.locator('#appearanceCustomColors').isVisible(),false);
-    for(const preset of [["executive-blue","Executive Blue","#123ba6","#2979ff","#eaf2ff"],["classic-teal","Classic Teal","#006a70","#00b5ae","#d9fffa"],["executive-navy","Executive Navy","#142b52","#3978c9","#e4effd"],["royal-indigo","Royal Indigo","#4635b7","#7965f2","#efeaff"],["emerald-forest","Emerald Forest","#07613d","#12b981","#d8faea"],["oxford-burgundy","Oxford Burgundy","#861b46","#d34d78","#fce6ef"],["midnight-slate","Midnight Slate","#26354d","#6983a3","#e7eff9"],["warm-heritage","Warm Heritage","#814b15","#e3a23d","#fff0d6"],["ocean-blue","Ocean Blue","#075a8c","#0cafe5","#ddf6ff"]]){await page.locator('#appearanceTheme').selectOption(preset[0]);assert.equal(await page.locator('#brandPrimary').inputValue(),preset[2]);assert.equal(await page.locator('#brandSecondary').inputValue(),preset[3]);assert.equal(await page.locator('#brandContrast').inputValue(),preset[4]);for(const mode of ['light','dark']){await page.locator('#appearancePreviewTheme').selectOption(mode);const sw=await page.locator('#appearanceThemeSwatches').evaluate(el=>getComputedStyle(el).getPropertyValue('--swatch-secondary').trim());assert.equal(sw,preset[3]);} }
+    for(const preset of availableThemes){await page.locator('#appearanceTheme').selectOption(preset[0]);assert.equal(await page.locator('#brandPrimary').inputValue(),preset[2]);assert.equal(await page.locator('#brandSecondary').inputValue(),preset[3]);assert.equal(await page.locator('#brandContrast').inputValue(),preset[4]);for(const mode of ['light','dark']){await page.locator('#appearancePreviewTheme').selectOption(mode);const sw=await page.locator('#appearanceThemeSwatches').evaluate(el=>getComputedStyle(el).getPropertyValue('--swatch-secondary').trim());assert.equal(sw,preset[3]);} }
     await page.locator('#appearanceTheme').selectOption('custom');
     assert(await page.locator('#appearanceCustomColors').isVisible());
     for(const mode of ['light','dark']){
@@ -566,7 +631,7 @@ async function run(){
      await auditPage(page,'admin Appearance '+mode);
     }
     await switchTheme(page,'light');
-    assert.equal(await page.locator('#appearanceTheme option').count(),10);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#123ba6');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#123ba6');
+    assert.equal(await page.locator('#appearanceTheme option').count(),18);assert.equal(await page.locator('#appearanceThemeGallery,.appearance-theme-tile').count(),0);await page.locator('#appearanceTheme').selectOption('executive-blue');assert.equal(await page.locator('#brandPrimary').inputValue(),'#123ba6');assert.equal(await page.locator('#appearanceTheme').inputValue(),'executive-blue');assert.equal(await page.locator('#appearanceDraftState').textContent(),'Unsaved changes');assert.equal(await page.locator('#appearanceThemeSwatches').evaluate(el=>el.style.getPropertyValue('--swatch-primary')),'#123ba6');
     await page.locator('[data-appearance-device="phone"]').click();assert.equal(await page.locator('.appearance-preview-frame').getAttribute('data-preview-device'),'phone');
     for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.locator('#brandForm').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));if(width<=390){const geometry=await page.evaluate(()=>{const panel=document.querySelector('#accountSettings'),field=document.querySelector('#brandAppName'),section=document.querySelector('[data-settings-section=appearance]'),group=document.querySelector('.v83-brand-editor .brand-field-group'),p=panel.getBoundingClientRect(),f=field.getBoundingClientRect();return {left:f.left-p.left,right:p.right-f.right,width:f.width,sectionBorder:getComputedStyle(section).borderLeftWidth,groupBorder:getComputedStyle(group).borderLeftWidth};});assert(geometry.left<=16&&geometry.right<=16&&geometry.sectionBorder==='0px'&&geometry.groupBorder==='0px','V834 Appearance flatten '+JSON.stringify(geometry));console.log('V834 APPEARANCE',JSON.stringify({engine,width,geometry}));}console.log('V83 APPEARANCE',engine,width);}
     await page.setViewportSize({width:390,height:844});

@@ -236,7 +236,7 @@ test('name, presets, surface style and preview theme stay local until saved',asy
  ids.brandAppName.value='New name';
  ids.brandAppName.fire('input');
  assert.equal(ids.appearanceTheme.value,'classic-teal');
- assert.equal(ids.appearanceTheme.children.length,10);
+ assert.equal(ids.appearanceTheme.children.length,18);
  ids.appearanceTheme.value='royal-indigo';ids.appearanceTheme.fire('change');
  assert.equal(ids.appearanceCustomColors.hidden,true);
  ids.brandButtonStyle.value='solid';

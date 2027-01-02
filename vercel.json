@@ -153,6 +153,7 @@
       "feature/v819-asset-optimization": false,
       "hotfix/v819-outstanding-reconciliation": false,
       "feature/v820-mobile-performance": false,
+      "feature/v821-premium-loader": false,
       "feature/v819-asset-optimisation": false,
       "feature/v891-pwa-provider-validation": false,
       "hotfix/v816-navigation-quality": false
