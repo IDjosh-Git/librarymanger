@@ -1,0 +1,3 @@
+# V8.21 — Premium colourful loading experience
+
+Shared non-modal activity card and secure session-resume card now use the active library palette, an orbiting book mark, multicolour indeterminate track, subtle gradient surfaces and strong typography. The resume state suppresses the duplicate floating activity card. Both modes retain accessible status semantics, existing short-task suppression, reduced-motion support, and the original request lifecycle. No image/font downloads, new dependencies, database changes or previews. Validate the geometry, theme adaptation and reduced-motion behaviour at mobile and desktop widths; capture visual evidence in CI.

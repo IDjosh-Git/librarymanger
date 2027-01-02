@@ -294,6 +294,24 @@ async function run(){
    await page.evaluate(()=>{window.LibraryPageLoader.clear();window.__lmFinishA=window.LibraryPageLoader.begin('Preparing fixture');window.__lmFinishB=window.LibraryPageLoader.begin('Loading fixture');});
    const activity=page.locator('#lmPageLoader');await activity.waitFor({state:'visible'});
    assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Loading fixture');assert.equal(await activity.evaluate(el=>getComputedStyle(el).pointerEvents),'none');assert.equal(await activity.count(),1);
+   if(role==='admin'){
+    for(const mode of ['light','dark']){
+     await switchTheme(page,mode);
+     for(const width of [320,390,1440]){
+      await page.setViewportSize({width,height:844});
+      const loader=await activity.evaluate(el=>{const r=el.getBoundingClientRect(),track=el.querySelector('.lm-loader-track'),icon=el.querySelector('.lm-loader-orbit'),style=getComputedStyle(el),progress=getComputedStyle(track,'::after');return {left:r.left,right:r.right,width:r.width,height:r.height,viewport:innerWidth,radius:parseFloat(style.borderRadius),gradient:progress.backgroundImage,orbit:getComputedStyle(icon).backgroundImage,animation:progress.animationName,overflow:el.scrollWidth-el.clientWidth,brand:el.querySelector('[data-library-brand-name]').textContent,role:el.getAttribute('role')};});
+      assert(loader.left>=0&&loader.right<=loader.viewport+1&&loader.width>0&&loader.height>=64&&loader.radius>=18&&loader.overflow<=1&&loader.gradient.includes('linear-gradient')&&loader.orbit.includes('conic-gradient')&&loader.animation==='none'&&loader.brand===settings.app_name&&loader.role==='status','V821 premium activity '+JSON.stringify({mode,width,loader}));
+      if(width===390)await visual(page,'v821-loader-'+mode);
+     }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>document.documentElement.dataset.lmResume='true');
+    const resume=page.locator('#lmResumeStatus');await resume.waitFor({state:'visible'});assert(await activity.isHidden(),'only one visual loader during resume');
+    const card=await resume.locator('.lm-resume-card').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,viewport:innerWidth,gradient:getComputedStyle(el,'::before').backgroundImage}});
+    assert(card.left>=0&&card.right<=card.viewport+1&&card.width>0&&card.height>180&&card.gradient.includes('linear-gradient'),'V821 premium resume '+JSON.stringify(card));
+    await visual(page,'v821-resume-dark');await page.evaluate(()=>delete document.documentElement.dataset.lmResume);await activity.waitFor({state:'visible'});
+    await page.setViewportSize({width:1440,height:900});await switchTheme(page,'light');
+   }
    await page.evaluate(()=>window.__lmFinishB());assert.equal(await activity.locator('[data-lm-loader-label]').textContent(),'Preparing fixture');
    await page.evaluate(()=>window.__lmFinishA());await activity.waitFor({state:'hidden'});
    await page.evaluate(()=>{const done=window.LibraryPageLoader.begin('Fast fixture');done()});await page.waitForTimeout(220);assert(await activity.isHidden(),'fast work should not flash the loader');
